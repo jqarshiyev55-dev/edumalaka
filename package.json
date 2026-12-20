@@ -1,0 +1,10 @@
+{
+  "name": "edumalaka-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "O'qituvchilar uchun test sayti va Telegram bot (AI izohli)",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0"
+  }
+}
