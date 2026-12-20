@@ -1,4 +1,4 @@
-// GET /api/subjects — fanlar ro'yxati
+// GET /api/subjects — fanlar röyxati
 const { getSubjects } = require("../lib/questions");
 
 module.exports = (req, res) => {

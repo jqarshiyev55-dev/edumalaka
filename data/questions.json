@@ -9,46 +9,46 @@
   ],
   "questions": {
     "inf": [
-      { "q": "1 bayt necha bitga teng?", "options": ["4 bit", "8 bit", "16 bit", "1024 bit"], "answer": 1 },
-      { "q": "Ikkilik sanoq sistemasidagi 101 sonini o'nlik sanoq sistemasiga o'tkazing.", "options": ["3", "5", "6", "10"], "answer": 1 },
-      { "q": "Quyidagilardan qaysi biri kiritish qurilmasi?", "options": ["Monitor", "Printer", "Klaviatura", "Karnay"], "answer": 2 },
-      { "q": "1 Kilobayt nechaga teng?", "options": ["1000 bayt", "1024 bayt", "1024 bit", "8 bayt"], "answer": 1 },
-      { "q": "Python tilida print(7 // 2) buyrug'i nimani chiqaradi?", "options": ["3.5", "3", "4", "1"], "answer": 1 }
+      { "q": "1 bayt neça bitga teng?", "options": ["4 bit", "8 bit", "16 bit", "1024 bit"], "answer": 1 },
+      { "q": "Ikkilik sanoq sistemasidagi 101 sonini önlik sanoq sistemasiga ötkazing.", "options": ["3", "5", "6", "10"], "answer": 1 },
+      { "q": "Quyidagilardan qaysi biri kiritiş qurilmasi?", "options": ["Monitor", "Printer", "Klaviatura", "Karnay"], "answer": 2 },
+      { "q": "1 Kilobayt neçaga teng?", "options": ["1000 bayt", "1024 bayt", "1024 bit", "8 bayt"], "answer": 1 },
+      { "q": "Python tilida print(7 // 2) buyruği nimani çiqaradi?", "options": ["3.5", "3", "4", "1"], "answer": 1 }
     ],
     "mat": [
-      { "q": "2x + 6 = 14 tenglamani yeching.", "options": ["x = 3", "x = 4", "x = 5", "x = 10"], "answer": 1 },
-      { "q": "Uchburchak ichki burchaklarining yig'indisi necha gradus?", "options": ["90°", "180°", "270°", "360°"], "answer": 1 },
-      { "q": "√144 nechaga teng?", "options": ["10", "11", "12", "14"], "answer": 2 },
+      { "q": "2x + 6 = 14 tenglamani yeçing.", "options": ["x = 3", "x = 4", "x = 5", "x = 10"], "answer": 1 },
+      { "q": "Uçburçak içki burçaklarining yiğindisi neça gradus?", "options": ["90°", "180°", "270°", "360°"], "answer": 1 },
+      { "q": "√144 neçaga teng?", "options": ["10", "11", "12", "14"], "answer": 2 },
       { "q": "15 sonining 20% ini toping.", "options": ["2", "3", "5", "1,5"], "answer": 1 },
       { "q": "a² − b² ifoda nimaga teng?", "options": ["(a − b)(a + b)", "(a + b)²", "a² + b²", "(a − b)²"], "answer": 0 }
     ],
     "fiz": [
-      { "q": "Kuchning XBS (SI) dagi o'lchov birligi qaysi?", "options": ["Joul", "Nyuton", "Vatt", "Paskal"], "answer": 1 },
-      { "q": "Yorug'likning vakuumdagi tezligi taxminan qancha?", "options": ["300 000 km/s", "300 000 m/s", "3 000 km/s", "30 000 km/s"], "answer": 0 },
-      { "q": "Zanjirning bir qismi uchun Om qonuni qaysi?", "options": ["I = U / R", "I = U · R", "I = R / U", "U = I / R"], "answer": 0 },
-      { "q": "Yerda erkin tushish tezlanishi taxminan qancha?", "options": ["9,8 m/s", "9,8 m/s²", "98 m/s²", "1 m/s²"], "answer": 1 },
+      { "q": "Kuçning XBS (SI) dagi ölçov birligi qaysi?", "options": ["Joul", "Nyuton", "Vatt", "Paskal"], "answer": 1 },
+      { "q": "Yoruğlikning vakuumdagi tezligi taxminan qança?", "options": ["300 000 km/s", "300 000 m/s", "3 000 km/s", "30 000 km/s"], "answer": 0 },
+      { "q": "Zanjirning bir qismi uçun Om qonuni qaysi?", "options": ["I = U / R", "I = U · R", "I = R / U", "U = I / R"], "answer": 0 },
+      { "q": "Yerda erkin tuşiş tezlanişi taxminan qança?", "options": ["9,8 m/s", "9,8 m/s²", "98 m/s²", "1 m/s²"], "answer": 1 },
       { "q": "Jismning kinetik energiyasi formulasi qaysi?", "options": ["mv² / 2", "mgh", "mv", "F · s"], "answer": 0 }
     ],
     "kim": [
       { "q": "Suvning kimyoviy formulasi qaysi?", "options": ["H₂O₂", "HO", "H₂O", "OH₂"], "answer": 2 },
       { "q": "Natriy elementining kimyoviy belgisi qaysi?", "options": ["N", "Na", "Nt", "S"], "answer": 1 },
       { "q": "Kimyoviy elementlar davriy jadvalini kim yaratgan?", "options": ["M. Lomonosov", "J. Dalton", "D. Mendeleyev", "A. Lavuazye"], "answer": 2 },
-      { "q": "pH = 7 bo'lgan eritma muhiti qanday?", "options": ["Kislotali", "Ishqoriy", "Neytral", "Kuchli kislotali"], "answer": 2 },
-      { "q": "Uglerodning tartib raqami nechchi?", "options": ["6", "12", "8", "14"], "answer": 0 }
+      { "q": "pH = 7 bölgan eritma muhiti qanday?", "options": ["Kislotali", "Işqoriy", "Neytral", "Kuçli kislotali"], "answer": 2 },
+      { "q": "Uglerodning tartib raqami neççi?", "options": ["6", "12", "8", "14"], "answer": 0 }
     ],
     "bio": [
       { "q": "Hujayraning \"energiya stansiyasi\" deb qaysi organoid ataladi?", "options": ["Ribosoma", "Mitoxondriya", "Yadro", "Golji apparati"], "answer": 1 },
-      { "q": "Fotosintez o'simlik hujayrasining qaysi organoidida boradi?", "options": ["Xloroplast", "Vakuola", "Lizosoma", "Ribosoma"], "answer": 0 },
-      { "q": "Odamning somatik (tana) hujayrasida nechta xromosoma bor?", "options": ["23", "44", "46", "48"], "answer": 2 },
-      { "q": "Quyidagi azotli asoslardan qaysi biri DNK tarkibida uchramaydi?", "options": ["Adenin", "Timin", "Urasil", "Guanin"], "answer": 2 },
-      { "q": "Qonda kislorodni qaysi hujayralar tashiydi?", "options": ["Leykotsitlar", "Trombotsitlar", "Eritrotsitlar", "Limfotsitlar"], "answer": 2 }
+      { "q": "Fotosintez ösimlik hujayrasining qaysi organoidida boradi?", "options": ["Xloroplast", "Vakuola", "Lizosoma", "Ribosoma"], "answer": 0 },
+      { "q": "Odamning somatik (tana) hujayrasida neçta xromosoma bor?", "options": ["23", "44", "46", "48"], "answer": 2 },
+      { "q": "Quyidagi azotli asoslardan qaysi biri DNK tarkibida uçramaydi?", "options": ["Adenin", "Timin", "Urasil", "Guanin"], "answer": 2 },
+      { "q": "Qonda kislorodni qaysi hujayralar taşiydi?", "options": ["Leykotsitlar", "Trombotsitlar", "Eritrotsitlar", "Limfotsitlar"], "answer": 2 }
     ],
     "geo": [
-      { "q": "Dunyodagi eng katta okean qaysi?", "options": ["Atlantika okeani", "Hind okeani", "Tinch okeani", "Shimoliy Muz okeani"], "answer": 2 },
-      { "q": "O'zbekistonda nechta viloyat bor (Qoraqalpog'iston Respublikasi va Toshkent shahridan tashqari)?", "options": ["11", "12", "13", "14"], "answer": 1 },
-      { "q": "Dunyodagi eng baland cho'qqi qaysi?", "options": ["Elbrus", "Kilimanjaro", "Everest (Jomolungma)", "Mak-Kinli"], "answer": 2 },
-      { "q": "Amudaryo tarixan qaysi suv havzasiga quyilgan?", "options": ["Kaspiy dengizi", "Orol dengizi", "Qora dengiz", "Issiqko'l"], "answer": 1 },
-      { "q": "Ekvator Yerni qanday ikki yarimsharga ajratadi?", "options": ["Sharqiy va G'arbiy", "Shimoliy va Janubiy", "Materik va okean", "Quruqlik va suv"], "answer": 1 }
+      { "q": "Dunyodagi eng katta okean qaysi?", "options": ["Atlantika okeani", "Hind okeani", "Tinç okeani", "Şimoliy Muz okeani"], "answer": 2 },
+      { "q": "Özbekistonda neçta viloyat bor (Qoraqalpoğiston Respublikasi va Toşkent şahridan taşqari)?", "options": ["11", "12", "13", "14"], "answer": 1 },
+      { "q": "Dunyodagi eng baland çöqqi qaysi?", "options": ["Elbrus", "Kilimanjaro", "Everest (Jomolungma)", "Mak-Kinli"], "answer": 2 },
+      { "q": "Amudaryo tarixan qaysi suv havzasiga quyilgan?", "options": ["Kaspiy dengizi", "Orol dengizi", "Qora dengiz", "Issiqköl"], "answer": 1 },
+      { "q": "Ekvator Yerni qanday ikki yarimşarga ajratadi?", "options": ["Şarqiy va Ğarbiy", "Şimoliy va Janubiy", "Materik va okean", "Quruqlik va suv"], "answer": 1 }
     ]
   }
 }

@@ -1,4 +1,4 @@
-// GET /api/questions?subject=inf — fan savollari (to'g'ri javobsiz)
+// GET /api/questions?subject=inf — fan savollari (töğri javobsiz)
 const { getSubject, getQuestions } = require("../lib/questions");
 
 module.exports = (req, res) => {

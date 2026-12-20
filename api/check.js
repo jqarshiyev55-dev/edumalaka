@@ -1,5 +1,5 @@
-// POST /api/check  { subject, index, choice, noExplain } — javobni tekshiradi va AI izohini qaytaradi
-// noExplain: true bo'lsa AI chaqirilmaydi (imtihon oxirida tez tekshirish uchun)
+// POST /api/check  { subject, index, choice, noExplain } — javobni tekşiradi va AI izohini qaytaradi
+// noExplain: true bölsa AI çaqirilmaydi (imtihon oxirida tez tekşiriş uçun)
 const { getSubject, getQuestion } = require("../lib/questions");
 const { explain } = require("../lib/ai");
 

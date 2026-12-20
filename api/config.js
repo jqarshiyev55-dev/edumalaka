@@ -1,4 +1,4 @@
-// GET /api/config — sayt uchun sozlamalar (Telegram bot manzili)
+// GET /api/config — sayt uçun sozlamalar (Telegram bot manzili)
 const { tg, token } = require("../lib/telegram");
 
 let cached = null;

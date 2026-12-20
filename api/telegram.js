@@ -1,5 +1,5 @@
 // POST /api/telegram — Telegram bot (webhook)
-// Holat ma'lumotlar bazasisiz saqlanadi: tugma ichida "fan:savol:ball" yoziladi.
+// Holat maʼlumotlar bazasisiz saqlanadi: tugma içida "fan:savol:ball" yoziladi.
 const { tg, webhookSecret } = require("../lib/telegram");
 const { getSubjects, getSubject, getQuestions, LETTERS } = require("../lib/questions");
 const { explain } = require("../lib/ai");
@@ -23,7 +23,7 @@ function questionText(subject, index, total, question) {
 async function sendMenu(chatId) {
   await tg("sendMessage", {
     chat_id: chatId,
-    text: "Assalomu alaykum! 👋\nEdumalaka — o'qituvchilar uchun test.\nHar bir javobdan keyin AI izoh beradi.\n\nFanni tanlang:",
+    text: "Assalomu alaykum! 👋\nEdumalaka — öqituvçilar uçun test.\nHar bir javobdan keyin AI izoh beradi.\n\nFanni tanlang:",
     reply_markup: subjectsKeyboard(),
   });
 }
@@ -58,10 +58,10 @@ async function handleAnswer(cb, parts) {
   const correct = choice === question.answer;
   const score = Number(scoreStr) + (correct ? 1 : 0);
 
-  // Savol xabaridagi tugmalarni olib tashlab, natijani yozamiz
+  // Savol xabaridagi tugmalarni olib taşlab, natijani yozamiz
   const verdict = correct
-    ? `✅ To'g'ri! Siz ${LETTERS[choice]} ni tanladingiz.`
-    : `❌ Noto'g'ri. Siz ${LETTERS[choice]} ni tanladingiz, to'g'ri javob: ${LETTERS[question.answer]}) ${question.options[question.answer]}`;
+    ? `✅ Töğri! Siz ${LETTERS[choice]} ni tanladingiz.`
+    : `❌ Notöğri. Siz ${LETTERS[choice]} ni tanladingiz, töğri javob: ${LETTERS[question.answer]}) ${question.options[question.answer]}`;
   await tg("editMessageText", {
     chat_id: chatId,
     message_id: cb.message.message_id,
@@ -85,9 +85,9 @@ async function handleAnswer(cb, parts) {
 }
 
 module.exports = async (req, res) => {
-  if (req.method !== "POST") return res.status(200).send("Bot ishlayapti.");
+  if (req.method !== "POST") return res.status(200).send("Bot işlayapti.");
   if (req.headers["x-telegram-bot-api-secret-token"] !== webhookSecret()) {
-    return res.status(401).send("Ruxsat yo'q");
+    return res.status(401).send("Ruxsat yöq");
   }
 
   const update = req.body || {};

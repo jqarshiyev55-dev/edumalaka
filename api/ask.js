@@ -1,10 +1,10 @@
-// POST /api/ask  { messages: [{role:"user"|"assistant", text}] } — AI yordamchi
+// POST /api/ask  { messages: [{role:"user"|"assistant", text}] } — AI yordamçi
 const { ask } = require("../lib/ai");
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "Faqat POST" });
   const raw = Array.isArray(req.body && req.body.messages) ? req.body.messages : [];
-  // Oxirgi 6 ta xabar, har biri 1500 belgigacha (xarajatni cheklash uchun)
+  // Oxirgi 6 ta xabar, har biri 1500 belgigaça (xarajatni çeklaş uçun)
   const history = raw
     .slice(-6)
     .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.text === "string" && m.text.trim())
