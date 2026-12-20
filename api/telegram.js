@@ -1,8 +1,11 @@
 // POST /api/telegram — Telegram bot (webhook)
-// Holat maʼlumotlar bazasisiz saqlanadi: tugma içida "fan:savol:ball" yoziladi.
+// Holat maʼlumotlar bazasisiz saqlanadi: tugma içida "fan:seed:savol örni:javob:ball" yoziladi.
+// seed orqali har safar bankdan boşqa tasodifiy savollar tanlanadi.
 const { tg, webhookSecret } = require("../lib/telegram");
-const { getSubjects, getSubject, getQuestions, LETTERS } = require("../lib/questions");
+const { getSubjects, getSubject, getQuestions, newSeed, testOrder, optionOrder, LETTERS } = require("../lib/questions");
 const { explain } = require("../lib/ai");
+
+const BOT_COUNT = 20; // botda bitta testdagi savollar soni
 
 function subjectsKeyboard() {
   const subjects = getSubjects();
@@ -15,9 +18,10 @@ function subjectsKeyboard() {
   return { inline_keyboard: rows };
 }
 
-function questionText(subject, index, total, question) {
-  const opts = question.options.map((o, i) => `${LETTERS[i]}) ${o}`).join("\n");
-  return `${subject.icon} ${subject.name} — ${index + 1}/${total}-savol\n\n${question.q}\n\n${opts}`;
+// Savol matni: variantlar aralaştirilgan tartibda
+function questionText(subject, pos, total, question, order) {
+  const opts = order.map((orig, k) => `${LETTERS[k]}) ${question.options[orig]}`).join("\n");
+  return `${subject.icon} ${subject.name} — ${pos + 1}/${total}-savol\n\n${question.q}\n\n${opts}`;
 }
 
 async function sendMenu(chatId) {
@@ -28,17 +32,19 @@ async function sendMenu(chatId) {
   });
 }
 
-async function sendQuestion(chatId, subject, index, score) {
-  const list = getQuestions(subject.key);
-  const question = list[index];
+async function sendQuestion(chatId, subject, seed, pos, score) {
+  const ids = testOrder(subject.key, seed, BOT_COUNT);
+  const id = ids[pos];
+  const question = getQuestions(subject.key)[id];
+  const order = optionOrder(question, seed, id);
   await tg("sendMessage", {
     chat_id: chatId,
-    text: questionText(subject, index, list.length, question),
+    text: questionText(subject, pos, ids.length, question, order),
     reply_markup: {
       inline_keyboard: [
-        question.options.map((_, i) => ({
-          text: LETTERS[i],
-          callback_data: `a:${subject.key}:${index}:${i}:${score}`,
+        order.map((orig, k) => ({
+          text: LETTERS[k],
+          callback_data: `a:${subject.key}:${seed}:${pos}:${orig}:${score}`,
         })),
       ],
     },
@@ -47,38 +53,44 @@ async function sendQuestion(chatId, subject, index, score) {
 
 async function handleAnswer(cb, parts) {
   const chatId = cb.message.chat.id;
-  const [, key, idxStr, choiceStr, scoreStr] = parts;
+  const [, key, seedStr, posStr, choiceStr, scoreStr] = parts;
   const subject = getSubject(key);
-  const list = getQuestions(key);
-  const index = Number(idxStr);
+  if (!subject) return;
+  const seed = Number(seedStr);
+  const pos = Number(posStr);
   const choice = Number(choiceStr);
-  const question = list[index];
-  if (!subject || !question) return;
+  const ids = testOrder(key, seed, BOT_COUNT);
+  const id = ids[pos];
+  const question = getQuestions(key)[id];
+  if (!question) return;
+  const order = optionOrder(question, seed, id);
 
   const correct = choice === question.answer;
   const score = Number(scoreStr) + (correct ? 1 : 0);
+  const myLetter = LETTERS[order.indexOf(choice)];
+  const rightLetter = LETTERS[order.indexOf(question.answer)];
 
   // Savol xabaridagi tugmalarni olib taşlab, natijani yozamiz
   const verdict = correct
-    ? `✅ Töğri! Siz ${LETTERS[choice]} ni tanladingiz.`
-    : `❌ Notöğri. Siz ${LETTERS[choice]} ni tanladingiz, töğri javob: ${LETTERS[question.answer]}) ${question.options[question.answer]}`;
+    ? `✅ Töğri! Siz ${myLetter} ni tanladingiz.`
+    : `❌ Notöğri. Siz ${myLetter} ni tanladingiz, töğri javob: ${rightLetter}) ${question.options[question.answer]}`;
   await tg("editMessageText", {
     chat_id: chatId,
     message_id: cb.message.message_id,
-    text: `${questionText(subject, index, list.length, question)}\n\n${verdict}`,
+    text: `${questionText(subject, pos, ids.length, question, order)}\n\n${verdict}`,
   });
 
   await tg("sendChatAction", { chat_id: chatId, action: "typing" });
   const explanation = await explain(subject.name, question, choice);
   await tg("sendMessage", { chat_id: chatId, text: `🤖 AI izohi:\n${explanation}` });
 
-  if (index + 1 < list.length) {
-    await sendQuestion(chatId, subject, index + 1, score);
+  if (pos + 1 < ids.length) {
+    await sendQuestion(chatId, subject, seed, pos + 1, score);
   } else {
-    const percent = Math.round((score / list.length) * 100);
+    const percent = Math.round((score / ids.length) * 100);
     await tg("sendMessage", {
       chat_id: chatId,
-      text: `🏁 ${subject.name} testi tugadi!\nNatija: ${score}/${list.length} (${percent}%)\n\nYana bir fanni tanlang:`,
+      text: `🏁 ${subject.name} testi tugadi!\nNatija: ${score}/${ids.length} (${percent}%), ${score * 2} ball\n\nYana bir fanni tanlang:`,
       reply_markup: subjectsKeyboard(),
     });
   }
@@ -100,7 +112,7 @@ module.exports = async (req, res) => {
       const parts = String(cb.data || "").split(":");
       if (parts[0] === "s") {
         const subject = getSubject(parts[1]);
-        if (subject) await sendQuestion(cb.message.chat.id, subject, 0, 0);
+        if (subject) await sendQuestion(cb.message.chat.id, subject, newSeed(), 0, 0);
       } else if (parts[0] === "a") {
         await handleAnswer(cb, parts);
       }

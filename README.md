@@ -105,6 +105,20 @@ va `questions` içiga şu `key` bilan savollar röyxatini qöşing.
 
 ---
 
+## Yangi imkoniyatlar (2-bosqiç)
+
+- **Tasodifiy test:** har safar fan bankidan 10, 20 yoki 30 ta savol tasodifiy tanlanadi, variantlar örni ham aralaştiriladi. Telegram botda har testda 20 ta savol beriladi.
+- **Pedagogik mahorat va psixologiya** bloki qöşildi (barça fan öqituvçilari uçun).
+- **Ball:** har töğri javob 2 ball.
+- **Zaif mavzular:** test oxirida va "Natijalarim" böliminda qaysi mavzularni takrorlaş kerakligi körsatiladi. Buning uçun savollarda "topic" (mavzu) maydoni bölişi kerak.
+
+## Köp savollarni Excel orqali qöşiş
+
+1. `savollar-shablon.xlsx` faylini oçing. Ustunlar: **Fan | Mavzu | Savol | A | B | C | D | Töğri javob**.
+2. Har qatorga bitta savol yozing. "Töğri javob" ustuniga A, B, C yoki D harfini yozing.
+3. Faylni menga (Claude'ga) yuboring: men uni `data/questions.json` ga aylantirib beraman.
+   (Dasturçi bölsangiz: `pip install openpyxl` va `python tools/excel_to_json.py savollar.xlsx`.)
+
 ## Muammo bölsa
 
 - **Sayt oçiladi, lekin AI izohi "öçirilgan" deydi** → Vercelʼda `ANTHROPIC_API_KEY` qöşilmagan.

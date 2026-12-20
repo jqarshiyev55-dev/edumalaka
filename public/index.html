@@ -18,7 +18,7 @@
     --zafaron-soft: #FDF1DC;
     --siyoh: #15202B;        /* siyoh */
     --qogoz: #F6F8F7;
-    --çiziq: #DCE3E1;
+    --line: #DCE3E1;
     --muted: #55656B;
     --xato: #B3412E;
     --xato-soft: #FBE9E5;
@@ -39,7 +39,7 @@
   p { margin: 0; }
 
   /* Sarlavha (header) */
-  .top { background: #fff; border-bottom: 1px solid var(--çiziq); position: sticky; top: 0; z-index: 10; }
+  .top { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
   .top .wrap { display: flex; align-items: center; gap: 18px; height: 66px; }
   .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--siyoh); font-family: var(--display); font-weight: 700; font-size: 20px; }
   .logo svg { width: 30px; height: 30px; }
@@ -48,10 +48,10 @@
   .nav a:hover { background: var(--firuza-soft); }
   .nav a.active { color: var(--firuza-deep); background: var(--firuza-soft); }
   .tg-btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; background: var(--siyoh); color: #fff; padding: 9px 14px; border-radius: 8px; font-weight: 600; font-size: 15px; white-space: nowrap; }
-  .menu-btn { display: none; margin-left: auto; background: none; border: 1px solid var(--çiziq); border-radius: 8px; padding: 8px 10px; font: inherit; cursor: pointer; }
+  .menu-btn { display: none; margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; cursor: pointer; }
   @media (max-width: 860px) {
     .menu-btn { display: block; }
-    .nav { display: none; position: absolute; top: 66px; left: 0; right: 0; background: #fff; flex-direction: column; padding: 10px 22px 16px; border-bottom: 1px solid var(--çiziq); }
+    .nav { display: none; position: absolute; top: 66px; left: 0; right: 0; background: #fff; flex-direction: column; padding: 10px 22px 16px; border-bottom: 1px solid var(--line); }
     .nav.open { display: flex; }
     .top .tg-btn { display: none; }
   }
@@ -86,7 +86,7 @@
 
   /* Savol va variantlar */
   .q-text { font-size: 19px; font-weight: 600; margin: 0 0 16px; line-height: 1.45; }
-  .option { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit; background: #fff; border: 1.5px solid var(--çiziq); border-radius: 10px; padding: 11px 14px; margin-bottom: 9px; cursor: pointer; }
+  .option { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 14px; margin-bottom: 9px; cursor: pointer; }
   .option:hover:not(:disabled) { border-color: var(--firuza); }
   .option .letter { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--firuza-soft); color: var(--firuza-deep); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
   .option.picked { border-color: var(--lojuvard); background: #EEF2FB; }
@@ -107,7 +107,7 @@
 
   /* Bölimlar */
   section.block { padding: 72px 0; }
-  section.block + section.block { border-top: 1px solid var(--çiziq); }
+  section.block + section.block { border-top: 1px solid var(--line); }
   .block-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 28px; flex-wrap: wrap; }
   .block-head p { color: var(--muted); max-width: 36em; margin-top: 8px; }
 
@@ -115,7 +115,7 @@
   .subjects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   @media (max-width: 860px) { .subjects { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 520px) { .subjects { grid-template-columns: 1fr; } }
-  .subject { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; background: #fff; border: 1px solid var(--çiziq); border-radius: 14px; padding: 18px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .subject { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
   .subject:hover { border-color: var(--firuza); }
   .subject .icon { grid-row: span 2; font-size: 30px; width: 54px; height: 54px; display: grid; place-items: center; background: var(--firuza-soft); border-radius: 12px; }
   .subject .name { font-weight: 700; font-size: 18px; }
@@ -133,7 +133,7 @@
   /* Rejimlar */
   .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   @media (max-width: 760px) { .modes { grid-template-columns: 1fr; } }
-  .mode { background: #fff; border: 1px solid var(--çiziq); border-radius: 16px; padding: 26px; }
+  .mode { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
   .mode.exam { background: var(--siyoh); color: #fff; border-color: var(--siyoh); }
   .mode.exam p, .mode.exam li { color: #C9D3D8; }
   .mode h3 { font-size: 21px; margin-bottom: 8px; }
@@ -141,11 +141,11 @@
   .mode li { margin-bottom: 4px; }
 
   /* Kimlar uçun */
-  .audience { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--çiziq); border-radius: 16px; background: #fff; overflow: hidden; }
+  .audience { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
   .audience div { padding: 24px; }
-  .audience div + div { border-left: 1px solid var(--çiziq); }
+  .audience div + div { border-left: 1px solid var(--line); }
   .audience p { color: var(--muted); margin-top: 6px; font-size: 16px; }
-  @media (max-width: 760px) { .audience { grid-template-columns: 1fr; } .audience div + div { border-left: 0; border-top: 1px solid var(--çiziq); } }
+  @media (max-width: 760px) { .audience { grid-template-columns: 1fr; } .audience div + div { border-left: 0; border-top: 1px solid var(--line); } }
 
   /* Telegram band */
   .tg-band { background: var(--zafaron); }
@@ -154,7 +154,7 @@
   .tg-band .btn { background: var(--siyoh); color: #fff; }
 
   /* FAQ */
-  .faq details { background: #fff; border: 1px solid var(--çiziq); border-radius: 12px; padding: 4px 20px; margin-bottom: 10px; }
+  .faq details { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 4px 20px; margin-bottom: 10px; }
   .faq summary { cursor: pointer; font-weight: 600; padding: 14px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
   .faq summary::-webkit-details-marker { display: none; }
   .faq summary::after { content: "+"; font-family: var(--display); color: var(--firuza); font-size: 22px; line-height: 1; }
@@ -178,7 +178,7 @@
   .label { font-weight: 700; margin: 28px 0 12px; font-size: 17px; }
   .mode-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   @media (max-width: 640px) { .mode-pick { grid-template-columns: 1fr; } }
-  .mode-pick button { text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--çiziq); border-radius: 14px; padding: 18px; cursor: pointer; }
+  .mode-pick button { text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; cursor: pointer; }
   .mode-pick button b { display: block; font-size: 18px; margin-bottom: 4px; }
   .mode-pick button span { color: var(--muted); font-size: 15px; }
   .mode-pick button.selected { border: 2px solid var(--firuza); background: var(--firuza-soft); }
@@ -186,52 +186,62 @@
 
   .runner { max-width: 760px; margin: 0 auto; }
   .run-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; color: var(--muted); font-size: 15px; }
-  .timer { font-family: var(--display); font-weight: 500; color: var(--siyoh); background: #fff; border: 1px solid var(--çiziq); padding: 4px 12px; border-radius: 8px; }
+  .timer { font-family: var(--display); font-weight: 500; color: var(--siyoh); background: #fff; border: 1px solid var(--line); padding: 4px 12px; border-radius: 8px; }
   .timer.low { color: var(--xato); border-color: var(--xato); }
-  .progress { height: 8px; background: var(--çiziq); border-radius: 4px; overflow: hidden; margin-bottom: 22px; }
+  .progress { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 22px; }
   .progress div { height: 100%; background: var(--firuza); transition: width .3s; }
-  .paper { background: #fff; border: 1px solid var(--çiziq); border-radius: 16px; padding: 26px; }
+  .paper { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
   .nav-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
   .dots { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; }
-  .dots button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--çiziq); background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+  .dots button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
   .dots button.done { background: #EEF2FB; border-color: var(--lojuvard); color: var(--lojuvard); }
   .dots button.here { outline: 2px solid var(--siyoh); }
 
+  .count-pick { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .count-pick button { font: inherit; font-weight: 600; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 20px; cursor: pointer; }
+  .count-pick button.selected { border: 2px solid var(--firuza); background: var(--firuza-soft); color: var(--firuza-deep); }
+  .weak { margin-top: 22px; background: var(--zafaron-soft); border-radius: 14px; padding: 18px 20px; }
+  .weak h3 { font-size: 17px; margin-bottom: 10px; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tags span { background: #fff; border: 1px solid #EFD3A4; border-radius: 999px; padding: 4px 12px; font-size: 15px; }
   .score { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; }
   .ring { width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center; }
   .ring span { width: 108px; height: 108px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-family: var(--display); font-size: 28px; }
   @media (max-width: 560px) { .score { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
-  .review-item { border-top: 1px solid var(--çiziq); padding: 20px 0; }
+  .review-item { border-top: 1px solid var(--line); padding: 20px 0; }
   .review-item .q-text { font-size: 17px; }
   .review-item .mine { font-size: 15px; margin-bottom: 10px; }
 
-  table.hist { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--çiziq); border-radius: 12px; overflow: hidden; font-size: 15px; }
-  .hist th, .hist td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--çiziq); }
+  table.hist { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 15px; }
+  .hist th, .hist td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); }
   .hist th { background: var(--qogoz); font-weight: 600; }
   .hist tr:last-child td { border-bottom: 0; }
   .table-scroll { overflow-x: auto; }
   .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 26px; }
-  .stat-row div { background: #fff; border: 1px solid var(--çiziq); border-radius: 14px; padding: 18px; }
+  .stat-row div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
   .stat-row b { display: block; font-family: var(--display); font-size: 28px; font-weight: 500; color: var(--firuza-deep); }
   @media (max-width: 640px) { .stat-row { grid-template-columns: 1fr; } }
   .bars { display: grid; gap: 10px; margin-bottom: 30px; }
-  .bar { display: grid; grid-template-columns: 140px 1fr 50px; gap: 12px; align-items: center; font-size: 15px; }
-  .bar .track { height: 12px; background: var(--çiziq); border-radius: 6px; overflow: hidden; }
+  .bar { display: grid; grid-template-columns: minmax(140px, 250px) 1fr 50px; gap: 12px; align-items: center; font-size: 15px; }
+  .bar .track { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; }
   .bar .fill { height: 100%; background: var(--firuza); }
-  .empty { background: #fff; border: 1px dashed var(--çiziq); border-radius: 16px; padding: 36px; text-align: center; }
+  .weak-row { display: grid; grid-template-columns: minmax(140px, 250px) 1fr; gap: 12px; align-items: center; font-size: 15px; }
+  .weak-row .tags span { background: var(--zafaron-soft); }
+  @media (max-width: 560px) { .bar, .weak-row { grid-template-columns: 1fr; } }
+  .empty { background: #fff; border: 1px dashed var(--line); border-radius: 16px; padding: 36px; text-align: center; }
   .empty p { color: var(--muted); margin: 8px 0 18px; }
 
   .chat { max-width: 780px; }
   .chat-log { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
   .msg { padding: 14px 16px; border-radius: 14px; white-space: pre-wrap; max-width: 88%; }
   .msg.user { align-self: flex-end; background: var(--firuza); color: #fff; border-bottom-right-radius: 4px; }
-  .msg.assistant { align-self: flex-start; background: #fff; border: 1px solid var(--çiziq); border-bottom-left-radius: 4px; }
-  .chat form { display: flex; gap: 10px; background: #fff; border: 1px solid var(--çiziq); border-radius: 14px; padding: 8px; }
+  .msg.assistant { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .chat form { display: flex; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
   .chat textarea { flex: 1; border: 0; font: inherit; resize: none; padding: 8px; min-height: 48px; background: transparent; }
   .chat textarea:focus { outline: none; }
   .chat form:focus-within { border-color: var(--firuza); }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-  .chips button { font: inherit; font-size: 15px; background: #fff; border: 1px solid var(--çiziq); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  .chips button { font: inherit; font-size: 15px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
   .chips button:hover { border-color: var(--firuza); }
   .note { color: var(--muted); font-size: 14px; margin-top: 10px; }
 </style>
@@ -303,6 +313,13 @@ async function api(path, body) {
   const res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
   if (!res.ok) throw new Error("HTTP " + res.status);
   return res.json();
+}
+// Server variantlarni aralaştirib yuboradi: {i: asl raqami, t: matni}.
+// Saytda faqat körinadigan örinlar bilan işlaymiz, serverga esa asl raqamni yuboramiz.
+function norm(q) { return { ...q, map: q.options.map(o => o.i), options: q.options.map(o => o.t) }; }
+async function checkQ(subjectKey, q, pos, noExplain) {
+  const r = await api("/api/check", { subject: subjectKey, index: q.id, choice: pos >= 0 ? q.map[pos] : -1, noExplain });
+  return { ...r, answer: q.map.indexOf(r.answer) };
 }
 function subjectByKey(key) { return SUBJECTS.find(s => s.key === key); }
 function fmtTime(sec) { const m = Math.floor(sec / 60), s = sec % 60; return m + ":" + String(s).padStart(2, "0"); }
@@ -438,25 +455,25 @@ async function loadDemo() {
   const box = document.getElementById("demo");
   try {
     const s = SUBJECTS[Math.floor(Math.random() * SUBJECTS.length)];
-    const data = await api("/api/questions?subject=" + s.key);
-    const i = Math.floor(Math.random() * data.questions.length);
-    const q = data.questions[i];
+    const data = await api("/api/questions?count=1&subject=" + s.key);
+    const q = demoQ = norm(data.questions[0]);
     box.innerHTML = `
       <div class="head"><span>${s.icon} ${esc(s.name)}</span><span class="pill">Hoziroq sinab köring</span></div>
       <p class="q-text">${esc(q.q)}</p>
-      <div id="demo-opts">${q.options.map((o, k) => `<button class="option" onclick="demoAnswer('${s.key}', ${i}, ${k})"><span class="letter">${LETTERS[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+      <div id="demo-opts">${q.options.map((o, k) => `<button class="option" onclick="demoAnswer('${s.key}', ${k})"><span class="letter">${LETTERS[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>
       <div id="demo-fb"></div>`;
   } catch {
     box.innerHTML = '<p class="error">Savolni yuklab bölmadi.</p>';
   }
 }
-async function demoAnswer(key, index, choice) {
+let demoQ = null;
+async function demoAnswer(key, choice) {
   const btns = document.querySelectorAll("#demo-opts .option");
   btns.forEach(b => b.disabled = true);
   const fb = document.getElementById("demo-fb");
   fb.innerHTML = '<p class="loading">AI izoh yozmoqda</p>';
   try {
-    const r = await api("/api/check", { subject: key, index, choice });
+    const r = await checkQ(key, demoQ, choice);
     btns[r.answer].classList.add("correct");
     if (!r.correct) btns[choice].classList.add("wrong");
     fb.innerHTML = `<p class="verdict ${r.correct ? "ok" : "bad"}">${r.correct ? "Töğri javob!" : "Notöğri. Töğri javob: " + LETTERS[r.answer]}</p>
@@ -469,7 +486,8 @@ async function demoAnswer(key, index, choice) {
 }
 
 /* ---------------- Testlar sahifasi ---------------- */
-let pick = { subject: null, mode: "maşq" };
+let pick = { subject: null, mode: "maşq", count: 20 };
+const COUNTS = [10, 20, 30];
 function pageTests(preselect) {
   if (preselect && subjectByKey(preselect)) pick.subject = preselect;
   app.innerHTML = `
@@ -489,9 +507,14 @@ function pageTests(preselect) {
       <button class="${pick.mode === "maşq" ? "selected" : ""}" aria-pressed="${pick.mode === "maşq"}" onclick="pick.mode='maşq'; pageTests()"><b>Maşq</b><span>Har javobdan keyin AI izohi. Vaqt çeklanmagan.</span></button>
       <button class="${pick.mode === "imtihon" ? "selected" : ""}" aria-pressed="${pick.mode === "imtihon"}" onclick="pick.mode='imtihon'; pageTests()"><b>Imtihon</b><span>Taymer bilan. Javoblar oxirida tekşiriladi.</span></button>
     </div>
+    <p class="label">Savollar soni</p>
+    <div class="count-pick">
+      ${COUNTS.map(n => `<button class="${pick.count === n ? "selected" : ""}" aria-pressed="${pick.count === n}" onclick="pick.count=${n}; pageTests()">${n} ta</button>`).join("")}
+    </div>
+    <p class="note">Savollar har safar bankdan tasodifiy tanlanadi, variantlar örni ham aralaştiriladi.</p>
     <div class="start-row">
       <button class="btn btn-firuza" ${pick.subject ? "" : "disabled"} onclick="startRun()">Testni boşlaş</button>
-      <span class="note">${pick.subject ? esc(subjectByKey(pick.subject).name) + ", " + (pick.mode === "maşq" ? "maşq rejimi" : "imtihon rejimi") : "Avval fanni tanlang"}</span>
+      <span class="note">${pick.subject ? esc(subjectByKey(pick.subject).name) + ", " + (pick.mode === "maşq" ? "maşq rejimi" : "imtihon rejimi") + ", " + Math.min(pick.count, subjectByKey(pick.subject).count) + " ta savol" : "Avval fanni tanlang"}</span>
     </div>
   </div></div>`;
 }
@@ -499,9 +522,9 @@ function pageTests(preselect) {
 async function startRun() {
   app.innerHTML = '<div class="page"><div class="wrap"><p class="loading">Savollar yuklanmoqda</p></div></div>';
   try {
-    const data = await api("/api/questions?subject=" + pick.subject);
+    const data = await api("/api/questions?subject=" + pick.subject + "&count=" + pick.count);
     run = {
-      subject: data.subject, mode: pick.mode, questions: data.questions,
+      subject: data.subject, mode: pick.mode, questions: data.questions.map(norm),
       index: 0, answers: {}, checked: {}, startedAt: Date.now(),
       timeLeft: data.questions.length * SECONDS_PER_QUESTION, finished: false,
     };
@@ -567,7 +590,7 @@ async function choose(i) {
   document.querySelectorAll("#opts .option").forEach(b => b.disabled = true);
   document.getElementById("fb").innerHTML = '<p class="loading">Tekşirilmoqda, AI izoh yozmoqda</p>';
   try {
-    const r = await api("/api/check", { subject: run.subject.key, index, choice: i });
+    const r = await checkQ(run.subject.key, run.questions[index], i);
     run.checked[index] = { ...r, choice: i };
     if (run.index === index) showPracticeFeedback(run.checked[index]);
   } catch {
@@ -589,11 +612,21 @@ function showPracticeFeedback(r) {
     <div class="nav-row"><span></span>${last ? `<button class="btn btn-zafaron" onclick="finishPractice()">Natijani köriş</button>` : `<button class="btn btn-firuza" onclick="go(1)">Keyingi savol</button>`}</div>`;
 }
 
+// Xato qilingan (yoki javob berilmagan) savollarning mavzulari
+function weakTopics() {
+  const count = {};
+  run.questions.forEach((q, i) => {
+    const r = run.checked[i];
+    if (q.topic && !(r && r.correct)) count[q.topic] = (count[q.topic] || 0) + 1;
+  });
+  return Object.entries(count).sort((a, b) => b[1] - a[1]).map(([t]) => t);
+}
+
 function finishPractice() {
   const score = Object.values(run.checked).filter(r => r.correct).length;
   run.score = score;
   run.finished = true;
-  saveResult({ subject: run.subject.key, mode: "maşq", score, total: run.questions.length, date: Date.now(), seconds: Math.round((Date.now() - run.startedAt) / 1000) });
+  saveResult({ subject: run.subject.key, mode: "maşq", score, total: run.questions.length, date: Date.now(), seconds: Math.round((Date.now() - run.startedAt) / 1000), weak: weakTopics() });
   renderReview();
 }
 
@@ -607,12 +640,12 @@ async function finishExam(timeUp) {
   app.innerHTML = '<div class="page"><div class="wrap"><p class="loading">Javoblar tekşirilmoqda</p></div></div>';
   // Javoblarni tekşiriş: töğri javoblar faqat serverda
   const results = await Promise.all(run.questions.map((_, i) =>
-    run.answers[i] === undefined ? null : api("/api/check", { subject: run.subject.key, index: i, choice: run.answers[i], noExplain: true }).catch(() => null)
+    run.answers[i] === undefined ? null : checkQ(run.subject.key, run.questions[i], run.answers[i], true).catch(() => null)
   ));
   results.forEach((r, i) => { if (r) run.checked[i] = { ...r, choice: run.answers[i], explanation: null }; });
   run.score = results.filter(r => r && r.correct).length;
   run.timeUp = !!timeUp;
-  saveResult({ subject: run.subject.key, mode: "imtihon", score: run.score, total: run.questions.length, date: Date.now(), seconds: Math.round((Date.now() - run.startedAt) / 1000) });
+  saveResult({ subject: run.subject.key, mode: "imtihon", score: run.score, total: run.questions.length, date: Date.now(), seconds: Math.round((Date.now() - run.startedAt) / 1000), weak: weakTopics() });
   renderReview();
 }
 
@@ -625,10 +658,11 @@ function renderReview() {
   <div class="page"><div class="wrap"><div class="runner">
     <div class="paper">
       <div class="score">
-        <div class="ring" style="background:conic-gradient(${color} ${pct * 3.6}deg, var(--çiziq) 0)"><span>${pct}%</span></div>
+        <div class="ring" style="background:conic-gradient(${color} ${pct * 3.6}deg, var(--line) 0)"><span>${pct}%</span></div>
         <div>
           <p class="note" style="margin:0">${subject.icon} ${esc(subject.name)}, ${run.mode === "imtihon" ? "imtihon" : "maşq"} rejimi${run.timeUp ? ". Vaqt tugadi" : ""}</p>
           <h2 style="margin:6px 0">${score} / ${questions.length} töğri</h2>
+          <p class="note" style="margin:0 0 6px">${score * 2} ball (har töğri javob 2 ball)</p>
           <p>${message}</p>
           <div class="nav-row" style="justify-content:flex-start">
             <button class="btn btn-firuza" onclick="pick.subject='${subject.key}'; pick.mode='${run.mode}'; startRun()">Qayta işlaş</button>
@@ -637,11 +671,13 @@ function renderReview() {
         </div>
       </div>
     </div>
+    ${(() => { const w = weakTopics(); return w.length ? `<div class="weak"><h3>Takrorlaş kerak bölgan mavzular</h3><div class="tags">${w.map(t => `<span>${esc(t)}</span>`).join("")}</div></div>` : ""; })()}
     <h2 style="margin:36px 0 6px;font-size:22px">Javoblar tahlili</h2>
     ${questions.map((q, i) => {
       const r = run.checked[i];
       const mine = run.answers[i];
       return `<div class="review-item">
+        ${q.topic ? `<p class="note" style="margin:0 0 4px">${esc(q.topic)}</p>` : ""}
         <p class="q-text">${i + 1}. ${esc(q.q)}</p>
         <p class="mine">${mine === undefined ? '<span class="verdict bad">Javob berilmagan</span>' : r ? (r.correct ? `<span class="verdict ok">Töğri: ${LETTERS[mine]}) ${esc(q.options[mine])}</span>` : `<span class="verdict bad">Sizning javobingiz: ${LETTERS[mine]}) ${esc(q.options[mine])}</span><br>Töğri javob: <b>${LETTERS[r.answer]}) ${esc(q.options[r.answer])}</b>`) : "Tekşirib bölmadi"}</p>
         <div id="exp-${i}">${r && r.explanation ? `<div class="ai"><span class="who">AI izohi</span>${esc(r.explanation)}</div>` : `<button class="btn btn-line" onclick="explainOne(${i})">AI izohini köriş</button>`}</div>
@@ -655,7 +691,7 @@ async function explainOne(i) {
   box.innerHTML = '<p class="loading">AI izoh yozmoqda</p>';
   try {
     const choice = run.answers[i] === undefined ? -1 : run.answers[i];
-    const r = await api("/api/check", { subject: run.subject.key, index: i, choice });
+    const r = await checkQ(run.subject.key, run.questions[i], choice);
     run.checked[i] = { ...(run.checked[i] || { answer: r.answer, correct: r.correct, choice }), explanation: r.explanation };
     box.innerHTML = `<div class="ai"><span class="who">AI izohi</span>${esc(r.explanation)}</div>`;
   } catch {
@@ -679,7 +715,9 @@ function pageResults() {
     const list = all.filter(r => r.subject === s.key);
     if (!list.length) return null;
     const ok = list.reduce((n, r) => n + r.score, 0), tot = list.reduce((n, r) => n + r.total, 0);
-    return { s, pct: Math.round(ok / tot * 100), n: list.length };
+    const weak = {};
+    list.slice(0, 5).forEach(r => (r.weak || []).forEach(t => weak[t] = (weak[t] || 0) + 1));
+    return { s, pct: Math.round(ok / tot * 100), n: list.length, weak: Object.entries(weak).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t]) => t) };
   }).filter(Boolean);
   app.innerHTML = `<div class="page"><div class="wrap">
     <div class="page-title"><h1 style="font-size:clamp(28px,3.4vw,38px)">Natijalarim</h1><p>Natijalar şu brauzerda saqlanadi.</p></div>
@@ -692,6 +730,8 @@ function pageResults() {
     <div class="bars">
       ${bySubject.map(b => `<div class="bar"><span>${b.s.icon} ${esc(b.s.name)}</span><div class="track"><div class="fill" style="width:${b.pct}%;background:${b.pct >= 70 ? "var(--firuza)" : b.pct >= 50 ? "var(--zafaron)" : "var(--xato)"}"></div></div><b>${b.pct}%</b></div>`).join("")}
     </div>
+    ${bySubject.some(b => b.weak.length) ? `<p class="label">Takrorlaş kerak bölgan mavzular</p>
+    <div class="bars">${bySubject.filter(b => b.weak.length).map(b => `<div class="weak-row"><span>${b.s.icon} ${esc(b.s.name)}</span><div class="tags">${b.weak.map(t => `<span>${esc(t)}</span>`).join("")}</div></div>`).join("")}</div>` : ""}
     <p class="label">Tarix</p>
     <div class="table-scroll"><table class="hist">
       <thead><tr><th>Sana</th><th>Fan</th><th>Rejim</th><th>Natija</th><th>Vaqt</th></tr></thead>
