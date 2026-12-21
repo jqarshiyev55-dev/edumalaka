@@ -112,6 +112,14 @@ va `questions` içiga şu `key` bilan savollar röyxatini qöşing.
 - **Ball:** har töğri javob 2 ball.
 - **Zaif mavzular:** test oxirida va "Natijalarim" böliminda qaysi mavzularni takrorlaş kerakligi körsatiladi. Buning uçun savollarda "topic" (mavzu) maydoni bölişi kerak.
 
+## Yangi imkoniyatlar (3-bosqiç)
+
+- **Attestatsiya simulyatsiyasi:** 1-blok Pedagogik mahorat va psixologiya (15 savol) + 2-blok mutaxassislik fani (35 savol), har savolga 2 daqiqa.
+- **Milliy sertifikat simulyatsiyasi:** fan böyiça 45 savol. Bankda savol kam bölsa, borini oladi.
+- **Imtihon zali:** taymer, savollar paneli, "keyinroq qaytiş" belgisi; oxirida çop etiş mumkin bölgan **natija varaqasi**.
+- **Savollar banki:** har bir fan uçun ~30 tadan namunaviy savol (`data/questions.json`, Excel nusxasi: `savollar-banki.xlsx`).
+- Sayt fayllari: `public/index.html`, `public/style.css` (dizayn), `public/app.js` (sahifalar).
+
 ## Köp savollarni Excel orqali qöşiş
 
 1. `savollar-shablon.xlsx` faylini oçing. Ustunlar: **Fan | Mavzu | Savol | A | B | C | D | Töğri javob**.

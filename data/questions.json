@@ -92,6 +92,281 @@
         ],
         "answer": 1,
         "topic": "Dasturlaş (Python)"
+      },
+      {
+        "q": "1 Megabayt neça Kilobaytga teng?",
+        "options": [
+          "100",
+          "1000",
+          "1024",
+          "512"
+        ],
+        "answer": 2,
+        "topic": "Axborot birliklari"
+      },
+      {
+        "q": "8 bit neçaga teng?",
+        "options": [
+          "1 bayt",
+          "1 Kbayt",
+          "1 Mbayt",
+          "2 bayt"
+        ],
+        "answer": 0,
+        "topic": "Axborot birliklari"
+      },
+      {
+        "q": "Önlik sanoq sistemasidagi 10 soni ikkilik sanoq sistemasida qanday yoziladi?",
+        "options": [
+          "1010",
+          "1100",
+          "1001",
+          "0110"
+        ],
+        "answer": 0,
+        "topic": "Sanoq sistemalari"
+      },
+      {
+        "q": "Ikkilik sanoq sistemasidagi 1111 soni önlikda neçaga teng?",
+        "options": [
+          "13",
+          "14",
+          "15",
+          "16"
+        ],
+        "answer": 2,
+        "topic": "Sanoq sistemalari"
+      },
+      {
+        "q": "Ön oltilik sanoq sistemasidagi A raqami önlikda neçaga teng?",
+        "options": [
+          "9",
+          "10",
+          "11",
+          "12"
+        ],
+        "answer": 1,
+        "topic": "Sanoq sistemalari"
+      },
+      {
+        "q": "Sakkizlik sanoq sistemasida qaysi raqam işlatilmaydi?",
+        "options": [
+          "0",
+          "5",
+          "7",
+          "8"
+        ],
+        "answer": 3,
+        "topic": "Sanoq sistemalari"
+      },
+      {
+        "q": "Quyidagilardan qaysi biri çiqariş qurilmasi?",
+        "options": [
+          "Siçqonça",
+          "Skaner",
+          "Printer",
+          "Mikrofon"
+        ],
+        "answer": 2,
+        "topic": "Kompyuter qurilmalari"
+      },
+      {
+        "q": "Kompyuterning markaziy protsessori qisqaça qanday ataladi?",
+        "options": [
+          "RAM",
+          "CPU",
+          "ROM",
+          "USB"
+        ],
+        "answer": 1,
+        "topic": "Kompyuter qurilmalari"
+      },
+      {
+        "q": "Kompyuter öçirilganda maʼlumotlar öçib ketadigan xotira qaysi?",
+        "options": [
+          "Qattiq disk (HDD)",
+          "Tezkor xotira (RAM)",
+          "Fleşka",
+          "SSD disk"
+        ],
+        "answer": 1,
+        "topic": "Kompyuter qurilmalari"
+      },
+      {
+        "q": "Quyidagilardan qaysi biri operatsion tizim?",
+        "options": [
+          "Microsoft Word",
+          "Windows",
+          "Google Chrome",
+          "Excel"
+        ],
+        "answer": 1,
+        "topic": "Dasturiy taʼminot"
+      },
+      {
+        "q": "Elektron jadvallar bilan işlaş uçun möljallangan dastur qaysi?",
+        "options": [
+          "Microsoft Excel",
+          "Paint",
+          "Notepad",
+          "Windows Media Player"
+        ],
+        "answer": 0,
+        "topic": "Dasturiy taʼminot"
+      },
+      {
+        "q": "Excelʼda A1 dan A10 gaça bölgan kataklar yiğindisini hisoblaş formulasi qaysi?",
+        "options": [
+          "=SUM(A1:A10)",
+          "=ADD(A1-A10)",
+          "=TOTAL(A1;A10)",
+          "=PLUS(A1:A10)"
+        ],
+        "answer": 0,
+        "topic": "Dasturiy taʼminot"
+      },
+      {
+        "q": "Matnni nusxalaş uçun qaysi tugmalar birikmasi işlatiladi?",
+        "options": [
+          "Ctrl + V",
+          "Ctrl + C",
+          "Ctrl + X",
+          "Ctrl + Z"
+        ],
+        "answer": 1,
+        "topic": "Dasturiy taʼminot"
+      },
+      {
+        "q": "Oxirgi amalni bekor qiliş uçun qaysi tugmalar birikmasi işlatiladi?",
+        "options": [
+          "Ctrl + Z",
+          "Ctrl + S",
+          "Ctrl + P",
+          "Ctrl + A"
+        ],
+        "answer": 0,
+        "topic": "Dasturiy taʼminot"
+      },
+      {
+        "q": "Veb-sahifalar asosan qaysi belgilaş tilida yoziladi?",
+        "options": [
+          "HTML",
+          "SQL",
+          "C++",
+          "Pascal"
+        ],
+        "answer": 0,
+        "topic": "Internet va tarmoqlar"
+      },
+      {
+        "q": "IP-manzil nima?",
+        "options": [
+          "Tarmoqdagi qurilmaning raqamli manzili",
+          "Elektron poçta paroli",
+          "Brauzer nomi",
+          "Fayl kengaytmasi"
+        ],
+        "answer": 0,
+        "topic": "Internet va tarmoqlar"
+      },
+      {
+        "q": "Bir bino içidagi kompyuterlarni boğlovçi tarmoq qanday ataladi?",
+        "options": [
+          "Global tarmoq (WAN)",
+          "Lokal tarmoq (LAN)",
+          "Internet",
+          "Sunʼiy yöldoş tarmoği"
+        ],
+        "answer": 1,
+        "topic": "Internet va tarmoqlar"
+      },
+      {
+        "q": "Xavfsiz (şifrlangan) veb-sayt manzili qanday boşlanadi?",
+        "options": [
+          "http://",
+          "https://",
+          "ftp://",
+          "www://"
+        ],
+        "answer": 1,
+        "topic": "Internet va tarmoqlar"
+      },
+      {
+        "q": "Algoritmning qaysi xossasi uning har bir qadami aniq va bir xil tuşunilişini bildiradi?",
+        "options": [
+          "Diskretlik",
+          "Aniqlik (determinanlik)",
+          "Ommaviylik",
+          "Natijaviylik"
+        ],
+        "answer": 1,
+        "topic": "Algoritmlar"
+      },
+      {
+        "q": "Blok-sxemada şart (tarmoqlaniş) qaysi şakl bilan tasvirlanadi?",
+        "options": [
+          "Törtburçak",
+          "Romb",
+          "Oval",
+          "Parallelogramm"
+        ],
+        "answer": 1,
+        "topic": "Algoritmlar"
+      },
+      {
+        "q": "Python tilida len(\"salom\") nimani qaytaradi?",
+        "options": [
+          "4",
+          "5",
+          "6",
+          "Xato beradi"
+        ],
+        "answer": 1,
+        "topic": "Dasturlaş (Python)"
+      },
+      {
+        "q": "Python tilida 2 ** 3 ifodaning qiymati neçaga teng?",
+        "options": [
+          "5",
+          "6",
+          "8",
+          "9"
+        ],
+        "answer": 2,
+        "topic": "Dasturlaş (Python)"
+      },
+      {
+        "q": "Python tilida 10 % 3 ifodaning qiymati neçaga teng?",
+        "options": [
+          "1",
+          "3",
+          "3.33",
+          "0"
+        ],
+        "answer": 0,
+        "topic": "Dasturlaş (Python)"
+      },
+      {
+        "q": "Pythonʼda funksiya qaysi kalit söz bilan eʼlon qilinadi?",
+        "options": [
+          "function",
+          "def",
+          "func",
+          "void"
+        ],
+        "answer": 1,
+        "topic": "Dasturlaş (Python)"
+      },
+      {
+        "q": "Pythonʼda for i in range(3): print(i) qanday sonlarni çiqaradi?",
+        "options": [
+          "1 2 3",
+          "0 1 2",
+          "0 1 2 3",
+          "3"
+        ],
+        "answer": 1,
+        "topic": "Dasturlaş (Python)"
       }
     ],
     "mat": [
@@ -149,6 +424,281 @@
         ],
         "answer": 0,
         "topic": "Qisqa köpaytiriş formulalari"
+      },
+      {
+        "q": "3x − 7 = 11 tenglamaning ildizini toping.",
+        "options": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "answer": 2,
+        "topic": "Tenglamalar"
+      },
+      {
+        "q": "x² − 5x + 6 = 0 tenglamaning ildizlarini toping.",
+        "options": [
+          "1 va 6",
+          "2 va 3",
+          "−2 va −3",
+          "−1 va 6"
+        ],
+        "answer": 1,
+        "topic": "Tenglamalar"
+      },
+      {
+        "q": "x² = 49 tenglamaning ildizlari qaysi?",
+        "options": [
+          "7",
+          "−7",
+          "7 va −7",
+          "49"
+        ],
+        "answer": 2,
+        "topic": "Tenglamalar"
+      },
+      {
+        "q": "2x + 3 > 9 tengsizlikning yeçimi qaysi?",
+        "options": [
+          "x > 3",
+          "x < 3",
+          "x > 6",
+          "x > 2"
+        ],
+        "answer": 0,
+        "topic": "Tenglamalar"
+      },
+      {
+        "q": "y = 2x + 1 funksiyada x = 3 bölsa, y neçaga teng?",
+        "options": [
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "answer": 2,
+        "topic": "Funksiyalar"
+      },
+      {
+        "q": "y = kx + b çiziqli funksiyada k nimani bildiradi?",
+        "options": [
+          "Burçak koeffitsiyentini",
+          "Ozod hadni",
+          "Aniqlaniş sohasini",
+          "Ildizni"
+        ],
+        "answer": 0,
+        "topic": "Funksiyalar"
+      },
+      {
+        "q": "√81 + √16 neçaga teng?",
+        "options": [
+          "13",
+          "25",
+          "9",
+          "√97"
+        ],
+        "answer": 0,
+        "topic": "Ildizlar"
+      },
+      {
+        "q": "2⁵ neçaga teng?",
+        "options": [
+          "10",
+          "16",
+          "25",
+          "32"
+        ],
+        "answer": 3,
+        "topic": "Darajalar"
+      },
+      {
+        "q": "a³ · a⁴ köpaytma nimaga teng?",
+        "options": [
+          "a⁷",
+          "a¹²",
+          "a¹",
+          "2a⁷"
+        ],
+        "answer": 0,
+        "topic": "Darajalar"
+      },
+      {
+        "q": "Har qanday nolga teng bölmagan sonning nolinçi darajasi neçaga teng?",
+        "options": [
+          "0",
+          "1",
+          "Sonning öziga",
+          "Aniqlanmagan"
+        ],
+        "answer": 1,
+        "topic": "Darajalar"
+      },
+      {
+        "q": "200 sonining 15% i neçaga teng?",
+        "options": [
+          "15",
+          "20",
+          "30",
+          "45"
+        ],
+        "answer": 2,
+        "topic": "Foizlar"
+      },
+      {
+        "q": "Tovar narxi 80 000 söm edi, 25% ga arzonlaşdi. Yangi narx qança?",
+        "options": [
+          "55 000 söm",
+          "60 000 söm",
+          "65 000 söm",
+          "70 000 söm"
+        ],
+        "answer": 1,
+        "topic": "Foizlar"
+      },
+      {
+        "q": "1/2 + 1/3 yiğindini toping.",
+        "options": [
+          "2/5",
+          "5/6",
+          "1/6",
+          "2/3"
+        ],
+        "answer": 1,
+        "topic": "Kasrlar"
+      },
+      {
+        "q": "0,75 önli kasr oddiy kasr körinişida qanday yoziladi?",
+        "options": [
+          "3/4",
+          "7/5",
+          "1/4",
+          "3/5"
+        ],
+        "answer": 0,
+        "topic": "Kasrlar"
+      },
+      {
+        "q": "(a + b)² ifoda nimaga teng?",
+        "options": [
+          "a² + b²",
+          "a² + 2ab + b²",
+          "a² − 2ab + b²",
+          "2a + 2b"
+        ],
+        "answer": 1,
+        "topic": "Qisqa köpaytiriş formulalari"
+      },
+      {
+        "q": "Töğri burçakli uçburçakning katetlari 3 va 4 ga teng. Gipotenuzani toping.",
+        "options": [
+          "5",
+          "6",
+          "7",
+          "12"
+        ],
+        "answer": 0,
+        "topic": "Geometriya"
+      },
+      {
+        "q": "Radiusi 5 bölgan doiraning yuzi neçaga teng?",
+        "options": [
+          "10π",
+          "25π",
+          "5π",
+          "100π"
+        ],
+        "answer": 1,
+        "topic": "Geometriya"
+      },
+      {
+        "q": "Kvadratning tomoni 6 sm. Uning perimetri neça sm?",
+        "options": [
+          "12",
+          "24",
+          "36",
+          "18"
+        ],
+        "answer": 1,
+        "topic": "Geometriya"
+      },
+      {
+        "q": "Tomonlari 4 sm va 9 sm bölgan töğri törtburçakning yuzi neça sm²?",
+        "options": [
+          "13",
+          "26",
+          "36",
+          "45"
+        ],
+        "answer": 2,
+        "topic": "Geometriya"
+      },
+      {
+        "q": "Qavariq oltiburçak içki burçaklarining yiğindisi neça gradus?",
+        "options": [
+          "540°",
+          "720°",
+          "900°",
+          "360°"
+        ],
+        "answer": 1,
+        "topic": "Geometriya"
+      },
+      {
+        "q": "Qirrasi 3 sm bölgan kubning hajmi neça sm³?",
+        "options": [
+          "9",
+          "18",
+          "27",
+          "81"
+        ],
+        "answer": 2,
+        "topic": "Geometriya"
+      },
+      {
+        "q": "sin 30° neçaga teng?",
+        "options": [
+          "1/2",
+          "√2/2",
+          "√3/2",
+          "1"
+        ],
+        "answer": 0,
+        "topic": "Trigonometriya"
+      },
+      {
+        "q": "sin²α + cos²α neçaga teng?",
+        "options": [
+          "0",
+          "1",
+          "2",
+          "tgα"
+        ],
+        "answer": 1,
+        "topic": "Trigonometriya"
+      },
+      {
+        "q": "2, 5, 8, 11, ... arifmetik progressiyaning ayirmasi neçaga teng?",
+        "options": [
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "answer": 1,
+        "topic": "Progressiyalar"
+      },
+      {
+        "q": "Tanga taşlanganda \"gerb\" tuşiş ehtimoli neçaga teng?",
+        "options": [
+          "1/4",
+          "1/3",
+          "1/2",
+          "1"
+        ],
+        "answer": 2,
+        "topic": "Ehtimollar"
       }
     ],
     "fiz": [
@@ -205,6 +755,281 @@
           "F · s"
         ],
         "answer": 0,
+        "topic": "Energiya"
+      },
+      {
+        "q": "Tezlikning XBS (SI) dagi birligi qaysi?",
+        "options": [
+          "km/soat",
+          "m/s",
+          "m/s²",
+          "sm/s"
+        ],
+        "answer": 1,
+        "topic": "Mexanika"
+      },
+      {
+        "q": "Nyutonning ikkinçi qonuni formulasi qaysi?",
+        "options": [
+          "F = ma",
+          "F = mv",
+          "F = m/a",
+          "F = a/m"
+        ],
+        "answer": 0,
+        "topic": "Mexanika"
+      },
+      {
+        "q": "Jism 72 km/soat tezlik bilan harakatlanmoqda. Bu neça m/s?",
+        "options": [
+          "7,2 m/s",
+          "20 m/s",
+          "36 m/s",
+          "72 m/s"
+        ],
+        "answer": 1,
+        "topic": "Mexanika"
+      },
+      {
+        "q": "Bosimning XBS (SI) dagi birligi qaysi?",
+        "options": [
+          "Nyuton",
+          "Joul",
+          "Paskal",
+          "Vatt"
+        ],
+        "answer": 2,
+        "topic": "Mexanika"
+      },
+      {
+        "q": "Massasi 2 kg bölgan jismga Yerda taʼsir etuvçi oğirlik kuçi taxminan qança? (g ≈ 10 m/s²)",
+        "options": [
+          "2 N",
+          "10 N",
+          "20 N",
+          "200 N"
+        ],
+        "answer": 2,
+        "topic": "Mexanika"
+      },
+      {
+        "q": "Iş formulasi qaysi?",
+        "options": [
+          "A = F · s",
+          "A = F / s",
+          "A = m · g",
+          "A = P · t²"
+        ],
+        "answer": 0,
+        "topic": "Mexanika"
+      },
+      {
+        "q": "Quvvatning ölçov birligi qaysi?",
+        "options": [
+          "Joul",
+          "Vatt",
+          "Nyuton",
+          "Om"
+        ],
+        "answer": 1,
+        "topic": "Mexanika"
+      },
+      {
+        "q": "Arximed kuçi nimaga boğliq?",
+        "options": [
+          "Suyuqlik ziçligi va jismning botgan qismi hajmiga",
+          "Faqat jism massasiga",
+          "Faqat jism rangiga",
+          "Idiş şakliga"
+        ],
+        "answer": 0,
+        "topic": "Mexanika"
+      },
+      {
+        "q": "Suv normal atmosfera bosimida neça gradusda qaynaydi?",
+        "options": [
+          "90 °C",
+          "100 °C",
+          "110 °C",
+          "120 °C"
+        ],
+        "answer": 1,
+        "topic": "Molekulyar fizika"
+      },
+      {
+        "q": "Absolyut nol harorat Selsiy şkalasida taxminan neçaga teng?",
+        "options": [
+          "0 °C",
+          "−100 °C",
+          "−273 °C",
+          "−373 °C"
+        ],
+        "answer": 2,
+        "topic": "Molekulyar fizika"
+      },
+      {
+        "q": "Moddaning qattiq holatdan töğridan-töğri gaz holatiga ötişi qanday ataladi?",
+        "options": [
+          "Eriş",
+          "Buğlaniş",
+          "Sublimatsiya",
+          "Kondensatsiya"
+        ],
+        "answer": 2,
+        "topic": "Molekulyar fizika"
+      },
+      {
+        "q": "Elektr toki kuçining birligi qaysi?",
+        "options": [
+          "Volt",
+          "Amper",
+          "Om",
+          "Kulon"
+        ],
+        "answer": 1,
+        "topic": "Elektr"
+      },
+      {
+        "q": "Kuçlanişning birligi qaysi?",
+        "options": [
+          "Volt",
+          "Amper",
+          "Vatt",
+          "Genri"
+        ],
+        "answer": 0,
+        "topic": "Elektr"
+      },
+      {
+        "q": "Qarşiligi 10 Om bölgan ötkazgiçdan 2 A tok ötmoqda. Kuçlaniş neçaga teng?",
+        "options": [
+          "5 V",
+          "12 V",
+          "20 V",
+          "0,2 V"
+        ],
+        "answer": 2,
+        "topic": "Elektr"
+      },
+      {
+        "q": "Ketma-ket ulangan 4 Om va 6 Om qarşiliklarning umumiy qarşiligi neçaga teng?",
+        "options": [
+          "2,4 Om",
+          "10 Om",
+          "24 Om",
+          "1,5 Om"
+        ],
+        "answer": 1,
+        "topic": "Elektr"
+      },
+      {
+        "q": "Elektr quvvati formulasi qaysi?",
+        "options": [
+          "P = U · I",
+          "P = U / I",
+          "P = I / U",
+          "P = U + I"
+        ],
+        "answer": 0,
+        "topic": "Elektr"
+      },
+      {
+        "q": "Elektromagnit induksiya hodisasini kim kaşf etgan?",
+        "options": [
+          "M. Faradey",
+          "I. Nyuton",
+          "A. Eynşteyn",
+          "G. Om"
+        ],
+        "answer": 0,
+        "topic": "Magnetizm"
+      },
+      {
+        "q": "Yoruğlikning tuşiş burçagi qaytiş burçagiga teng. Bu qaysi qonun?",
+        "options": [
+          "Siniş qonuni",
+          "Qaytiş qonuni",
+          "Om qonuni",
+          "Paskal qonuni"
+        ],
+        "answer": 1,
+        "topic": "Optika"
+      },
+      {
+        "q": "Oq yoruğlikni spektrga ajratiş qanday ataladi?",
+        "options": [
+          "Dispersiya",
+          "Difraksiya",
+          "Interferensiya",
+          "Qutblaniş"
+        ],
+        "answer": 0,
+        "topic": "Optika"
+      },
+      {
+        "q": "Yaqinni köra oladigan, uzoqni yomon köradigan köz nuqsoni qaysi?",
+        "options": [
+          "Uzoqni körarlik",
+          "Yaqinni körarlik (miopiya)",
+          "Astigmatizm",
+          "Daltonizm"
+        ],
+        "answer": 1,
+        "topic": "Optika"
+      },
+      {
+        "q": "Tebraniş çastotasining birligi qaysi?",
+        "options": [
+          "Gers",
+          "Sekund",
+          "Metr",
+          "Nyuton"
+        ],
+        "answer": 0,
+        "topic": "Tebranişlar"
+      },
+      {
+        "q": "Tovuş qaysi muhitda tarqalmaydi?",
+        "options": [
+          "Havoda",
+          "Suvda",
+          "Pölatda",
+          "Vakuumda"
+        ],
+        "answer": 3,
+        "topic": "Tebranişlar"
+      },
+      {
+        "q": "Atom yadrosi qanday zarralardan taşkil topgan?",
+        "options": [
+          "Elektron va proton",
+          "Proton va neytron",
+          "Faqat elektronlar",
+          "Neytron va elektron"
+        ],
+        "answer": 1,
+        "topic": "Atom fizikasi"
+      },
+      {
+        "q": "Nisbiylik nazariyasining muallifi kim?",
+        "options": [
+          "A. Eynşteyn",
+          "N. Bor",
+          "E. Rezerford",
+          "M. Plank"
+        ],
+        "answer": 0,
+        "topic": "Atom fizikasi"
+      },
+      {
+        "q": "Massasi 2 kg bölgan jism 10 m balandlikda turibdi. Potensial energiyasi qança? (g ≈ 10 m/s²)",
+        "options": [
+          "20 J",
+          "100 J",
+          "200 J",
+          "2000 J"
+        ],
+        "answer": 2,
         "topic": "Energiya"
       }
     ],
@@ -263,6 +1088,281 @@
         ],
         "answer": 0,
         "topic": "Davriy jadval"
+      },
+      {
+        "q": "Kislorodning kimyoviy belgisi qaysi?",
+        "options": [
+          "K",
+          "O",
+          "Ok",
+          "Kr"
+        ],
+        "answer": 1,
+        "topic": "Kimyoviy elementlar"
+      },
+      {
+        "q": "Temirning kimyoviy belgisi qaysi?",
+        "options": [
+          "T",
+          "Te",
+          "Fe",
+          "Tm"
+        ],
+        "answer": 2,
+        "topic": "Kimyoviy elementlar"
+      },
+      {
+        "q": "Quyidagilardan qaysi biri inert (asl) gaz?",
+        "options": [
+          "Azot",
+          "Kislorod",
+          "Neon",
+          "Vodorod"
+        ],
+        "answer": 2,
+        "topic": "Kimyoviy elementlar"
+      },
+      {
+        "q": "Oddiy şaroitda suyuq holatda böladigan metall qaysi?",
+        "options": [
+          "Simob",
+          "Natriy",
+          "Alyuminiy",
+          "Mis"
+        ],
+        "answer": 0,
+        "topic": "Kimyoviy elementlar"
+      },
+      {
+        "q": "Vodorodning tartib raqami neççi?",
+        "options": [
+          "1",
+          "2",
+          "8",
+          "11"
+        ],
+        "answer": 0,
+        "topic": "Davriy jadval"
+      },
+      {
+        "q": "Kislorodning nisbiy atom massasi taxminan neçaga teng?",
+        "options": [
+          "8",
+          "12",
+          "16",
+          "32"
+        ],
+        "answer": 2,
+        "topic": "Davriy jadval"
+      },
+      {
+        "q": "Davriy jadvaldagi gorizontal qatorlar qanday ataladi?",
+        "options": [
+          "Guruhlar",
+          "Davrlar",
+          "Oilalar",
+          "Bloklar"
+        ],
+        "answer": 1,
+        "topic": "Davriy jadval"
+      },
+      {
+        "q": "Atomning tartib raqami nimani bildiradi?",
+        "options": [
+          "Neytronlar sonini",
+          "Yadrodagi protonlar sonini",
+          "Atom massasini",
+          "Valentlikni"
+        ],
+        "answer": 1,
+        "topic": "Atom tuzilişi"
+      },
+      {
+        "q": "Oş tuzining kimyoviy formulasi qaysi?",
+        "options": [
+          "KCl",
+          "NaCl",
+          "NaOH",
+          "CaCl₂"
+        ],
+        "answer": 1,
+        "topic": "Kimyoviy formulalar"
+      },
+      {
+        "q": "Karbonat angidridning formulasi qaysi?",
+        "options": [
+          "CO",
+          "CO₂",
+          "C₂O",
+          "CH₄"
+        ],
+        "answer": 1,
+        "topic": "Kimyoviy formulalar"
+      },
+      {
+        "q": "Metanning formulasi qaysi?",
+        "options": [
+          "CH₄",
+          "C₂H₆",
+          "C₂H₄",
+          "CO₂"
+        ],
+        "answer": 0,
+        "topic": "Kimyoviy formulalar"
+      },
+      {
+        "q": "Sulfat kislotaning formulasi qaysi?",
+        "options": [
+          "HCl",
+          "HNO₃",
+          "H₂SO₄",
+          "H₂CO₃"
+        ],
+        "answer": 2,
+        "topic": "Kimyoviy formulalar"
+      },
+      {
+        "q": "Ohaktoşning (kalsiy karbonat) formulasi qaysi?",
+        "options": [
+          "CaO",
+          "Ca(OH)₂",
+          "CaCO₃",
+          "CaSO₄"
+        ],
+        "answer": 2,
+        "topic": "Kimyoviy formulalar"
+      },
+      {
+        "q": "Suvning molyar massasi neçaga teng?",
+        "options": [
+          "16 g/mol",
+          "18 g/mol",
+          "20 g/mol",
+          "32 g/mol"
+        ],
+        "answer": 1,
+        "topic": "Kimyoviy formulalar"
+      },
+      {
+        "q": "NaCl molekulasida qanday kimyoviy boğlaniş mavjud?",
+        "options": [
+          "Kovalent qutbsiz",
+          "Ion",
+          "Metall",
+          "Vodorod"
+        ],
+        "answer": 1,
+        "topic": "Kimyoviy boğlaniş"
+      },
+      {
+        "q": "H₂ molekulasidagi boğlaniş turi qaysi?",
+        "options": [
+          "Ion",
+          "Kovalent qutbsiz",
+          "Kovalent qutbli",
+          "Metall"
+        ],
+        "answer": 1,
+        "topic": "Kimyoviy boğlaniş"
+      },
+      {
+        "q": "Kislota va asos örtasidagi reaksiya qanday ataladi?",
+        "options": [
+          "Neytrallaniş",
+          "Parçalaniş",
+          "Oksidlaniş",
+          "Polimerlaniş"
+        ],
+        "answer": 0,
+        "topic": "Kimyoviy reaksiyalar"
+      },
+      {
+        "q": "Reaksiya tezligini oşiradigan, lekin özi sarflanmaydigan modda qanday ataladi?",
+        "options": [
+          "Ingibitor",
+          "Katalizator",
+          "Indikator",
+          "Reagent"
+        ],
+        "answer": 1,
+        "topic": "Kimyoviy reaksiyalar"
+      },
+      {
+        "q": "Fenolftalein işqoriy muhitda qanday rangga kiradi?",
+        "options": [
+          "Rangsiz",
+          "Moviy",
+          "Puşti (malina)",
+          "Sariq"
+        ],
+        "answer": 2,
+        "topic": "Kimyoviy reaksiyalar"
+      },
+      {
+        "q": "100 g eritmada 20 g tuz bor. Eritmaning massa uluşi neça foiz?",
+        "options": [
+          "10%",
+          "20%",
+          "25%",
+          "80%"
+        ],
+        "answer": 1,
+        "topic": "Eritmalar"
+      },
+      {
+        "q": "pH qiymati 7 dan kiçik bölgan muhit qanday?",
+        "options": [
+          "Işqoriy",
+          "Neytral",
+          "Kislotali",
+          "Tuzli"
+        ],
+        "answer": 2,
+        "topic": "Eritmalar"
+      },
+      {
+        "q": "Avogadro soni taxminan neçaga teng?",
+        "options": [
+          "6,02 · 10²³",
+          "3 · 10⁸",
+          "1,6 · 10⁻¹⁹",
+          "9,8"
+        ],
+        "answer": 0,
+        "topic": "Mol tuşunçasi"
+      },
+      {
+        "q": "Normal şaroitda 1 mol gaz qança hajmni egallaydi?",
+        "options": [
+          "11,2 l",
+          "22,4 l",
+          "44,8 l",
+          "1 l"
+        ],
+        "answer": 1,
+        "topic": "Mol tuşunçasi"
+      },
+      {
+        "q": "Etil spirtining formulasi qaysi?",
+        "options": [
+          "CH₃OH",
+          "C₂H₅OH",
+          "CH₃COOH",
+          "C₆H₆"
+        ],
+        "answer": 1,
+        "topic": "Organik kimyo"
+      },
+      {
+        "q": "Sirka kislotaning formulasi qaysi?",
+        "options": [
+          "HCOOH",
+          "CH₃COOH",
+          "C₂H₅OH",
+          "H₂CO₃"
+        ],
+        "answer": 1,
+        "topic": "Organik kimyo"
       }
     ],
     "bio": [
@@ -320,6 +1420,281 @@
         ],
         "answer": 2,
         "topic": "Odam anatomiyasi"
+      },
+      {
+        "q": "Hujayrada oqsil sintezi qaysi organoidda boradi?",
+        "options": [
+          "Ribosoma",
+          "Lizosoma",
+          "Vakuola",
+          "Mitoxondriya"
+        ],
+        "answer": 0,
+        "topic": "Hujayra"
+      },
+      {
+        "q": "Irsiy axborot hujayraning asosan qaysi qismida saqlanadi?",
+        "options": [
+          "Sitoplazma",
+          "Yadro",
+          "Hujayra qobiği",
+          "Vakuola"
+        ],
+        "answer": 1,
+        "topic": "Hujayra"
+      },
+      {
+        "q": "Ösimlik hujayrasida bölib, hayvon hujayrasida bölmaydigan tuzilma qaysi?",
+        "options": [
+          "Yadro",
+          "Mitoxondriya",
+          "Sellyulozali hujayra devori",
+          "Ribosoma"
+        ],
+        "answer": 2,
+        "topic": "Hujayra"
+      },
+      {
+        "q": "Hujayra nazariyasi asosçilari kimlar?",
+        "options": [
+          "T. Şvann va M. Şleyden",
+          "G. Mendel va T. Morgan",
+          "Ç. Darvin va A. Uolles",
+          "L. Paster va R. Kox"
+        ],
+        "answer": 0,
+        "topic": "Hujayra"
+      },
+      {
+        "q": "Hujayraning ikkiga bölinib, bir xil xromosomali hujayralar hosil qilişi qanday ataladi?",
+        "options": [
+          "Meyoz",
+          "Mitoz",
+          "Uruğlaniş",
+          "Kurtaklaniş"
+        ],
+        "answer": 1,
+        "topic": "Hujayra"
+      },
+      {
+        "q": "Irsiyat qonunlarini birinçi bölib kaşf etgan olim kim?",
+        "options": [
+          "G. Mendel",
+          "Ç. Darvin",
+          "T. Morgan",
+          "J. Lamark"
+        ],
+        "answer": 0,
+        "topic": "Genetika"
+      },
+      {
+        "q": "Gametalar (jinsiy hujayralar) hosil bölişidagi böliniş qanday ataladi?",
+        "options": [
+          "Mitoz",
+          "Meyoz",
+          "Amitoz",
+          "Kurtaklaniş"
+        ],
+        "answer": 1,
+        "topic": "Genetika"
+      },
+      {
+        "q": "DNK molekulasida adenin qaysi azotli asos bilan juftlaşadi?",
+        "options": [
+          "Guanin",
+          "Sitozin",
+          "Timin",
+          "Urasil"
+        ],
+        "answer": 2,
+        "topic": "Genetika"
+      },
+      {
+        "q": "Odamda jinsni belgilovçi xromosomalar töplami erkaklarda qanday?",
+        "options": [
+          "XX",
+          "XY",
+          "YY",
+          "X0"
+        ],
+        "answer": 1,
+        "topic": "Genetika"
+      },
+      {
+        "q": "\"Turlarning kelib çiqişi\" asarining muallifi kim?",
+        "options": [
+          "Ç. Darvin",
+          "J. Lamark",
+          "K. Linney",
+          "G. Mendel"
+        ],
+        "answer": 0,
+        "topic": "Evolyutsiya"
+      },
+      {
+        "q": "Fotosintez jarayonida qaysi gaz ajralib çiqadi?",
+        "options": [
+          "Karbonat angidrid",
+          "Kislorod",
+          "Azot",
+          "Vodorod"
+        ],
+        "answer": 1,
+        "topic": "Botanika"
+      },
+      {
+        "q": "Ösimliklarda suv va mineral moddalarni ildizdan bargga ötkazuvçi töqima qaysi?",
+        "options": [
+          "Ksilema (yoğoçlik)",
+          "Floema (lub)",
+          "Epidermis",
+          "Parenxima"
+        ],
+        "answer": 0,
+        "topic": "Botanika"
+      },
+      {
+        "q": "Ğöza qaysi oilaga mansub?",
+        "options": [
+          "Gulxayridoşlar",
+          "Buğdoydoşlar",
+          "Raʼnodoşlar",
+          "Ituzumdoşlar"
+        ],
+        "answer": 0,
+        "topic": "Botanika"
+      },
+      {
+        "q": "Qaysi hayvon sutemizuvçilarga kiradi?",
+        "options": [
+          "Akula",
+          "Kit",
+          "Toşbaqa",
+          "Pingvin"
+        ],
+        "answer": 1,
+        "topic": "Zoologiya"
+      },
+      {
+        "q": "Haşarotlarning neçta oyoği böladi?",
+        "options": [
+          "4",
+          "6",
+          "8",
+          "10"
+        ],
+        "answer": 1,
+        "topic": "Zoologiya"
+      },
+      {
+        "q": "Örgimçak qaysi sinfga mansub?",
+        "options": [
+          "Haşarotlar",
+          "Örgimçaksimonlar",
+          "Qisqiçbaqasimonlar",
+          "Köpoyoqlilar"
+        ],
+        "answer": 1,
+        "topic": "Zoologiya"
+      },
+      {
+        "q": "Odam yuragi neçta kameradan iborat?",
+        "options": [
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "answer": 2,
+        "topic": "Odam anatomiyasi"
+      },
+      {
+        "q": "Qonning ivişida qaysi hujayralar iştirok etadi?",
+        "options": [
+          "Eritrotsitlar",
+          "Leykotsitlar",
+          "Trombotsitlar",
+          "Neyronlar"
+        ],
+        "answer": 2,
+        "topic": "Odam anatomiyasi"
+      },
+      {
+        "q": "Odam organizmidagi eng katta bez qaysi?",
+        "options": [
+          "Oşqozon osti bezi",
+          "Jigar",
+          "Qalqonsimon bez",
+          "Buyrak usti bezi"
+        ],
+        "answer": 1,
+        "topic": "Odam anatomiyasi"
+      },
+      {
+        "q": "Insulin gormoni qaysi bezda işlab çiqariladi?",
+        "options": [
+          "Qalqonsimon bez",
+          "Oşqozon osti bezi",
+          "Gipofiz",
+          "Buyrak usti bezi"
+        ],
+        "answer": 1,
+        "topic": "Odam anatomiyasi"
+      },
+      {
+        "q": "Katta odam skeletida taxminan neçta suyak bor?",
+        "options": [
+          "106",
+          "206",
+          "306",
+          "156"
+        ],
+        "answer": 1,
+        "topic": "Odam anatomiyasi"
+      },
+      {
+        "q": "Nafas olişda gaz almaşinuvi öpkaning qaysi qismida boradi?",
+        "options": [
+          "Bronxlar",
+          "Alveolalar",
+          "Traxeya",
+          "Hiqildoq"
+        ],
+        "answer": 1,
+        "topic": "Odam anatomiyasi"
+      },
+      {
+        "q": "Penitsillinni kim kaşf etgan?",
+        "options": [
+          "A. Fleming",
+          "L. Paster",
+          "R. Kox",
+          "E. Jenner"
+        ],
+        "answer": 0,
+        "topic": "Mikrobiologiya"
+      },
+      {
+        "q": "Oziq zanjirida birinçi böğin odatda kimlar?",
+        "options": [
+          "Yirtqiçlar",
+          "Produtsentlar (yaşil ösimliklar)",
+          "Redutsentlar",
+          "Ötxörlar"
+        ],
+        "answer": 1,
+        "topic": "Ekologiya"
+      },
+      {
+        "q": "Yöqolib ketiş xavfi ostidagi ösimlik va hayvonlar qaysi kitobga kiritiladi?",
+        "options": [
+          "Qizil kitob",
+          "Yaşil kitob",
+          "Oq kitob",
+          "Moviy kitob"
+        ],
+        "answer": 0,
+        "topic": "Ekologiya"
       }
     ],
     "geo": [
@@ -377,6 +1752,270 @@
         ],
         "answer": 1,
         "topic": "Yer va xaritalar"
+      },
+      {
+        "q": "Özbekistonning eng baland nuqtasi qaysi?",
+        "options": [
+          "Xazrati Sulton çöqqisi",
+          "Çimyon",
+          "Beştor",
+          "Adelung"
+        ],
+        "answer": 0,
+        "topic": "Özbekiston geografiyasi"
+      },
+      {
+        "q": "Özbekiston neçta davlat bilan çegaradoş?",
+        "options": [
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "answer": 2,
+        "topic": "Özbekiston geografiyasi"
+      },
+      {
+        "q": "Özbekiston bilan çegaradoş bölmagan davlat qaysi?",
+        "options": [
+          "Qozoğiston",
+          "Tojikiston",
+          "Turkmaniston",
+          "Rossiya"
+        ],
+        "answer": 3,
+        "topic": "Özbekiston geografiyasi"
+      },
+      {
+        "q": "Qizilqum çöli asosan qaysi daryolar oraliğida joylaşgan?",
+        "options": [
+          "Amudaryo va Sirdaryo",
+          "Zarafşon va Qaşqadaryo",
+          "Çirçiq va Ohangaron",
+          "Surxondaryo va Şerobod"
+        ],
+        "answer": 0,
+        "topic": "Özbekiston geografiyasi"
+      },
+      {
+        "q": "Farğona vodiysida joylaşgan viloyatlar qaysilar?",
+        "options": [
+          "Andijon, Namangan, Farğona",
+          "Samarqand, Buxoro, Navoiy",
+          "Xorazm, Buxoro, Navoiy",
+          "Toşkent, Sirdaryo, Jizzax"
+        ],
+        "answer": 0,
+        "topic": "Özbekiston geografiyasi"
+      },
+      {
+        "q": "Zarafşon daryosi böyida joylaşgan qadimiy şahar qaysi?",
+        "options": [
+          "Samarqand",
+          "Nukus",
+          "Termiz",
+          "Qöqon"
+        ],
+        "answer": 0,
+        "topic": "Özbekiston geografiyasi"
+      },
+      {
+        "q": "Özbekistonning eng janubiy viloyati qaysi?",
+        "options": [
+          "Qaşqadaryo",
+          "Surxondaryo",
+          "Buxoro",
+          "Navoiy"
+        ],
+        "answer": 1,
+        "topic": "Özbekiston geografiyasi"
+      },
+      {
+        "q": "Qoraqalpoğiston Respublikasining poytaxti qaysi şahar?",
+        "options": [
+          "Urganç",
+          "Nukus",
+          "Xiva",
+          "Törtköl"
+        ],
+        "answer": 1,
+        "topic": "Özbekiston geografiyasi"
+      },
+      {
+        "q": "Özbekiston iqlimi qanday iqlim turiga kiradi?",
+        "options": [
+          "Mötadil dengiz",
+          "Keskin kontinental",
+          "Ekvatorial",
+          "Mussonli"
+        ],
+        "answer": 1,
+        "topic": "Özbekiston geografiyasi"
+      },
+      {
+        "q": "Maydoni böyiça eng katta materik qaysi?",
+        "options": [
+          "Afrika",
+          "Yevrosiyo",
+          "Şimoliy Amerika",
+          "Antarktida"
+        ],
+        "answer": 1,
+        "topic": "Dunyo geografiyasi"
+      },
+      {
+        "q": "Dunyodagi eng uzun daryolardan biri bölgan Nil qaysi materikda oqadi?",
+        "options": [
+          "Osiyo",
+          "Afrika",
+          "Janubiy Amerika",
+          "Avstraliya"
+        ],
+        "answer": 1,
+        "topic": "Dunyo geografiyasi"
+      },
+      {
+        "q": "Dunyodagi eng katta çöl (issiq çöllar orasida) qaysi?",
+        "options": [
+          "Gobi",
+          "Qoraqum",
+          "Sahroi Kabir",
+          "Atakama"
+        ],
+        "answer": 2,
+        "topic": "Dunyo geografiyasi"
+      },
+      {
+        "q": "Maydoni böyiça dunyodagi eng katta davlat qaysi?",
+        "options": [
+          "Xitoy",
+          "AQSH",
+          "Kanada",
+          "Rossiya"
+        ],
+        "answer": 3,
+        "topic": "Dunyo geografiyasi"
+      },
+      {
+        "q": "Dunyodagi eng çuqur köl qaysi?",
+        "options": [
+          "Kaspiy",
+          "Baykal",
+          "Viktoriya",
+          "Issiqköl"
+        ],
+        "answer": 1,
+        "topic": "Dunyo geografiyasi"
+      },
+      {
+        "q": "Kaspiy dengizi aslida nima hisoblanadi?",
+        "options": [
+          "Okean qöltiği",
+          "Dunyodagi eng katta köl",
+          "Daryo",
+          "Böğoz"
+        ],
+        "answer": 1,
+        "topic": "Dunyo geografiyasi"
+      },
+      {
+        "q": "Avstraliyaning poytaxti qaysi şahar?",
+        "options": [
+          "Sidney",
+          "Melburn",
+          "Kanberra",
+          "Pert"
+        ],
+        "answer": 2,
+        "topic": "Dunyo geografiyasi"
+      },
+      {
+        "q": "Amazonka daryosi qaysi materikda joylaşgan?",
+        "options": [
+          "Afrika",
+          "Janubiy Amerika",
+          "Şimoliy Amerika",
+          "Osiyo"
+        ],
+        "answer": 1,
+        "topic": "Dunyo geografiyasi"
+      },
+      {
+        "q": "Yerning öz öqi atrofida bir marta töliq aylanişi qança vaqt davom etadi?",
+        "options": [
+          "Taxminan 24 soat",
+          "1 hafta",
+          "1 oy",
+          "1 yil"
+        ],
+        "answer": 0,
+        "topic": "Yer va xaritalar"
+      },
+      {
+        "q": "Yer Quyoş atrofini qança vaqtda bir marta aylanib çiqadi?",
+        "options": [
+          "1 kun",
+          "1 oy",
+          "Taxminan 365 kun",
+          "10 yil"
+        ],
+        "answer": 2,
+        "topic": "Yer va xaritalar"
+      },
+      {
+        "q": "Kenglik qaysi çiziqdan boşlab hisoblanadi?",
+        "options": [
+          "Boş meridiandan",
+          "Ekvatordan",
+          "Şimoliy qutbdan",
+          "Tropikdan"
+        ],
+        "answer": 1,
+        "topic": "Yer va xaritalar"
+      },
+      {
+        "q": "Uzunlik qaysi çiziqdan boşlab hisoblanadi?",
+        "options": [
+          "Ekvatordan",
+          "Boş (Grinviç) meridiandan",
+          "Qutb doirasidan",
+          "Sana çiziğidan"
+        ],
+        "answer": 1,
+        "topic": "Yer va xaritalar"
+      },
+      {
+        "q": "Xarita masştabi 1:100 000 bölsa, xaritadagi 1 sm joyda neça km ga teng?",
+        "options": [
+          "0,1 km",
+          "1 km",
+          "10 km",
+          "100 km"
+        ],
+        "answer": 1,
+        "topic": "Yer va xaritalar"
+      },
+      {
+        "q": "Atmosferaning Yerga eng yaqin qatlami qaysi?",
+        "options": [
+          "Stratosfera",
+          "Troposfera",
+          "Mezosfera",
+          "Ionosfera"
+        ],
+        "answer": 1,
+        "topic": "Atmosfera va gidrosfera"
+      },
+      {
+        "q": "Ozon qatlami asosan atmosferaning qaysi qatlamida joylaşgan?",
+        "options": [
+          "Troposfera",
+          "Stratosfera",
+          "Termosfera",
+          "Ekzosfera"
+        ],
+        "answer": 1,
+        "topic": "Atmosfera va gidrosfera"
       }
     ],
     "ped": [
@@ -434,6 +2073,281 @@
         ],
         "answer": 1,
         "topic": "Pedagogik psixologiya"
+      },
+      {
+        "q": "Özbekistonda \"Taʼlim töğrisida\"gi amaldagi qonun qaçon qabul qilingan?",
+        "options": [
+          "1997-yil 29-avgust",
+          "2020-yil 23-sentyabr",
+          "2017-yil 7-fevral",
+          "1992-yil 8-dekabr"
+        ],
+        "answer": 1,
+        "topic": "Pedagogika tarixi"
+      },
+      {
+        "q": "Didaktika pedagogikaning qaysi bölimi?",
+        "options": [
+          "Tarbiya nazariyasi",
+          "Taʼlim nazariyasi",
+          "Maktabşunoslik",
+          "Pedagogika tarixi"
+        ],
+        "answer": 1,
+        "topic": "Didaktika"
+      },
+      {
+        "q": "Taʼlim jarayonining asosiy tarkibiy qismlari töğri körsatilgan qatorni toping.",
+        "options": [
+          "Öqituvçi, öquvçi, taʼlim mazmuni",
+          "Maktab, oila, mahalla",
+          "Darslik, doska, bör",
+          "Reja, hisobot, jurnal"
+        ],
+        "answer": 0,
+        "topic": "Didaktika"
+      },
+      {
+        "q": "\"Körgazmalilik — didaktikaning oltin qoidasi\" degan fikr kimga tegişli?",
+        "options": [
+          "K.D. Uşinskiy",
+          "Ya.A. Komenskiy",
+          "A.S. Makarenko",
+          "J. Dyui"
+        ],
+        "answer": 1,
+        "topic": "Didaktika"
+      },
+      {
+        "q": "Yangi bilimlarni özlaştirişga bağişlangan dars qanday dars turiga kiradi?",
+        "options": [
+          "Nazorat darsi",
+          "Takrorlaş darsi",
+          "Yangi bilim beruvçi dars",
+          "Umumlaştiruvçi dars"
+        ],
+        "answer": 2,
+        "topic": "Dars turlari"
+      },
+      {
+        "q": "Öquvçining öz işini özi baholaşi qanday ataladi?",
+        "options": [
+          "Formativ baholaş",
+          "Özini özi baholaş",
+          "Summativ baholaş",
+          "Diagnostik baholaş"
+        ],
+        "answer": 1,
+        "topic": "Baholaş"
+      },
+      {
+        "q": "Öquv jarayoni davomida öquvçiga yordam beriş maqsadida ötkaziladigan baholaş qanday nomlanadi?",
+        "options": [
+          "Summativ",
+          "Formativ",
+          "Yakuniy",
+          "Davlat attestatsiyasi"
+        ],
+        "answer": 1,
+        "topic": "Baholaş"
+      },
+      {
+        "q": "Çorak yoki öquv yili oxirida natijani qayd etiş uçun ötkaziladigan baholaş qaysi?",
+        "options": [
+          "Formativ",
+          "Summativ",
+          "Diagnostik",
+          "Joriy oğzaki"
+        ],
+        "answer": 1,
+        "topic": "Baholaş"
+      },
+      {
+        "q": "\"Klaster\" metodi nimani anglatadi?",
+        "options": [
+          "Fikrlarni tarmoqlab, boğliqligini körsatiş",
+          "Savol-javob öyini",
+          "Guruhlarga bölib musobaqa ötkaziş",
+          "Matnni yod oliş"
+        ],
+        "answer": 0,
+        "topic": "Interfaol metodlar"
+      },
+      {
+        "q": "\"Insert\" metodi asosan qaysi faoliyat uçun qöllaniladi?",
+        "options": [
+          "Matnni belgilar bilan faol öqiş",
+          "Jismoniy maşq",
+          "Rasm çiziş",
+          "Test tuziş"
+        ],
+        "answer": 0,
+        "topic": "Interfaol metodlar"
+      },
+      {
+        "q": "\"Venn diagrammasi\" nima uçun işlatiladi?",
+        "options": [
+          "Ikki yoki undan ortiq tuşunçani taqqoslaş uçun",
+          "Vaqtni hisoblaş uçun",
+          "Baho qöyiş uçun",
+          "Davomatni belgilaş uçun"
+        ],
+        "answer": 0,
+        "topic": "Interfaol metodlar"
+      },
+      {
+        "q": "\"Zigzag\" (Arra) metodida öquvçilar qanday işlaydi?",
+        "options": [
+          "Har biri mavzuning bir qismini örganib, boşqalarga örgatadi",
+          "Faqat öqituvçini tinglaydi",
+          "Yakka test yeçadi",
+          "Uyda mustaqil işlaydi"
+        ],
+        "answer": 0,
+        "topic": "Interfaol metodlar"
+      },
+      {
+        "q": "Ehtiyojlar ierarxiyasi (piramidasi) nazariyasining muallifi kim?",
+        "options": [
+          "A. Maslou",
+          "Z. Freyd",
+          "B. Skinner",
+          "K. Yung"
+        ],
+        "answer": 0,
+        "topic": "Pedagogik psixologiya"
+      },
+      {
+        "q": "Bolaning intellektual rivojlaniş bosqiçlari nazariyasini kim işlab çiqqan?",
+        "options": [
+          "J. Piaje",
+          "I.P. Pavlov",
+          "A. Maslou",
+          "E. Torndayk"
+        ],
+        "answer": 0,
+        "topic": "Pedagogik psixologiya"
+      },
+      {
+        "q": "Köp intellekt (multiple intelligences) nazariyasi muallifi kim?",
+        "options": [
+          "H. Gardner",
+          "L.S. Vigotskiy",
+          "J. Bruner",
+          "D. Kolb"
+        ],
+        "answer": 0,
+        "topic": "Pedagogik psixologiya"
+      },
+      {
+        "q": "Şartli reflekslar haqidagi taʼlimot kimga tegişli?",
+        "options": [
+          "I.P. Pavlov",
+          "Z. Freyd",
+          "J. Piaje",
+          "A. Adler"
+        ],
+        "answer": 0,
+        "topic": "Pedagogik psixologiya"
+      },
+      {
+        "q": "Ösmirlik davri taxminan qaysi yoşlarni qamrab oladi?",
+        "options": [
+          "3–6 yoş",
+          "6–10 yoş",
+          "11–15 yoş",
+          "20–25 yoş"
+        ],
+        "answer": 2,
+        "topic": "Pedagogik psixologiya"
+      },
+      {
+        "q": "Pedagogik takt deganda nima tuşuniladi?",
+        "options": [
+          "Öquvçilar bilan muomalada meʼyorni his qiliş va odob",
+          "Darsni tez tugatiş",
+          "Faqat qatʼiy talabçanlik",
+          "Köp uy vazifasi beriş"
+        ],
+        "answer": 0,
+        "topic": "Pedagogik mahorat"
+      },
+      {
+        "q": "Pedagogik texnika tarkibiga nima kiradi?",
+        "options": [
+          "Nutq, mimika, pantomimika, özini boşqariş",
+          "Faqat kompyuter savodxonligi",
+          "Faqat darslik tanlaş",
+          "Maktab binosini taʼmirlaş"
+        ],
+        "answer": 0,
+        "topic": "Pedagogik mahorat"
+      },
+      {
+        "q": "\"Flipped classroom\" (teskari sinf) modelida öquvçi yangi mavzu bilan qaçon tanişadi?",
+        "options": [
+          "Darsdan oldin, uyda (video, matn orqali)",
+          "Faqat imtihonda",
+          "Dars tugagaç, umuman tanişmaydi",
+          "Faqat yozgi taʼtilda"
+        ],
+        "answer": 0,
+        "topic": "Taʼlim texnologiyalari"
+      },
+      {
+        "q": "STEAM yondaşuvidagi \"A\" harfi nimani bildiradi?",
+        "options": [
+          "Arts — sanʼat",
+          "Algebra",
+          "Astronomiya",
+          "Analiz"
+        ],
+        "answer": 0,
+        "topic": "Taʼlim texnologiyalari"
+      },
+      {
+        "q": "Inklyuziv taʼlim nimani anglatadi?",
+        "options": [
+          "Alohida ehtiyojli bolalarni umumiy taʼlimga qamrab oliş",
+          "Faqat iqtidorli bolalarni öqitiş",
+          "Faqat onlayn öqitiş",
+          "Faqat xususiy maktablarda öqitiş"
+        ],
+        "answer": 0,
+        "topic": "Taʼlim texnologiyalari"
+      },
+      {
+        "q": "\"Pedagogik poema\" asarining muallifi kim?",
+        "options": [
+          "A.S. Makarenko",
+          "V.A. Suxomlinskiy",
+          "K.D. Uşinskiy",
+          "L.N. Tolstoy"
+        ],
+        "answer": 0,
+        "topic": "Tarbiya"
+      },
+      {
+        "q": "\"Yuragimni bolalarga bağişlayman\" asarining muallifi kim?",
+        "options": [
+          "V.A. Suxomlinskiy",
+          "A.S. Makarenko",
+          "Ya.A. Komenskiy",
+          "J.J. Russo"
+        ],
+        "answer": 0,
+        "topic": "Tarbiya"
+      },
+      {
+        "q": "\"Turkiy guliston yoxud axloq\" asarining muallifi kim?",
+        "options": [
+          "Abdulla Avloniy",
+          "Mahmudxöja Behbudiy",
+          "Abdurauf Fitrat",
+          "Hamza Hakimzoda Niyoziy"
+        ],
+        "answer": 0,
+        "topic": "Pedagogika tarixi"
       }
     ]
   }

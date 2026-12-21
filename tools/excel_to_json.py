@@ -1,7 +1,7 @@
 """Excel savollar faylini data/questions.json ga aylantiradi.
 
 Işlatiş:  python tools/excel_to_json.py savollar.xlsx
-Excel ustunlari (1-qator sarlavha):  Fan | Mavzu | Savol | A | B | C | D | Töğri javob
+Excel ustunlari (har varaqda 1-qator sarlavha; barça varaqlar öqiladi):  Fan | Mavzu | Savol | A | B | C | D | Töğri javob
 "Fan" ustunida fan nomi yoki kaliti (masalan "Matematika" yoki "mat").
 "Töğri javob" ustunida A, B, C yoki D.
 Mavjud savollar ham saqlanadi; bir xil savol ikki marta qöşilmaydi.
@@ -23,21 +23,24 @@ def main(xlsx_path):
     by_key = {s["key"] for s in data["subjects"]}
     seen = {(k, q["q"].strip().lower()) for k, qs in data["questions"].items() for q in qs}
 
-    ws = openpyxl.load_workbook(xlsx_path, read_only=True).worksheets[0]
+    sheets = [ws for ws in openpyxl.load_workbook(xlsx_path, read_only=True).worksheets
+              if ws.title.lower() not in ("yöriqnoma", "yoriqnoma")]
+    rows = [(ws.title, n, row) for ws in sheets
+            for n, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2)]
     added, errors = 0, []
-    for n, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+    for sheet, n, row in rows:
         row = [("" if c is None else str(c).strip()) for c in row[:8]] + [""] * 8
         fan, mavzu, savol, a, b, c, d, togri = row[:8]
         if not savol:
             continue
         key = fan.lower() if fan.lower() in by_key else by_name.get(fan.lower())
         if not key:
-            errors.append(f"{n}-qator: fan topilmadi: {fan!r}")
+            errors.append(f"{sheet}, {n}-qator: fan topilmadi: {fan!r}")
             continue
         options = [o for o in (a, b, c, d) if o]
         letter = togri.upper()[:1]
         if len(options) < 2 or letter not in LETTERS[: len(options)]:
-            errors.append(f"{n}-qator: variantlar yoki töğri javob notöğri")
+            errors.append(f"{sheet}, {n}-qator: variantlar yoki töğri javob notöğri")
             continue
         if (key, savol.lower()) in seen:
             continue
