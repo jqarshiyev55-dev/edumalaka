@@ -1,99 +1,270 @@
 // POST /api/telegram — Telegram bot (webhook)
-// Holat maʼlumotlar bazasisiz saqlanadi: tugma içida "fan:seed:savol örni:javob:ball" yoziladi.
-// seed orqali har safar bankdan boşqa tasodifiy savollar tanlanadi.
+// 1) Röyxatdan ötiş: F.I.Ş, tuman, maktab, fan (maʼlumotlar bazasi ulangan bölsa)
+// 2) Topşiriqlar: nazorat testini botda yoki saytda bajariş
+// 3) Maşq: fan böyiça tasodifiy 20 savol, har javobga AI izohi
+const crypto = require("crypto");
 const { tg, webhookSecret } = require("../lib/telegram");
 const { getSubjects, getSubject, getQuestions, newSeed, testOrder, optionOrder, LETTERS } = require("../lib/questions");
 const { explain } = require("../lib/ai");
+const { q, hasDb } = require("../lib/db");
+const T = require("../lib/tasks");
 
-const BOT_COUNT = 20; // botda bitta testdagi savollar soni
+const BOT_COUNT = 20; // maşqda bitta testdagi savollar soni
 
-function subjectsKeyboard() {
-  const subjects = getSubjects();
+/* ---------------- Klaviaturalar ---------------- */
+function subjectsKeyboard(prefix = "s", withPed = true) {
+  const subjects = getSubjects().filter((s) => withPed || s.key !== "ped");
   const rows = [];
   for (let i = 0; i < subjects.length; i += 2) {
-    rows.push(
-      subjects.slice(i, i + 2).map((s) => ({ text: `${s.icon} ${s.name}`, callback_data: `s:${s.key}` }))
-    );
+    rows.push(subjects.slice(i, i + 2).map((s) => ({ text: `${s.icon} ${s.name}`, callback_data: `${prefix}:${s.key}` })));
   }
   return { inline_keyboard: rows };
 }
+const MAIN_MENU = {
+  inline_keyboard: [
+    [{ text: "📋 Topşiriqlarim", callback_data: "m:tasks" }],
+    [{ text: "📚 Maşq qiliş", callback_data: "m:practice" }, { text: "👤 Maʼlumotlarim", callback_data: "m:me" }],
+  ],
+};
+async function send(chatId, text, reply_markup) {
+  return tg("sendMessage", { chat_id: chatId, text, reply_markup, disable_web_page_preview: true });
+}
 
-// Savol matni: variantlar aralaştirilgan tartibda
+/* ---------------- Maşq (avvalgidek) ---------------- */
 function questionText(subject, pos, total, question, order) {
   const opts = order.map((orig, k) => `${LETTERS[k]}) ${question.options[orig]}`).join("\n");
   return `${subject.icon} ${subject.name} — ${pos + 1}/${total}-savol\n\n${question.q}\n\n${opts}`;
 }
 
-async function sendMenu(chatId) {
-  await tg("sendMessage", {
-    chat_id: chatId,
-    text: "Assalomu alaykum! 👋\nEdumalaka — öqituvçilar uçun test.\nHar bir javobdan keyin AI izoh beradi.\n\nFanni tanlang:",
-    reply_markup: subjectsKeyboard(),
-  });
-}
-
-async function sendQuestion(chatId, subject, seed, pos, score) {
+async function sendPracticeQuestion(chatId, subject, seed, pos, score) {
   const ids = testOrder(subject.key, seed, BOT_COUNT);
   const id = ids[pos];
   const question = getQuestions(subject.key)[id];
   const order = optionOrder(question, seed, id);
-  await tg("sendMessage", {
-    chat_id: chatId,
-    text: questionText(subject, pos, ids.length, question, order),
-    reply_markup: {
-      inline_keyboard: [
-        order.map((orig, k) => ({
-          text: LETTERS[k],
-          callback_data: `a:${subject.key}:${seed}:${pos}:${orig}:${score}`,
-        })),
-      ],
-    },
+  await send(chatId, questionText(subject, pos, ids.length, question, order), {
+    inline_keyboard: [order.map((orig, k) => ({ text: LETTERS[k], callback_data: `a:${subject.key}:${seed}:${pos}:${orig}:${score}` }))],
   });
 }
 
-async function handleAnswer(cb, parts) {
+async function handlePracticeAnswer(cb, parts) {
   const chatId = cb.message.chat.id;
   const [, key, seedStr, posStr, choiceStr, scoreStr] = parts;
   const subject = getSubject(key);
   if (!subject) return;
-  const seed = Number(seedStr);
-  const pos = Number(posStr);
-  const choice = Number(choiceStr);
+  const seed = Number(seedStr), pos = Number(posStr), choice = Number(choiceStr);
   const ids = testOrder(key, seed, BOT_COUNT);
-  const id = ids[pos];
-  const question = getQuestions(key)[id];
+  const question = getQuestions(key)[ids[pos]];
   if (!question) return;
-  const order = optionOrder(question, seed, id);
-
+  const order = optionOrder(question, seed, ids[pos]);
   const correct = choice === question.answer;
   const score = Number(scoreStr) + (correct ? 1 : 0);
-  const myLetter = LETTERS[order.indexOf(choice)];
-  const rightLetter = LETTERS[order.indexOf(question.answer)];
-
-  // Savol xabaridagi tugmalarni olib taşlab, natijani yozamiz
   const verdict = correct
-    ? `✅ Töğri! Siz ${myLetter} ni tanladingiz.`
-    : `❌ Notöğri. Siz ${myLetter} ni tanladingiz, töğri javob: ${rightLetter}) ${question.options[question.answer]}`;
-  await tg("editMessageText", {
-    chat_id: chatId,
-    message_id: cb.message.message_id,
-    text: `${questionText(subject, pos, ids.length, question, order)}\n\n${verdict}`,
-  });
-
+    ? `✅ Töğri! Siz ${LETTERS[order.indexOf(choice)]} ni tanladingiz.`
+    : `❌ Notöğri. Siz ${LETTERS[order.indexOf(choice)]} ni tanladingiz, töğri javob: ${LETTERS[order.indexOf(question.answer)]}) ${question.options[question.answer]}`;
+  await tg("editMessageText", { chat_id: chatId, message_id: cb.message.message_id, text: `${questionText(subject, pos, ids.length, question, order)}\n\n${verdict}` });
   await tg("sendChatAction", { chat_id: chatId, action: "typing" });
-  const explanation = await explain(subject.name, question, choice);
-  await tg("sendMessage", { chat_id: chatId, text: `🤖 AI izohi:\n${explanation}` });
+  await send(chatId, `🤖 AI izohi:\n${await explain(subject.name, question, choice)}`);
+  if (pos + 1 < ids.length) return sendPracticeQuestion(chatId, subject, seed, pos + 1, score);
+  const pct = Math.round((score / ids.length) * 100);
+  await send(chatId, `🏁 ${subject.name} maşqi tugadi!\nNatija: ${score}/${ids.length} (${pct}%), ${score * 2} ball\n\nYana bir fanni tanlang:`, subjectsKeyboard());
+}
 
-  if (pos + 1 < ids.length) {
-    await sendQuestion(chatId, subject, seed, pos + 1, score);
-  } else {
-    const percent = Math.round((score / ids.length) * 100);
-    await tg("sendMessage", {
-      chat_id: chatId,
-      text: `🏁 ${subject.name} testi tugadi!\nNatija: ${score}/${ids.length} (${percent}%), ${score * 2} ball\n\nYana bir fanni tanlang:`,
-      reply_markup: subjectsKeyboard(),
-    });
+/* ---------------- Röyxatdan ötiş ---------------- */
+async function getTeacher(tgId) {
+  const rows = await q(`SELECT * FROM teachers WHERE tg_id = $1`, [tgId]);
+  return rows[0] || null;
+}
+
+async function startRegistration(chatId, from) {
+  await q(
+    `INSERT INTO teachers (tg_id, tg_username, step) VALUES ($1, $2, 'name')
+     ON CONFLICT (tg_id) DO UPDATE SET step = 'name', tg_username = EXCLUDED.tg_username`,
+    [from.id, from.username || null]
+  );
+  await send(chatId, "Assalomu alaykum! 👋\nEdumalaka — öqituvçilar uçun test platformasi.\n\nAvval qisqa röyxatdan ötamiz (4 ta savol).\n\n1/4. Familiya, ism va şarifingizni yozing:\nMasalan: Karimova Dilnoza Rustamovna");
+}
+
+async function handleRegistrationText(chatId, teacher, text) {
+  const value = text.trim().replace(/\s+/g, " ").slice(0, 120);
+  if (teacher.step === "name") {
+    if (value.length < 5 || value.split(" ").length < 2) return send(chatId, "Iltimos, familiya va ismingizni töliq yozing. Masalan: Karimova Dilnoza");
+    await q(`UPDATE teachers SET full_name = $1, step = 'tuman' WHERE id = $2`, [value, teacher.id]);
+    return send(chatId, "2/4. Qaysi tuman (yoki şahar)da işlaysiz?\nMasalan: Çilonzor tumani yoki Navoiy şahri");
   }
+  if (teacher.step === "tuman") {
+    if (value.length < 3) return send(chatId, "Tuman nomini töliqroq yozing.");
+    await q(`UPDATE teachers SET tuman = $1, step = 'maktab' WHERE id = $2`, [value, teacher.id]);
+    return send(chatId, "3/4. Maktabingiz raqami yoki nomi?\nMasalan: 45-maktab");
+  }
+  if (teacher.step === "maktab") {
+    await q(`UPDATE teachers SET maktab = $1, step = 'fan' WHERE id = $2`, [value, teacher.id]);
+    return send(chatId, "4/4. Qaysi fan öqituvçisisiz?", subjectsKeyboard("rf", false));
+  }
+  if (teacher.step === "fan") return send(chatId, "Fanni pastdagi tugmalardan tanlang:", subjectsKeyboard("rf", false));
+}
+
+async function finishRegistration(chatId, teacher, subjectKey) {
+  const subject = getSubject(subjectKey);
+  if (!subject || teacher.step !== "fan") return;
+  await q(`UPDATE teachers SET subject = $1, step = 'done' WHERE id = $2`, [subject.key, teacher.id]);
+  await send(chatId, `✅ Rahmat, ${teacher.full_name}! Siz röyxatdan ötdingiz.\n\nTuman: ${teacher.tuman}\nMaktab: ${teacher.maktab}\nFan: ${subject.name}\n\nYangi topşiriqlar şu yerga keladi.`, MAIN_MENU);
+}
+
+/* ---------------- Topşiriqlar ---------------- */
+function stateLine(a) {
+  if (a.status === "done") {
+    const pct = Math.round((a.score * 100) / a.total);
+    return `${pct >= a.pass_pct ? "✅ Ötdingiz" : "❌ Ötmadingiz"}: ${a.score}/${a.total} (${pct}%)`;
+  }
+  if (a.status === "in_progress") return "⏳ Boşlangan, tugatilmagan";
+  return a.deadline < T.today() ? "⌛ Muddat ötgan, bajarilmagan" : "🔔 Bajarilmagan";
+}
+
+async function showTasks(chatId, teacher) {
+  const list = await T.assignmentsFor(teacher);
+  if (!list.length) return send(chatId, "Hozirça sizga topşiriq yöq. Yangi topşiriq kelsa, xabar beraman.", MAIN_MENU);
+  const lines = list.map((a) => `• ${a.title}\n  ${getSubject(a.subject)?.name || a.subject}, ${a.q_count} savol, muddat: ${T.fmtDate(a.deadline)}\n  ${stateLine(a)}`);
+  const buttons = list.filter((a) => a.status !== "done").slice(0, 8).map((a) => [{ text: `▶️ ${a.title}`, callback_data: `tb:${a.id}` }]);
+  return send(chatId, `📋 Topşiriqlaringiz:\n\n${lines.join("\n\n")}`, { inline_keyboard: [...buttons, [{ text: "⬅️ Menyu", callback_data: "m:menu" }]] });
+}
+
+async function openTask(chatId, teacher, assignmentId, host) {
+  const [a] = await q(`SELECT * FROM assignments WHERE id = $1`, [assignmentId]);
+  if (!a) return send(chatId, "Bu topşiriq topilmadi.");
+  if (!(a.target === "all" || a.subject === "ped" || a.subject === teacher.subject)) return send(chatId, "Bu topşiriq sizning faningiz uçun emas.");
+  const attempt = await T.getOrCreateAttempt(a, teacher);
+  if (attempt.status === "done") return send(chatId, `Siz bu topşiriqni bajargansiz: ${attempt.score}/${attempt.total}.`, MAIN_MENU);
+  const subject = getSubject(a.subject);
+  const url = `https://${host}/#/topshiriq/${T.taskToken(attempt.id)}`;
+  return send(chatId,
+    `📝 ${a.title}\n\nFan: ${subject ? subject.name : a.subject}\nSavollar: ${attempt.total} ta\nMuddat: ${T.fmtDate(a.deadline)}\nÖtiş uçun: ${a.pass_pct}% töğri javob\n\nTest davomida töğri javoblar körsatilmaydi. Natija oxirida çiqadi.${a.deadline < T.today() ? "\n\n⌛ Muddat ötgan. Bajarsangiz, natijangiz «keçikib» deb belgilanadi." : ""}${attempt.pos > 0 ? `\n\nSiz ${attempt.pos}-savolgaça javob bergansiz, davom ettirasiz.` : ""}`,
+    { inline_keyboard: [[{ text: attempt.pos > 0 ? "▶️ Davom ettiriş" : "▶️ Botda boşlaş", callback_data: `tq:${attempt.id}` }], [{ text: "🌐 Saytda bajariş", url }]] });
+}
+
+async function loadAttempt(attemptId, fromId) {
+  const rows = await q(
+    `SELECT t.*, a.subject, a.title, a.pass_pct, tc.tg_id FROM attempts t
+       JOIN assignments a ON a.id = t.assignment_id JOIN teachers tc ON tc.id = t.teacher_id
+      WHERE t.id = $1`, [attemptId]);
+  const at = rows[0];
+  return at && String(at.tg_id) === String(fromId) ? at : null;
+}
+
+async function sendTaskQuestion(chatId, at) {
+  const list = T.attemptQuestions(at, at.subject);
+  const item = list[at.pos];
+  const subject = getSubject(at.subject);
+  await send(chatId, questionText(subject, at.pos, list.length, item.question, item.order).replace(subject.icon, "📝"), {
+    inline_keyboard: [item.order.map((orig, k) => ({ text: LETTERS[k], callback_data: `ta:${at.id}:${at.pos}:${orig}` }))],
+  });
+}
+
+async function handleTaskAnswer(cb, parts, host) {
+  const chatId = cb.message.chat.id;
+  const [, idStr, posStr, origStr] = parts;
+  const at = await loadAttempt(Number(idStr), cb.from.id);
+  if (!at || at.status !== "in_progress" || at.pos !== Number(posStr)) return; // eski yoki ikkinçi bosiş
+  const list = T.attemptQuestions(at, at.subject);
+  const item = list[at.pos];
+  const orig = Number(origStr);
+  const correct = orig === item.question.answer ? 1 : 0;
+  const last = at.pos + 1 >= list.length;
+  const upd = await q(
+    `UPDATE attempts SET pos = pos + 1, score = score + $3,
+            answers = answers || jsonb_build_object($2::text, $4::int),
+            status = CASE WHEN $5 THEN 'done' ELSE status END,
+            finished_at = CASE WHEN $5 THEN now() ELSE finished_at END
+      WHERE id = $1 AND pos = $2 AND status = 'in_progress' RETURNING *`,
+    [at.id, at.pos, correct, orig, last]
+  );
+  if (!upd.length) return;
+  const subject = getSubject(at.subject);
+  await tg("editMessageText", {
+    chat_id: chatId, message_id: cb.message.message_id,
+    text: `${questionText(subject, at.pos, list.length, item.question, item.order).replace(subject.icon, "📝")}\n\n☑️ Javobingiz: ${LETTERS[item.order.indexOf(orig)]}`,
+  });
+  const now = { ...at, ...upd[0] };
+  if (!last) return sendTaskQuestion(chatId, now);
+  const pct = Math.round((now.score * 100) / now.total);
+  const ok = pct >= at.pass_pct;
+  const url = `https://${host}/#/topshiriq/${T.taskToken(at.id)}`;
+  await send(chatId,
+    `🏁 "${at.title}" topşiriği yakunlandi!\n\nNatija: ${now.score}/${now.total} (${pct}%), ${now.score * 2} ball\n${ok ? "✅ Siz ötdingiz!" : `❌ Ötiş uçun ${at.pass_pct}% kerak edi.`}\n\nXatolaringiz va AI izohlarini saytda körişingiz mumkin.`,
+    { inline_keyboard: [[{ text: "🔍 Xatolarni köriş", url }], [{ text: "⬅️ Menyu", callback_data: "m:menu" }]] });
+}
+
+/* ---------------- Administrator ---------------- */
+function samePassword(a, b) {
+  const x = crypto.createHash("sha256").update(String(a)).digest();
+  const y = crypto.createHash("sha256").update(String(b)).digest();
+  return crypto.timingSafeEqual(x, y);
+}
+async function handleAdmin(msg) {
+  const chatId = msg.chat.id;
+  await tg("deleteMessage", { chat_id: chatId, message_id: msg.message_id }); // parolni chatdan öçiramiz
+  const pwd = msg.text.split(/\s+/)[1] || "";
+  if (!process.env.ADMIN_PASSWORD || !samePassword(pwd, process.env.ADMIN_PASSWORD)) return send(chatId, "Parol notöğri.");
+  await q(`INSERT INTO admins (tg_id) VALUES ($1) ON CONFLICT DO NOTHING`, [msg.from.id]);
+  return send(chatId, "✅ Siz administrator sifatida qöşildingiz. Topşiriqlar hisoboti va muddat tugaşi haqidagi xabarlar şu yerga keladi.");
+}
+
+/* ---------------- Asosiy işlov ---------------- */
+async function onMessage(msg, host) {
+  const chatId = msg.chat.id;
+  const text = (msg.text || "").trim();
+  if (msg.chat.type !== "private") return;
+  if (!hasDb()) {
+    return send(chatId, "Assalomu alaykum! 👋\nEdumalaka — öqituvçilar uçun test.\nHar bir javobdan keyin AI izoh beradi.\n\nFanni tanlang:", subjectsKeyboard());
+  }
+  if (text.startsWith("/admin")) return handleAdmin(msg);
+  const teacher = await getTeacher(msg.from.id);
+  if (!teacher) return startRegistration(chatId, msg.from);
+  if (text === "/tahrirlash") return startRegistration(chatId, msg.from);
+  if (teacher.step !== "done") {
+    if (text.startsWith("/")) return send(chatId, "Avval röyxatdan ötişni yakunlang. Joriy savolga javob yozing.");
+    return handleRegistrationText(chatId, teacher, text);
+  }
+  if (text === "/topshiriqlar") return showTasks(chatId, teacher);
+  if (text === "/mashq" || text === "/maşq" || text === "/fanlar") return send(chatId, "Maşq uçun fanni tanlang:", subjectsKeyboard());
+  return send(chatId, `Asosiy menyu, ${teacher.full_name.split(" ")[1] || teacher.full_name}:`, MAIN_MENU);
+}
+
+async function onCallback(cb, host) {
+  const chatId = cb.message.chat.id;
+  await tg("answerCallbackQuery", { callback_query_id: cb.id });
+  const parts = String(cb.data || "").split(":");
+  const kind = parts[0];
+  if (kind === "s") {
+    const subject = getSubject(parts[1]);
+    if (subject) await sendPracticeQuestion(chatId, subject, newSeed(), 0, 0);
+    return;
+  }
+  if (kind === "a") return handlePracticeAnswer(cb, parts);
+  if (!hasDb()) return;
+
+  const teacher = await getTeacher(cb.from.id);
+  if (!teacher) return startRegistration(chatId, cb.from);
+  if (kind === "rf") return finishRegistration(chatId, teacher, parts[1]);
+  if (teacher.step !== "done") return send(chatId, "Avval röyxatdan ötişni yakunlang.");
+  if (kind === "m") {
+    if (parts[1] === "tasks") return showTasks(chatId, teacher);
+    if (parts[1] === "practice") return send(chatId, "Maşq uçun fanni tanlang:", subjectsKeyboard());
+    if (parts[1] === "me") {
+      const s = getSubject(teacher.subject);
+      return send(chatId, `👤 ${teacher.full_name}\nTuman: ${teacher.tuman}\nMaktab: ${teacher.maktab}\nFan: ${s ? s.name : teacher.subject}`,
+        { inline_keyboard: [[{ text: "✏️ Özgartiriş", callback_data: "m:edit" }], [{ text: "⬅️ Menyu", callback_data: "m:menu" }]] });
+    }
+    if (parts[1] === "edit") return startRegistration(chatId, cb.from);
+    return send(chatId, "Asosiy menyu:", MAIN_MENU);
+  }
+  if (kind === "tb") return openTask(chatId, teacher, Number(parts[1]), host);
+  if (kind === "tq") {
+    const at = await loadAttempt(Number(parts[1]), cb.from.id);
+    if (!at) return;
+    if (at.status === "done") return send(chatId, `Bu topşiriq yakunlangan: ${at.score}/${at.total}.`, MAIN_MENU);
+    return sendTaskQuestion(chatId, at);
+  }
+  if (kind === "ta") return handleTaskAnswer(cb, parts, host);
 }
 
 module.exports = async (req, res) => {
@@ -101,22 +272,11 @@ module.exports = async (req, res) => {
   if (req.headers["x-telegram-bot-api-secret-token"] !== webhookSecret()) {
     return res.status(401).send("Ruxsat yöq");
   }
-
+  const host = req.headers["x-forwarded-host"] || req.headers.host;
   const update = req.body || {};
   try {
-    if (update.message && update.message.text) {
-      await sendMenu(update.message.chat.id);
-    } else if (update.callback_query) {
-      const cb = update.callback_query;
-      await tg("answerCallbackQuery", { callback_query_id: cb.id });
-      const parts = String(cb.data || "").split(":");
-      if (parts[0] === "s") {
-        const subject = getSubject(parts[1]);
-        if (subject) await sendQuestion(cb.message.chat.id, subject, newSeed(), 0, 0);
-      } else if (parts[0] === "a") {
-        await handleAnswer(cb, parts);
-      }
-    }
+    if (update.message && update.message.text) await onMessage(update.message, host);
+    else if (update.callback_query && update.callback_query.message) await onCallback(update.callback_query, host);
   } catch (err) {
     console.error("Bot xatosi:", err);
   }

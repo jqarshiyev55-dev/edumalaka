@@ -120,6 +120,29 @@ va `questions` içiga şu `key` bilan savollar röyxatini qöşing.
 - **Savollar banki:** har bir fan uçun ~30 tadan namunaviy savol (`data/questions.json`, Excel nusxasi: `savollar-banki.xlsx`).
 - Sayt fayllari: `public/index.html`, `public/style.css` (dizayn), `public/app.js` (sahifalar).
 
+## Öqituvçilarni nazorat qiliş (4-bosqiç)
+
+Endi kim test topşirgani va kim topşirmagani körinadi.
+
+**Qanday işlaydi:**
+1. Öqituvçi botga /start yozadi va bir marta röyxatdan ötadi: F.I.Ş, tuman, maktab va fan.
+2. Siz saytdagi boşqaruv sahifasida (`/#/admin`) topşiriq berasiz: fan, savollar soni, muddat va ötiş foizi. Bot şu fan öqituvçilarining har biriga xabar yuboradi.
+3. Öqituvçi topşiriqni botda yoki saytda bajaradi. Topşiriq faqat bir marta bajariladi.
+4. Boşqaruv sahifasida har bir öqituvçining holati körinadi: ötdi, ötmadi yoki bajarmagan. Tuman va maktab böyiça saralaş, Excel'ga yuklab oliş mumkin.
+5. Muddat tugaşidan bir kun oldin bot bajarmaganlarga eslatma yuboradi. Muddat tugagaç sizga Telegramda hisobot keladi.
+
+**Bir marta sozlaş (10 daqiqa):**
+1. **Maʼlumotlar bazasi.** Vercel'da loyihangizni oçing → **Storage** → **Create Database** → **Neon** (Postgres) → **Free** rejani tanlang → **Create** → loyihangizga ulang (**Connect**). `DATABASE_URL` özi qöşiladi. Jadvallar ham avtomatik yaratiladi.
+2. **Parol.** **Settings → Environment Variables** böliminda `ADMIN_PASSWORD` qöşing. Qiymati faqat siz biladigan, kamida 10 belgili parol bölsin.
+3. **Redeploy.** **Deployments** → eng yuqoridagi qator → **⋯** → **Redeploy**.
+4. **Botni administrator qiliş.** Botga `/admin PAROLINGIZ` deb yozing. Bot xabarni darhol öçiradi va sizni administrator qiladi. Hisobotlar şu yerga keladi.
+5. **Boşqaruv sahifasi.** `https://edumalaka.vercel.app/#/admin` manzilini oçing va parolni kiriting.
+6. Öqituvçilarga bot havolasini yuboring va /start bosişlarini ayting.
+
+Parolni hec kimga yubormang va çatlarga yozmang. Boşqaruv sahifasida öqituvçilarning şaxsiy maʼlumotlari bor.
+
+Eslatma va hisobotlar har kuni ertalab soat 9:00 bilan 10:00 orasida (Toşkent vaqti) yuboriladi. Buni `vercel.json` faylidagi `crons` qismi boşqaradi.
+
 ## Köp savollarni Excel orqali qöşiş
 
 1. `savollar-shablon.xlsx` faylini oçing. Ustunlar: **Fan | Mavzu | Savol | A | B | C | D | Töğri javob**.
@@ -146,6 +169,11 @@ api/ask.js            — AI yordamçi
 api/config.js         — saytga Telegram bot manzilini beradi
 api/telegram.js       — Telegram bot
 api/setup.js          — botni saytga ulaş
+api/admin.js          — boşqaruv sahifasi (parol bilan)
+api/task.js           — topşiriqni saytda bajariş
+api/cron.js           — har kungi eslatma va hisobot
+lib/db.js, lib/tasks.js — maʼlumotlar bazasi va topşiriqlar
+public/admin.js       — boşqaruv va topşiriq sahifalari
 lib/ai.js             — AI bilan işlaş (Claude)
 data/questions.json   — savollar bazasi
 ```

@@ -14,8 +14,10 @@ module.exports = async (req, res) => {
   });
   await tg("setMyCommands", {
     commands: [
-      { command: "start", description: "Testni boşlaş" },
-      { command: "fanlar", description: "Fanlar röyxati" },
+      { command: "start", description: "Asosiy menyu" },
+      { command: "topshiriqlar", description: "Mening topşiriqlarim" },
+      { command: "mashq", description: "Fan böyiça maşq" },
+      { command: "tahrirlash", description: "Maʼlumotlarimni özgartiriş" },
     ],
   });
   res.setHeader("Content-Type", "text/plain; charset=utf-8");

@@ -96,6 +96,8 @@ function router() {
   if (route === "sertifikat") return pageExam("ms", arg);
   if (route === "natijalar") return pageResults();
   if (route === "ai") return pageAI();
+  if (route === "topshiriq") return pageTask(arg);
+  if (route === "admin") return pageAdmin(arg);
   if (route === "test" && run && !run.kind) return renderRun();
   if (route === "zal" && run && run.kind) return run.finished ? renderResult() : renderHall();
   return pageHome();
