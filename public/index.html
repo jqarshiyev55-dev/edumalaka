@@ -21,14 +21,16 @@
     </a>
     <button class="menu-btn" aria-expanded="false" aria-controls="nav" onclick="toggleMenu()">Menyu</button>
     <nav class="nav" id="nav">
-      <a href="#/" data-route="">Boş sahifa</a>
       <a href="#/attestatsiya" data-route="attestatsiya">Attestatsiya</a>
       <a href="#/sertifikat" data-route="sertifikat">Milliy sertifikat</a>
-      <a href="#/testlar" data-route="testlar">Fanlar böyiça maşq</a>
+      <a href="#/mavzular" data-route="mavzular">Mavzular</a>
+      <a href="#/baza" data-route="baza">Test bazasi</a>
+      <a href="#/savol-javob" data-route="savol-javob">Savol-javob</a>
       <a href="#/natijalar" data-route="natijalar">Natijalarim</a>
       <a href="#/ai" data-route="ai">AI yordamçi</a>
+      <a href="#/kabinet" data-route="kabinet" class="nav-mobile">Kabinet</a>
     </nav>
-    <a class="tg-btn" data-tg href="#/" target="_blank" rel="noopener">Telegram bot</a>
+    <a class="tg-btn" id="meBtn" href="#/kabinet">Kiriş</a>
   </div>
 </header>
 
@@ -44,18 +46,22 @@
       <h3>Imtihonlar</h3>
       <a href="#/attestatsiya">Attestatsiya simulyatsiyasi</a>
       <a href="#/sertifikat">Milliy sertifikat simulyatsiyasi</a>
-      <a href="#/testlar">Fanlar böyiça maşq</a>
+      <a href="#/mavzular">Mavzular böyiça tayyorlov</a>
+      <a href="#/testlar">Aralaş maşq</a>
     </div>
     <div>
       <h3>Foydali</h3>
       <a href="#/natijalar">Natijalarim</a>
+      <a href="#/baza">Test bazasi</a>
+      <a href="#/savol-javob">Savol-javob</a>
       <a href="#/ai">AI yordamçi</a>
       <a data-tg href="#/" target="_blank" rel="noopener">Telegram bot</a>
     </div>
-    <p class="copy">© <span id="year"></span> Edumalaka. Materiallardan taʼlim maqsadida foydalaniş mumkin. Simulyatsiya formatlari taxminiy, rasmiy imtihon talablarini tegişli idoralar saytidan tekşiring.</p>
+    <p class="copy">© <span id="year"></span> Edumalaka. Materiallardan taʼlim maqsadida foydalaniş mumkin. Attestatsiya simulyatsiyasi 2026-yil kuzgi tartibga moslangan, milliy sertifikat formati taxminiy. Rasmiy talablarni tegişli idoralar saytidan tekşiring.</p>
   </div>
 </footer>
 
+<script src="/learn.js"></script>
 <script src="/admin.js"></script>
 <script src="/app.js"></script>
 </body>

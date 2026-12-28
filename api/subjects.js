@@ -1,6 +1,7 @@
 // GET /api/subjects — fanlar röyxati
-const { getSubjects } = require("../lib/questions");
+const { refreshBank, getSubjects } = require("../lib/questions");
 
-module.exports = (req, res) => {
+module.exports = async (req, res) => {
+  await refreshBank();
   res.status(200).json({ subjects: getSubjects() });
 };

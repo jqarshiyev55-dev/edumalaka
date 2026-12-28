@@ -4,10 +4,12 @@
 // 3) Maşq: fan böyiça tasodifiy 20 savol, har javobga AI izohi
 const crypto = require("crypto");
 const { tg, webhookSecret } = require("../lib/telegram");
-const { getSubjects, getSubject, getQuestions, newSeed, testOrder, optionOrder, LETTERS } = require("../lib/questions");
+const { refreshBank, getSubjects, getSubject, getQuestions, newSeed, testOrder, optionOrder, LETTERS } = require("../lib/questions");
 const { explain } = require("../lib/ai");
 const { q, hasDb } = require("../lib/db");
 const T = require("../lib/tasks");
+const { loginUrl } = require("../lib/auth");
+const { sendMany } = require("../lib/notify");
 
 const BOT_COUNT = 20; // maşqda bitta testdagi savollar soni
 
@@ -20,12 +22,16 @@ function subjectsKeyboard(prefix = "s", withPed = true) {
   }
   return { inline_keyboard: rows };
 }
-const MAIN_MENU = {
-  inline_keyboard: [
+let HOST = process.env.VERCEL_PROJECT_PRODUCTION_URL || "edumalaka.vercel.app"; // har bir sörovda yangilanadi
+function MAIN_MENU_FOR(teacher) {
+  const rows = [
     [{ text: "📋 Topşiriqlarim", callback_data: "m:tasks" }],
     [{ text: "📚 Maşq qiliş", callback_data: "m:practice" }, { text: "👤 Maʼlumotlarim", callback_data: "m:me" }],
-  ],
-};
+    [{ text: "❓ Metodistga savol", callback_data: "m:ask" }],
+  ];
+  if (teacher && teacher.id && teacher.tg_id) rows.push([{ text: "🌐 Saytga kiriş (natijalar, mavzular)", url: loginUrl(HOST, teacher) }]);
+  return { inline_keyboard: rows };
+}
 async function send(chatId, text, reply_markup) {
   return tg("sendMessage", { chat_id: chatId, text, reply_markup, disable_web_page_preview: true });
 }
@@ -107,7 +113,7 @@ async function finishRegistration(chatId, teacher, subjectKey) {
   const subject = getSubject(subjectKey);
   if (!subject || teacher.step !== "fan") return;
   await q(`UPDATE teachers SET subject = $1, step = 'done' WHERE id = $2`, [subject.key, teacher.id]);
-  await send(chatId, `✅ Rahmat, ${teacher.full_name}! Siz röyxatdan ötdingiz.\n\nTuman: ${teacher.tuman}\nMaktab: ${teacher.maktab}\nFan: ${subject.name}\n\nYangi topşiriqlar şu yerga keladi.`, MAIN_MENU);
+  await send(chatId, `✅ Rahmat, ${teacher.full_name}! Siz röyxatdan ötdingiz.\n\nTuman: ${teacher.tuman}\nMaktab: ${teacher.maktab}\nFan: ${subject.name}\n\nYangi topşiriqlar şu yerga keladi.\n\n🌐 Saytda ham şu hisob bilan işlaşingiz mumkin: pastdagi «Saytga kiriş» tugmasini bosing. Natijalaringiz saqlanib boradi.`, MAIN_MENU_FOR(teacher));
 }
 
 /* ---------------- Topşiriqlar ---------------- */
@@ -122,7 +128,7 @@ function stateLine(a) {
 
 async function showTasks(chatId, teacher) {
   const list = await T.assignmentsFor(teacher);
-  if (!list.length) return send(chatId, "Hozirça sizga topşiriq yöq. Yangi topşiriq kelsa, xabar beraman.", MAIN_MENU);
+  if (!list.length) return send(chatId, "Hozirça sizga topşiriq yöq. Yangi topşiriq kelsa, xabar beraman.", MAIN_MENU_FOR(teacher));
   const lines = list.map((a) => `• ${a.title}\n  ${getSubject(a.subject)?.name || a.subject}, ${a.q_count} savol, muddat: ${T.fmtDate(a.deadline)}\n  ${stateLine(a)}`);
   const buttons = list.filter((a) => a.status !== "done").slice(0, 8).map((a) => [{ text: `▶️ ${a.title}`, callback_data: `tb:${a.id}` }]);
   return send(chatId, `📋 Topşiriqlaringiz:\n\n${lines.join("\n\n")}`, { inline_keyboard: [...buttons, [{ text: "⬅️ Menyu", callback_data: "m:menu" }]] });
@@ -133,7 +139,7 @@ async function openTask(chatId, teacher, assignmentId, host) {
   if (!a) return send(chatId, "Bu topşiriq topilmadi.");
   if (!(a.target === "all" || a.subject === "ped" || a.subject === teacher.subject)) return send(chatId, "Bu topşiriq sizning faningiz uçun emas.");
   const attempt = await T.getOrCreateAttempt(a, teacher);
-  if (attempt.status === "done") return send(chatId, `Siz bu topşiriqni bajargansiz: ${attempt.score}/${attempt.total}.`, MAIN_MENU);
+  if (attempt.status === "done") return send(chatId, `Siz bu topşiriqni bajargansiz: ${attempt.score}/${attempt.total}.`, MAIN_MENU_FOR(teacher));
   const subject = getSubject(a.subject);
   const url = `https://${host}/#/topshiriq/${T.taskToken(attempt.id)}`;
   return send(chatId,
@@ -208,6 +214,22 @@ async function handleAdmin(msg) {
   return send(chatId, "✅ Siz administrator sifatida qöşildingiz. Topşiriqlar hisoboti va muddat tugaşi haqidagi xabarlar şu yerga keladi.");
 }
 
+/* ---------------- Metodistga savol ---------------- */
+async function startAsk(chatId, teacher) {
+  await q(`UPDATE teachers SET awaiting = 'ask' WHERE id = $1`, [teacher.id]);
+  return send(chatId, "❓ Savolingizni bitta xabarda yozing. Qaysi mavzu va qaysi savol tuşunarsiz bölganini aniq yozsangiz, javob tezroq keladi.\n\nBekor qiliş: /bekor");
+}
+async function saveAsk(chatId, teacher, text) {
+  await q(`UPDATE teachers SET awaiting = NULL WHERE id = $1`, [teacher.id]);
+  const body = text.trim().slice(0, 1500);
+  if (body.length < 10) return send(chatId, "Savol juda qisqa. «Metodistga savol» tugmasini qayta bosib, batafsilroq yozing.", MAIN_MENU_FOR(teacher));
+  await q(`INSERT INTO qa (teacher_id, subject, question) VALUES ($1, $2, $3)`, [teacher.id, teacher.subject, body]);
+  const admins = (await q(`SELECT tg_id FROM admins`)).map((r) => r.tg_id);
+  const s = getSubject(teacher.subject);
+  await sendMany(admins, `❓ Yangi savol (${s ? s.name : "umumiy"})\n${teacher.full_name}, ${teacher.tuman}\n\n${body}\n\nJavob beriş: saytdagi boşqaruv sahifasi → Savollar`);
+  return send(chatId, "✅ Savolingiz metodistga yuborildi. Javob şu yerga keladi. Javob boşqa öqituvçilarga ham foydali bölsa, saytdagi «Savol-javob» bölimida ham çiqadi (ismingiz körsatilmaydi).", MAIN_MENU_FOR(teacher));
+}
+
 /* ---------------- Asosiy işlov ---------------- */
 async function onMessage(msg, host) {
   const chatId = msg.chat.id;
@@ -224,9 +246,13 @@ async function onMessage(msg, host) {
     if (text.startsWith("/")) return send(chatId, "Avval röyxatdan ötişni yakunlang. Joriy savolga javob yozing.");
     return handleRegistrationText(chatId, teacher, text);
   }
+  if (text === "/bekor") { await q(`UPDATE teachers SET awaiting = NULL WHERE id = $1`, [teacher.id]); return send(chatId, "Bekor qilindi.", MAIN_MENU_FOR(teacher)); }
+  if (teacher.awaiting === "ask" && !text.startsWith("/")) return saveAsk(chatId, teacher, text);
+  if (text === "/savol") return startAsk(chatId, teacher);
+  if (text === "/kirish") return send(chatId, "🌐 Saytga kiriş uçun tugmani bosing. Bu havola faqat sizniki, uni boşqalarga yubormang.", { inline_keyboard: [[{ text: "🌐 Saytga kiriş", url: loginUrl(HOST, teacher) }]] });
   if (text === "/topshiriqlar") return showTasks(chatId, teacher);
   if (text === "/mashq" || text === "/maşq" || text === "/fanlar") return send(chatId, "Maşq uçun fanni tanlang:", subjectsKeyboard());
-  return send(chatId, `Asosiy menyu, ${teacher.full_name.split(" ")[1] || teacher.full_name}:`, MAIN_MENU);
+  return send(chatId, `Asosiy menyu, ${teacher.full_name.split(" ")[1] || teacher.full_name}:`, MAIN_MENU_FOR(teacher));
 }
 
 async function onCallback(cb, host) {
@@ -255,24 +281,27 @@ async function onCallback(cb, host) {
         { inline_keyboard: [[{ text: "✏️ Özgartiriş", callback_data: "m:edit" }], [{ text: "⬅️ Menyu", callback_data: "m:menu" }]] });
     }
     if (parts[1] === "edit") return startRegistration(chatId, cb.from);
-    return send(chatId, "Asosiy menyu:", MAIN_MENU);
+    if (parts[1] === "ask") return startAsk(chatId, teacher);
+    return send(chatId, "Asosiy menyu:", MAIN_MENU_FOR(teacher));
   }
   if (kind === "tb") return openTask(chatId, teacher, Number(parts[1]), host);
   if (kind === "tq") {
     const at = await loadAttempt(Number(parts[1]), cb.from.id);
     if (!at) return;
-    if (at.status === "done") return send(chatId, `Bu topşiriq yakunlangan: ${at.score}/${at.total}.`, MAIN_MENU);
+    if (at.status === "done") return send(chatId, `Bu topşiriq yakunlangan: ${at.score}/${at.total}.`, MAIN_MENU_FOR(teacher));
     return sendTaskQuestion(chatId, at);
   }
   if (kind === "ta") return handleTaskAnswer(cb, parts, host);
 }
 
 module.exports = async (req, res) => {
+  await refreshBank();
   if (req.method !== "POST") return res.status(200).send("Bot işlayapti.");
   if (req.headers["x-telegram-bot-api-secret-token"] !== webhookSecret()) {
     return res.status(401).send("Ruxsat yöq");
   }
   const host = req.headers["x-forwarded-host"] || req.headers.host;
+  if (host) HOST = host;
   const update = req.body || {};
   try {
     if (update.message && update.message.text) await onMessage(update.message, host);

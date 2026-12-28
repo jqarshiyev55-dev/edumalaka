@@ -139,7 +139,7 @@ async function adminApi(action, body, extra = "") {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (res.status === 401) { sessionStorage.removeItem(ADMIN_KEY); adminLogin("Parol notöğri. Qayta kiriting."); throw new Error("401"); }
-  if (action.endsWith("xlsx") && res.ok) return res.blob();
+  if ((action.endsWith("xlsx") || action === "template") && res.ok) return res.blob();
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
   return data;
@@ -149,6 +149,8 @@ function pageAdmin(arg) {
   document.body.classList.remove("in-hall");
   if (!sessionStorage.getItem(ADMIN_KEY)) return adminLogin();
   if (arg === "oqituvchilar") return adminTeachers();
+  if (arg === "baza") return adminBank();
+  if (arg === "savollar") return adminQA();
   if (arg && /^\d+$/.test(arg)) return adminStatus(Number(arg));
   return adminOverview();
 }
@@ -172,6 +174,8 @@ function adminShell(inner, tab) {
       <div class="adm-tabs">
         <a href="#/admin" class="${tab === "tasks" ? "on" : ""}">Topşiriqlar</a>
         <a href="#/admin/oqituvchilar" class="${tab === "teachers" ? "on" : ""}">Öqituvçilar</a>
+        <a href="#/admin/savollar" class="${tab === "qa" ? "on" : ""}">Savol-javob</a>
+        <a href="#/admin/baza" class="${tab === "bank" ? "on" : ""}">Test bazasi</a>
       </div>
       <button class="btn btn-line" onclick="sessionStorage.removeItem(ADMIN_KEY); location.hash='#/'">Çiqiş</button>
     </div>
@@ -311,4 +315,90 @@ async function adminTeachers() {
 async function adminDelTeacher(id, name) {
   if (!window.confirm(`${name} va uning barça natijalari öçiriladi. Davom etasizmi?`)) return;
   try { await adminApi("delete_teacher", { id }); adminTeachers(); } catch (e) { if (e.message !== "401") alert(e.message); }
+}
+
+
+/* ---------------- Test bazasini Excel orqali yuklaş ---------------- */
+async function adminBank() {
+  adminShell(`<p class="loading">Yuklanmoqda…</p>`, "bank");
+  let d;
+  try { d = await adminApi("bank"); } catch (e) { if (e.message !== "401") document.getElementById("adm").innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
+  drawBank(d.bank);
+}
+function drawBank(bank, note) {
+  document.getElementById("adm").innerHTML = `
+    <div class="page-title"><h1>Test bazasi</h1><p>Excel fayldan savollar yuklang. Ular darhol saytda, botda, mavzular va yuklab olinadigan bazada paydo böladi. Bir xil savol ikki marta qöşilmaydi.</p></div>
+    <div class="adm-new" style="margin-bottom:22px">
+      <form onsubmit="event.preventDefault(); adminUpload(this)">
+        <div class="field"><label for="xf">Excel fayl (.xlsx)</label><input id="xf" name="file" type="file" accept=".xlsx" required></div>
+        <p class="note">Ustunlar: Fan, Mavzu, Savol, A, B, C, D, Töğri javob. <a href="#" onclick="event.preventDefault(); adminXlsx('template','','savollar-shablon.xlsx')">Shablonni yuklab oliş</a></p>
+        <div id="umsg">${note || ""}</div>
+        <button class="btn btn-firuza">Yuklaş</button>
+      </form>
+    </div>
+    <div class="table-scroll"><table class="adm-table">
+      <thead><tr><th>Fan</th><th>Dastlabki savollar</th><th>Siz yuklagan</th><th>Jami</th><th></th></tr></thead>
+      <tbody>${bank.map(b => `<tr><td>${esc(b.name)}</td><td>${b.file}</td><td>${b.uploaded}</td><td><b>${b.total}</b></td>
+        <td>${b.uploaded ? `<button class="btn btn-danger btn-sm" onclick="adminBankClear('${b.key}', '${esc(b.name)}', ${b.uploaded})">Yuklanganlarni öçiriş</button>` : ""}</td></tr>`).join("")}</tbody>
+    </table></div>
+    <p class="note" style="margin-top:12px">Topşiriq davom etayotgan paytda yuklangan savollarni öçirmang: öqituvçilarning joriy topşiriğidagi savollar almaşib qolişi mumkin.</p>`;
+}
+async function adminUpload(f) {
+  const msg = document.getElementById("umsg");
+  const file = f.file.files[0];
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024) { msg.innerHTML = `<p class="error">Fayl 3 MB dan katta. Uni bir neça faylga bölib yuklang.</p>`; return; }
+  msg.innerHTML = `<p class="note">Yuklanmoqda va tekşirilmoqda…</p>`;
+  try {
+    const b64 = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = bad; r.readAsDataURL(file); });
+    const d = await adminApi("upload", { file: b64 });
+    const by = Object.entries(d.bySubject).map(([k, n]) => `${esc((subjectByKey(k) || { name: k }).name)}: ${n}`).join(", ");
+    await refreshSubjects();
+    drawBank(d.bank, `<p class="verdict ok">✅ Qöşildi: ${d.added} ta savol${by ? ` (${by})` : ""}. Takrorlangani uçun ötkazib yuborildi: ${d.skipped}.</p>
+      ${d.errorCount ? `<details open><summary class="error">${d.errorCount} ta qatorda xato bor, ular qöşilmadi</summary><ul>${d.errors.map(e => `<li>${esc(e)}</li>`).join("")}</ul></details>` : ""}`);
+  } catch (e) { if (e.message !== "401") msg.innerHTML = `<p class="error">${esc(e.message)}</p>`; }
+}
+async function adminBankClear(key, name, n) {
+  if (!window.confirm(`${name}: siz yuklagan ${n} ta savol öçiriladi. Dastlabki savollar qoladi. Davom etasizmi?`)) return;
+  try { const d = await adminApi("bank_clear", { subject: key }); await refreshSubjects(); drawBank(d.bank); } catch (e) { if (e.message !== "401") alert(e.message); }
+}
+async function refreshSubjects() { try { SUBJECTS = (await api("/api/subjects")).subjects; } catch { /* keyingi safar */ } }
+
+/* ---------------- Metodist: savollarga javob va qiyin mavzular ---------------- */
+async function adminQA() {
+  adminShell(`<p class="loading">Yuklanmoqda…</p>`, "qa");
+  let d;
+  try { d = await adminApi("qa"); } catch (e) { if (e.message !== "401") document.getElementById("adm").innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
+  const open = d.items.filter(x => !x.answer), done = d.items.filter(x => x.answer);
+  const sName = (k) => (subjectByKey(k) || { name: "Umumiy" }).name;
+  document.getElementById("adm").innerHTML = `
+    <div class="page-title"><h1>Savol-javob</h1><p>Öqituvçilar saytdan yoki botdan yozgan savollar. Javob yozsangiz, bot uni öqituvçiga yuboradi. «Hammaga körsatiş» belgilansa, javob saytdagi Savol-javob bölimida ismsiz çiqadi.</p></div>
+    <p class="label">Javob kutayotganlar: ${open.length}</p>
+    <div class="qa-list">${open.map(x => `<div class="qa-item">
+      <p class="note">${esc(sName(x.subject))}${x.topic ? ", " + esc(x.topic) : ""} · ${esc(x.full_name || "")}${x.tuman ? ", " + esc(x.tuman) : ""}</p>
+      <p><b>${esc(x.question)}</b></p>
+      <form onsubmit="event.preventDefault(); adminAnswer(${x.id}, this)">
+        <div class="field"><textarea name="answer" rows="3" required placeholder="Javobingiz"></textarea></div>
+        <label class="note"><input type="checkbox" name="pub" checked> Hammaga körsatiş (ismsiz)</label>
+        <div class="adm-actions" style="margin:8px 0 0"><button class="btn btn-firuza">Javob yuboriş</button><button type="button" class="btn btn-danger btn-sm" onclick="adminQADelete(${x.id})">Öçiriş</button></div>
+      </form>
+    </div>`).join("") || `<div class="empty"><p>Hozirça javob kutayotgan savol yöq.</p></div>`}</div>
+    <p class="label">Qiyin mavzular (mavzu testlari natijalari böyiça)</p>
+    ${d.stats.length ? `<div class="table-scroll"><table class="adm-table"><thead><tr><th>Fan</th><th>Mavzu</th><th>Öqituvçi</th><th>Uriniş</th><th>Örtaça</th><th>Ötolmagan urinişlar</th></tr></thead>
+      <tbody>${d.stats.map(r => `<tr><td>${esc(r.subjectName)}</td><td>${esc(r.topic || "")}</td><td>${r.teachers}</td><td>${r.attempts}</td><td><b>${r.avg_pct}%</b></td><td>${r.fail_pct}%</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="note">Öqituvçilar Telegram orqali kirib mavzu testlarini topşira boşlagaç, şu yerda qaysi mavzu qiyin ekani körinadi.</p>`}
+    <p class="label">Javob berilganlar: ${done.length}</p>
+    <div class="qa-list">${done.map(x => `<details class="qa-item"><summary><span class="note">${esc(sName(x.subject))}${x.topic ? ", " + esc(x.topic) : ""} · ${esc(x.full_name || "")}${x.is_public ? "" : " · faqat öziga"}</span>${esc(x.question)}</summary>
+      <div class="ans"><p>${esc(x.answer).replace(/\n/g, "<br>")}</p></div>
+      <button class="btn btn-danger btn-sm" style="margin-top:8px" onclick="adminQADelete(${x.id})">Öçiriş</button></details>`).join("")}</div>`;
+}
+async function adminAnswer(id, f) {
+  const btn = f.querySelector("button");
+  btn.disabled = true; btn.textContent = "Yuborilmoqda…";
+  try { await adminApi("qa_answer", { id, answer: f.answer.value, is_public: f.pub.checked }); adminQA(); }
+  catch (e) { btn.disabled = false; btn.textContent = "Javob yuboriş"; if (e.message !== "401") alert(e.message); }
+}
+async function adminQADelete(id) {
+  if (!window.confirm("Savol öçirilsinmi?")) return;
+  try { await adminApi("qa_delete", { id }); adminQA(); } catch (e) { if (e.message !== "401") alert(e.message); }
 }

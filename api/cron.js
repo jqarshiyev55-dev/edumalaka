@@ -41,5 +41,15 @@ module.exports = async (req, res) => {
     await q(`UPDATE assignments SET reported = true WHERE id = $1`, [id]);
     log.push(`hisobot #${id}`);
   }
+  // 3) Duşanba: haftalik sinov imtihoni haqida eslatma (haftada bir marta)
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tashkent", weekday: "short" }).format(new Date());
+  if (weekday === "Mon" || req.query.weekly === "force") {
+    const mark = await q(`INSERT INTO meta (key, value) VALUES ($1, 'sent') ON CONFLICT (key) DO NOTHING RETURNING key`, ["weekly:" + today]);
+    if (mark.length) {
+      const ids = (await q(`SELECT tg_id FROM teachers WHERE step = 'done'`)).map((r) => r.tg_id);
+      const sent = await sendMany(ids, "📅 Yangi hafta boşlandi! Haftalik sinov imtihonini topşiring: natijangiz grafikka tuşadi va ötgan hafta bilan soliştiriladi.\n\nSaytga kiriş: botdagi «🌐 Saytga kiriş» tugmasi → Attestatsiya.");
+      log.push(`haftalik eslatma: ${sent}`);
+    }
+  }
   res.status(200).send(log.join("\n") || "Bugun hec nima yuborilmadi");
 };

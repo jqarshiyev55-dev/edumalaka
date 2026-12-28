@@ -17,6 +17,8 @@ module.exports = async (req, res) => {
       { command: "start", description: "Asosiy menyu" },
       { command: "topshiriqlar", description: "Mening topşiriqlarim" },
       { command: "mashq", description: "Fan böyiça maşq" },
+      { command: "savol", description: "Metodistga savol beriş" },
+      { command: "kirish", description: "Saytga kiriş havolasi" },
       { command: "tahrirlash", description: "Maʼlumotlarimni özgartiriş" },
     ],
   });

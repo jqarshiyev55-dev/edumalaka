@@ -1,9 +1,10 @@
 // POST /api/check  { subject, index, choice, noExplain } — javobni tekşiradi va AI izohini qaytaradi
 // noExplain: true bölsa AI çaqirilmaydi (imtihon oxirida tez tekşiriş uçun)
-const { getSubject, getQuestion } = require("../lib/questions");
+const { refreshBank, getSubject, getQuestion } = require("../lib/questions");
 const { explain } = require("../lib/ai");
 
 module.exports = async (req, res) => {
+  await refreshBank();
   if (req.method !== "POST") return res.status(405).json({ error: "Faqat POST" });
   const { subject: key, index, choice, noExplain } = req.body || {};
   const subject = getSubject(key);

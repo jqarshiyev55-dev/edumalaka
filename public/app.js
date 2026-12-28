@@ -3,20 +3,27 @@
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const PRACTICE_SECONDS = 90; // oddiy imtihon rejimida har savolga
 // Simulyatsiya formatlari (taxminiy). Bankda savol kam bölsa, borini oladi.
+// Attestatsiya: 2026-yil kuzgi tartib (Vazir buyriği № 334, 04.09.2026 — matbuotdagi bayonlar asosida):
+// 1-bosqiç: mutaxassislik fani 35 + kasb standarti 5, 2-bosqiç: pedagogik mahorat 10. Har biri 2 ball, jami 100.
+const ATT_MINUTES = { inf: 120, mat: 120, fiz: 120, kim: 120, bio: 120, geo: 90 };
 const FORMATS = {
   att: {
-    name: "Attestatsiya", route: "attestatsiya", color: "att", secPerQ: 120,
+    name: "Attestatsiya", route: "attestatsiya", color: "att",
+    minutes: (subj) => ATT_MINUTES[subj] || 120,
     blocks: (subj) => [
-      { key: "ped", n: 15, title: "1-blok. Pedagogik mahorat va psixologiya" },
-      { key: subj, n: 35, title: "2-blok. Mutaxassislik fani" },
+      { key: subj, n: 35, title: "1-bosqiç. Mutaxassislik fani" },
+      { key: "ped", n: 5, title: "1-bosqiç. Kasb standarti" },
+      { key: "ped", n: 10, title: "2-bosqiç. Pedagogik mahorat" },
     ],
   },
   ms: {
-    name: "Milliy sertifikat", route: "sertifikat", color: "ms", secPerQ: 200,
+    name: "Milliy sertifikat", route: "sertifikat", color: "ms",
+    minutes: () => 150,
     blocks: (subj) => [{ key: subj, n: 45, title: "Mutaxassislik fani" }],
   },
+  topic: { name: "Mavzu testi", color: "att", minutes: () => 15, blocks: () => [] },
 };
-const MODE_NAMES = { "maşq": "Maşq", imtihon: "Imtihon", att: "Attestatsiya", ms: "Milliy sertifikat" };
+const MODE_NAMES = { "maşq": "Maşq", imtihon: "Imtihon", att: "Attestatsiya", ms: "Milliy sertifikat", topic: "Mavzu testi" };
 
 const app = document.getElementById("app");
 let SUBJECTS = [];
@@ -53,8 +60,6 @@ function fmtTime(sec) {
   return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
 }
 function fmtDate(ts) { return new Date(ts).toLocaleString("uz-UZ", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
-function loadResults() { try { return JSON.parse(localStorage.getItem("edumalaka_results") || "[]"); } catch { return []; } }
-function saveResult(r) { const all = loadResults(); all.unshift(r); localStorage.setItem("edumalaka_results", JSON.stringify(all.slice(0, 200))); }
 function setBotLinks() {
   document.querySelectorAll("[data-tg]").forEach(a => {
     if (BOT_URL) { a.href = BOT_URL; } else { a.removeAttribute("target"); a.href = "#/"; }
@@ -89,7 +94,7 @@ function router() {
   toggleMenu(false);
   const [route, arg] = location.hash.replace(/^#\/?/, "").split("/");
   document.body.classList.toggle("in-hall", route === "zal" && !!run && !!run.kind && !run.finished);
-  document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("active", a.dataset.route === route));
+  document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("active", a.dataset.route === (route === "mavzu" ? "mavzular" : route)));
   window.scrollTo(0, 0);
   if (route === "testlar") return pageTests(arg);
   if (route === "attestatsiya") return pageExam("att", arg);
@@ -97,6 +102,12 @@ function router() {
   if (route === "natijalar") return pageResults();
   if (route === "ai") return pageAI();
   if (route === "topshiriq") return pageTask(arg);
+  if (route === "kirish") return pageLogin(arg);
+  if (route === "kabinet") return pageCabinet();
+  if (route === "mavzular") return pageTopics(arg);
+  if (route === "mavzu") return pageTopicStudy(arg, location.hash.split("/")[3]);
+  if (route === "savol-javob") return pageQA();
+  if (route === "baza") return pageBank();
   if (route === "admin") return pageAdmin(arg);
   if (route === "test" && run && !run.kind) return renderRun();
   if (route === "zal" && run && run.kind) return run.finished ? renderResult() : renderHall();
@@ -145,6 +156,18 @@ function pageHome() {
       ${gate("ms", "Milliy sertifikat", "Fan böyiça milliy sertifikat imtihoni formatida. Bitta katta blok, uzoq vaqt, çuqur bilim.")}
     </div>
   </div>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head"><div><h2>Bosqiçma-bosqiç tayyorlov</h2><p>Oddiy test töplami emas: har qadam oldingisiga tayanadi.</p></div></div>
+      <ol class="path">
+        <li><a href="#/baza"><b>Bazani yuklab oling</b><span>Fan böyiça barça savollar töğri javoblari bilan, Word yoki Excel'da.</span></a></li>
+        <li><a href="#/mavzular"><b>Mavzularni ketma-ket öting</b><span>Mavzu testidan ${PASS_PCT}% olmaguncha keyingisi oçilmaydi. Qiynalsangiz, izohlarga va metodistga yönaltiramiz.</span></a></li>
+        <li><a href="#/attestatsiya"><b>Haftalik sinovni topşiring</b><span>Haqiqiy attestatsiya tartibida: 50 savol, 100 ball. Natija grafikka tuşadi.</span></a></li>
+        <li><a href="#/savol-javob"><b>Metodistdan söğang</b><span>Tuşunmagan savolingizga javob oling, boşqalarning savollarini ham öqing.</span></a></li>
+      </ol>
+    </div>
+  </section>
 
   <section class="block">
     <div class="wrap">
@@ -235,9 +258,9 @@ function gate(kind, title, text) {
     <h2>${title}</h2>
     <p>${text}</p>
     <div class="facts">
-      <div><b>${blocks.length}</b>${blocks.length > 1 ? "ta blok" : "blok"}</div>
-      <div><b>${n}</b>savolgaça</div>
-      <div><b>${Math.round(n * f.secPerQ / 60)}</b>daqiqa</div>
+      <div><b>${n}</b>savol</div>
+      <div><b>${kind === "att" ? "90–120" : f.minutes()}</b>daqiqa</div>
+      <div><b>${n * 2}</b>ball</div>
     </div>
     <a class="btn btn-white" href="#/${f.route}">Simulyatsiyani boşlaş</a>
   </div>`;
@@ -245,30 +268,37 @@ function gate(kind, title, text) {
 
 /* ---------------- Attestatsiya / milliy sertifikat sahifasi ---------------- */
 function plannedBlocks(kind, subjKey) {
-  return FORMATS[kind].blocks(subjKey).map(b => ({ ...b, real: Math.min(b.n, (subjectByKey(b.key) || { count: 0 }).count) }));
+  const left = {};
+  return FORMATS[kind].blocks(subjKey).map(b => {
+    if (left[b.key] === undefined) left[b.key] = (subjectByKey(b.key) || { count: 0 }).count;
+    const real = Math.min(b.n, left[b.key]);
+    left[b.key] -= real;
+    return { ...b, real };
+  });
 }
 
 function pageExam(kind, preselect) {
   const f = FORMATS[kind];
   if (preselect && subjectByKey(preselect)) simPick.subject = preselect;
   if (simPick.subject === "ped") simPick.subject = null;
-  const name = localStorage.getItem("edumalaka_name") || "";
+  const name = ME ? ME.teacher.name : (localStorage.getItem("edumalaka_name") || "");
   const blocks = simPick.subject ? plannedBlocks(kind, simPick.subject) : null;
   const totalQ = blocks ? blocks.reduce((a, b) => a + b.real, 0) : 0;
   const desc = kind === "att"
-    ? "Ikki blokdan iborat simulyatsiya: avval barça öqituvçilar uçun umumiy pedagogik mahorat va psixologiya, keyin özingizning fan blokingiz."
+    ? "Rasmiy tartibga yaqin: 1-bosqiçda mutaxassislik fanidan 35 ta va kasb standartidan 5 ta, 2-bosqiçda pedagogik mahoratdan 10 ta savol. Har töğri javob 2 ball, jami 100 ball, ötiş bali 55."
     : "Fan böyiça bitta katta blok. Savollar köp, vaqt uzoq: bilim bilan birga diqqat va vaqtni boşqariş ham sinaladi.";
   app.innerHTML = `
   <div class="page"><div class="wrap">
     <div class="exam-banner ${f.color}">
       <div><h1 style="font-size:clamp(28px,3.6vw,42px)">${f.name} simulyatsiyasi</h1><p>${desc}</p></div>
       <div class="facts">
-        ${FORMATS[kind].blocks("x").map(b => `<div><b>${b.n} ta</b>${esc(b.title.replace(/^\d-blok\. /, ""))}</div>`).join("")}
-        <div><b>${Math.round(f.secPerQ / 60 * 10) / 10} daq.</b>har savolga</div>
-        <div><b>2 ball</b>har töğri javob</div>
+        ${FORMATS[kind].blocks("x").map(b => `<div><b>${b.n} ta</b>${esc(b.title.replace(/^\d-bosqiç\. /, ""))}</div>`).join("")}
+        <div><b>${f.minutes(simPick.subject)} daq.</b>${kind === "att" ? "fanga qarab 90–120 daqiqa" : "umumiy vaqt"}</div>
+        <div><b>2 ball</b>har töğri javob${kind === "att" ? ", ötiş 55" : ""}</div>
       </div>
     </div>
 
+    ${kind === "att" ? weeklyCard() : ""}
     <div class="permit">
       <h2>Imtihonga ruxsatnoma</h2>
       <div class="field">
@@ -297,7 +327,7 @@ function pageExam(kind, preselect) {
       </div>
       <div class="start-row" style="margin-top:0">
         <button class="btn ${kind === "att" ? "btn-firuza" : "btn-lojuvard"}" ${simPick.subject ? "" : "disabled"} onclick="startSim('${kind}')">Imtihonni boşlaş</button>
-        <span class="note">${simPick.subject ? `${esc(subjectByKey(simPick.subject).name)}, ${totalQ} ta savol, ${fmtTime(totalQ * f.secPerQ)}` : "Avval fanni tanlang"}</span>
+        <span class="note">${simPick.subject ? `${esc(subjectByKey(simPick.subject).name)}, ${totalQ} ta savol, ${f.minutes(simPick.subject)} daqiqa` : "Avval fanni tanlang"}</span>
       </div>
     </div>
   </div></div>`;
@@ -315,18 +345,24 @@ async function startSim(kind) {
   const blocks = plannedBlocks(kind, simPick.subject);
   app.innerHTML = '<div class="page"><div class="wrap"><p class="loading">Imtihon zali tayyorlanmoqda...</p></div></div>';
   try {
-    const lists = await Promise.all(blocks.map(b => api(`/api/questions?subject=${b.key}&count=${b.n}`)));
+    // Bir xil bankdan (masalan, pedagogika) olinadigan bloklar takrorlanmasligi uçun bir marta söraymiz
+    const need = {};
+    blocks.forEach(b => { need[b.key] = (need[b.key] || 0) + b.n; });
+    const keys = Object.keys(need);
+    const got = await Promise.all(keys.map(k => api(`/api/questions?subject=${k}&count=${need[k]}`)));
+    const pool = {};
+    keys.forEach((k, i) => { pool[k] = got[i].questions.slice(); });
     const questions = [];
     const meta = [];
-    lists.forEach((data, bi) => {
+    blocks.forEach((b, bi) => {
       const from = questions.length;
-      data.questions.forEach(q => questions.push(norm(q, blocks[bi].key, bi)));
-      meta.push({ title: blocks[bi].title, from, to: questions.length });
+      pool[b.key].splice(0, b.n).forEach(q => questions.push(norm(q, b.key, bi)));
+      if (questions.length > from) meta.push({ title: b.title, from, to: questions.length });
     });
     run = {
       kind, mode: kind, subject: subjectByKey(simPick.subject), candidate, blocks: meta, questions,
       index: 0, answers: {}, checked: {}, flags: {}, startedAt: Date.now(),
-      timeLeft: questions.length * f.secPerQ, finished: false,
+      timeLeft: f.minutes(simPick.subject) * 60, finished: false,
     };
     location.hash = "#/zal";
     if (location.hash === "#/zal") router();
@@ -524,10 +560,12 @@ function weakTopics() {
   return Object.entries(count).sort((a, b) => b[1] - a[1]).map(([t]) => t);
 }
 function storeResult() {
-  saveResult({
-    subject: run.subject.key, mode: run.mode, score: run.score, total: run.questions.length,
+  const r = {
+    subject: run.subject.key, mode: run.mode, topic: run.topic || null, score: run.score, total: run.questions.length,
     date: Date.now(), seconds: Math.round((Date.now() - run.startedAt) / 1000), weak: weakTopics(),
-  });
+  };
+  run.prev = findPrev(r);
+  saveResult(r);
 }
 
 function finishPractice() {
@@ -561,7 +599,7 @@ async function finishExam(timeUp) {
 
 function renderResult() {
   document.body.classList.remove("in-hall");
-  app.innerHTML = `<div class="page"><div class="wrap">${run.kind ? resultSheet() : scoreCard()}${reviewHTML()}</div></div>`;
+  app.innerHTML = `<div class="page"><div class="wrap">${run.kind === "topic" ? topicResult() : run.kind ? resultSheet() : scoreCard()}${reviewHTML()}</div></div>`;
 }
 
 function scoreCard() {
@@ -577,6 +615,7 @@ function scoreCard() {
         <h2 style="margin:6px 0">${score} / ${questions.length} töğri</h2>
         <p class="note" style="margin-bottom:6px">${score * 2} ball (har töğri javob 2 ball)</p>
         <p>${message}</p>
+        ${compareHTML()}
         <div class="nav-row" style="justify-content:flex-start">
           <button class="btn btn-firuza" onclick="pick.subject='${subject.key}'; pick.mode='${run.mode}'; startRun()">Qayta işlaş</button>
           <a class="btn btn-line" href="#/testlar">Boşqa fan</a>
@@ -618,9 +657,11 @@ function resultSheet() {
     </table>
     <div class="rs-total">
       <div><div class="big">${pct}%<small> töğri javoblar</small></div>
+      ${run.kind === "att" ? `<p class="verdict ${pct >= ATT_PASS ? "ok" : "bad"}" style="margin-top:8px">${pct >= ATT_PASS ? "✅" : "❌"} 100 ballik tizimda ${pct} ball, ötiş bali ${ATT_PASS}</p>` : ""}
       <p class="note" style="margin-top:8px">${pct >= 80 ? "Juda yaxşi! Şu darajani saqlang." : pct >= 60 ? "Yaxşi, lekin zaif mavzularni takrorlang." : "Tayyorgarlikni davom ettiring: zaif mavzulardan boşlang."}</p></div>
       ${seal()}
     </div>
+    ${compareHTML()}
     <div class="rs-actions">
       <button class="btn btn-line" onclick="window.print()">Çop etiş</button>
       <button class="btn btn-firuza" onclick="simPick.subject='${run.subject.key}'; startSim('${run.kind}')">Qayta topşiriş</button>
@@ -686,7 +727,10 @@ function pageResults() {
     return { s, pct: Math.round(ok / tot * 100), weak: Object.entries(weak).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t]) => t) };
   }).filter(Boolean);
   app.innerHTML = `<div class="page"><div class="wrap">
-    <div class="page-title"><h1>Natijalarim</h1><p>Natijalar şu brauzerda saqlanadi.</p></div>
+    <div class="page-title"><h1>Natijalarim</h1><p>${ME ? "Natijalaringiz hisobingizda saqlanadi: istalgan qurilmadan körişingiz mumkin." : "Natijalar şu brauzerda saqlanadi. Telegram orqali kirsangiz, istalgan qurilmada saqlanadi."}</p></div>
+    ${weeklyCard()}
+    <p class="label">Haftalik sinov ballari</p>
+    ${weeklyChart()}
     <div class="stat-row">
       <div><b>${all.length}</b>işlangan test</div>
       <div><b>${Math.round(totalOk / totalQ * 100)}%</b>örtaça natija</div>
@@ -701,9 +745,9 @@ function pageResults() {
     <p class="label">Tarix</p>
     <div class="table-scroll"><table class="hist">
       <thead><tr><th>Sana</th><th>Fan</th><th>Tur</th><th>Natija</th><th>Vaqt</th></tr></thead>
-      <tbody>${all.map(r => { const s = subjectByKey(r.subject); return `<tr><td>${fmtDate(r.date)}</td><td>${s ? s.icon + " " + esc(s.name) : esc(r.subject)}</td><td>${MODE_NAMES[r.mode] || "Maşq"}</td><td><b>${r.score} / ${r.total}</b></td><td>${fmtTime(r.seconds || 0)}</td></tr>`; }).join("")}</tbody>
+      <tbody>${all.map(r => { const s = subjectByKey(r.subject); return `<tr><td>${fmtDate(r.date)}</td><td>${s ? s.icon + " " + esc(s.name) : esc(r.subject)}</td><td>${MODE_NAMES[r.mode] || "Maşq"}</td><td><b>${r.score} / ${r.total}</b>${r.topic ? `<br><span class="note">${esc(r.topic)}</span>` : ""}</td><td>${fmtTime(r.seconds || 0)}</td></tr>`; }).join("")}</tbody>
     </table></div>
-    <div class="start-row"><button class="btn btn-line" onclick="if(confirm('Barça natijalar öçirilsinmi?')){localStorage.removeItem('edumalaka_results'); pageResults();}">Natijalarni tozalaş</button></div>
+    <div class="start-row"><button class="btn btn-line" onclick="if(confirm('Bu brauzerdagi natijalar öçirilsinmi?')){localStorage.removeItem('edumalaka_results'); pageResults();}" ${ME ? "hidden" : ""}>Natijalarni tozalaş</button></div>
   </div></div>`;
 }
 
@@ -759,5 +803,6 @@ async function sendAsk(text) {
     return;
   }
   api("/api/config").then(c => { if (c.botUsername) BOT_URL = "https://t.me/" + c.botUsername; setBotLinks(); }).catch(() => {});
+  if (!location.hash.startsWith("#/kirish")) await loadMe();
   router();
 })();

@@ -32,7 +32,9 @@ function view(at) {
   };
 }
 
+const { refreshBank } = require("../lib/questions");
 module.exports = async (req, res) => {
+  await refreshBank();
   res.setHeader("Cache-Control", "no-store");
   if (!hasDb()) return res.status(503).json({ error: "Maʼlumotlar bazasi ulanmagan" });
   try {

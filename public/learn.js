@@ -1,0 +1,380 @@
+/* Edumalaka: kiriş va kabinet, mavzular zinapoyasi, haftalik sinov, savol-javob, test bazasi */
+
+/* ---------------- Telegram orqali kiriş ---------------- */
+const LOGIN_KEY = "edumalaka_login";
+const PASS_PCT = 70;      // mavzu ötiş foizi
+const ATT_PASS = 55;      // attestatsiya ötiş bali (100 ballik)
+let ME = null;            // { token, teacher, results, questions }
+
+async function loadMe() {
+  const token = localStorage.getItem(LOGIN_KEY);
+  if (!token) { ME = null; return; }
+  try {
+    const res = await fetch("/api/me", { headers: { "x-login": token } });
+    if (res.status === 401) { localStorage.removeItem(LOGIN_KEY); ME = null; return; }
+    if (!res.ok) return;
+    ME = { token, ...(await res.json()) };
+  } catch { /* internet yöq: keyinroq */ }
+  setMeButton();
+}
+function setMeButton() {
+  const b = document.getElementById("meBtn");
+  if (b) b.textContent = ME ? ME.teacher.name.split(" ").slice(0, 2).join(" ") : "Kiriş";
+}
+async function meApi(action, body) {
+  const res = await fetch("/api/me?action=" + action, { method: "POST", headers: { "Content-Type": "application/json", "x-login": ME.token }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+  return data;
+}
+
+async function pageLogin(token) {
+  app.innerHTML = '<div class="page"><div class="wrap"><p class="loading">Kirilmoqda...</p></div></div>';
+  localStorage.setItem(LOGIN_KEY, token || "");
+  await loadMe();
+  if (ME) {
+    // Kirişdan oldin şu brauzerda işlangan natijalarni ham hisobga qöşamiz
+    const local = loadLocalResults();
+    if (local.length) {
+      for (const r of local.slice().reverse()) { try { await meApi("result", r); } catch { break; } }
+      localStorage.removeItem("edumalaka_results");
+      await loadMe();
+    }
+    history.replaceState(null, "", "#/kabinet");
+    return router();
+  }
+  app.innerHTML = `<div class="page"><div class="wrap"><div class="empty"><h3>Kiriş havolasi işlamadi</h3>
+    <p>Botga /kirish deb yozing va yangi havolani oçing.</p><a class="btn btn-firuza" data-tg href="#/" target="_blank" rel="noopener">Botni oçiş</a></div></div></div>`;
+  setBotLinks();
+}
+
+function loginInvite(text) {
+  return `<div class="invite">
+    <div><b>Telegram orqali kiring</b><p>${text || "Natijalaringiz, mavzular böyiça yutuqlaringiz va savollaringiz istalgan telefon yoki kompyuterda saqlanib turadi."}</p></div>
+    <ol><li>Botni oçing va /start bosing (bir marta 4 ta qisqa savol)</li><li>«🌐 Saytga kiriş» tugmasini bosing</li></ol>
+    <a class="btn btn-firuza" data-tg href="#/" target="_blank" rel="noopener">Botni oçiş</a>
+  </div>`;
+}
+
+/* ---------------- Natijalar: kirgan bölsa serverda, aks holda brauzerda ---------------- */
+function loadLocalResults() { try { return JSON.parse(localStorage.getItem("edumalaka_results") || "[]"); } catch { return []; } }
+function loadResults() { return ME ? ME.results : loadLocalResults(); }
+function saveResult(r) {
+  if (ME) {
+    ME.results.unshift(r);
+    meApi("result", r).then(d => Object.assign(r, d.result)).catch(() => {});
+    return;
+  }
+  const all = loadLocalResults(); all.unshift(r);
+  localStorage.setItem("edumalaka_results", JSON.stringify(all.slice(0, 300)));
+}
+function findPrev(r) {
+  return loadResults().find(x => x.mode === r.mode && x.subject === r.subject && (x.topic || null) === (r.topic || null)) || null;
+}
+const pctOf = (r) => Math.round((r.score / r.total) * 100);
+
+// Oldingi urinişi bilan soliştiriş bloki (natija sahifasida)
+function compareHTML() {
+  const p = run.prev;
+  if (!p) return `<div class="compare first"><b>Birinçi uriniş.</b> Keyingi safar natijangiz şu bilan soliştiriladi.</div>`;
+  const now = Math.round((run.score / run.questions.length) * 100), was = pctOf(p);
+  const d = now - was;
+  return `<div class="compare ${d > 0 ? "up" : d < 0 ? "down" : ""}">
+    <div><span>Oldingi uriniş, ${fmtDate(p.date)}</span><b>${was} ball</b></div>
+    <div class="arrow" aria-hidden="true">${d > 0 ? "▲" : d < 0 ? "▼" : "="}</div>
+    <div><span>Hozir</span><b>${now} ball</b></div>
+    <p>${d > 0 ? `+${d} ball ösiş. Zör!` : d < 0 ? `${d} ball. Xatolar tahlilini körib, zaif mavzularni takrorlang.` : "Natija özgarmadi."}</p>
+  </div>`;
+}
+
+/* ---------------- Haftalik sinov va ball grafigi ---------------- */
+function weekKey(ts) {
+  const d = new Date(ts); d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // duşanba
+  return d.getTime();
+}
+// Har haftaning birinçi töliq attestatsiya simulyatsiyasi = haftalik sinov
+function weeklySeries() {
+  const byWeek = new Map();
+  loadResults().filter(r => r.mode === "att").slice().sort((a, b) => a.date - b.date)
+    .forEach(r => { const k = weekKey(r.date); if (!byWeek.has(k)) byWeek.set(k, r); });
+  return [...byWeek.entries()].map(([week, r]) => ({ week, r, ball: pctOf(r) }));
+}
+function weeklyStatus() {
+  const s = weeklySeries();
+  const cur = s.find(x => x.week === weekKey(Date.now()));
+  const prev = s.filter(x => x.week < weekKey(Date.now())).pop();
+  return { cur, prev, series: s };
+}
+function weeklyCard() {
+  const { cur, prev } = weeklyStatus();
+  return `<div class="weekly ${cur ? "done" : ""}">
+    <div><b>Haftalik sinov imtihoni</b>
+    <p>${cur ? `Bu hafta topşirildi: <b>${cur.ball} ball</b>${prev ? `, ötgan hafta ${prev.ball} ball (${cur.ball - prev.ball >= 0 ? "+" : ""}${cur.ball - prev.ball})` : ""}. Keyingi sinov duşanbadan.`
+      : `Bu hafta hali topşirilmagan.${prev ? ` Ötgan hafta: ${prev.ball} ball.` : ""} Haftaning birinçi töliq attestatsiya simulyatsiyasi haftalik sinov hisoblanadi.`}</p></div>
+    ${cur ? "" : `<a class="btn btn-firuza" href="#/attestatsiya">Topşiriş</a>`}
+  </div>`;
+}
+function weeklyChart() {
+  const s = weeklyStatus().series.slice(-12);
+  if (!s.length) return `<p class="note">Grafik birinçi attestatsiya simulyatsiyasidan keyin paydo böladi.</p>`;
+  const W = 640, H = 240, L = 36, R = 34, T = 18, B = 34;
+  const x = (i) => s.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (s.length - 1);
+  const y = (v) => T + ((100 - v) * (H - T - B)) / 100;
+  const pts = s.map((p, i) => `${x(i)},${y(p.ball)}`).join(" ");
+  return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Haftalik sinov ballari">
+    ${[0, 25, 50, 75, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join("")}
+    <line x1="${L}" x2="${W - R}" y1="${y(ATT_PASS)}" y2="${y(ATT_PASS)}" class="pass"/><text x="${W - R}" y="${y(ATT_PASS) - 6}" text-anchor="end" class="pass-t">ötiş bali ${ATT_PASS}</text>
+    <polyline points="${pts}" class="line"/>
+    ${s.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.ball)}" r="5" class="${p.ball >= ATT_PASS ? "ok" : "low"}"/><text x="${x(i)}" y="${y(p.ball) - 11}" text-anchor="middle" class="val">${p.ball}</text><text x="${x(i)}" y="${H - 10}" text-anchor="middle">${i + 1}-hafta</text>`).join("")}
+  </svg><figcaption>Har hafta birinçi töliq attestatsiya simulyatsiyasi natijasi, 100 ballik tizimda.</figcaption></figure>`;
+}
+
+/* ---------------- Mavzular zinapoyasi ---------------- */
+function topicState(subj, idx) {
+  const s = subjectByKey(subj);
+  const t = s.topics[idx];
+  const list = loadResults().filter(r => r.mode === "topic" && r.subject === subj && r.topic === t.name); // yangisi birinçi
+  const passed = list.some(r => pctOf(r) >= PASS_PCT);
+  let fails = 0;
+  for (const r of list) { if (pctOf(r) >= PASS_PCT) break; fails++; }
+  const best = list.length ? Math.max(...list.map(pctOf)) : null;
+  const open = idx === 0 || passed || topicPassed(subj, idx - 1);
+  return { t, list, passed, fails, best, open };
+}
+function topicPassed(subj, idx) {
+  const t = subjectByKey(subj).topics[idx];
+  return loadResults().some(r => r.mode === "topic" && r.subject === subj && r.topic === t.name && pctOf(r) >= PASS_PCT);
+}
+function subjectProgress(subj) {
+  const s = subjectByKey(subj);
+  return { done: s.topics.filter((_, i) => topicPassed(subj, i)).length, total: s.topics.length };
+}
+
+function pageTopics(subj) {
+  if (!subj || !subjectByKey(subj)) {
+    app.innerHTML = `<div class="page"><div class="wrap">
+      <div class="page-title"><h1>Mavzular böyiça tayyorgarlik</h1><p>Har fan mavzularga bölingan. Mavzu testidan ${PASS_PCT}% olsangiz, keyingi mavzu oçiladi. Şunda bilim yarim-yorti qolib ketmaydi.</p></div>
+      ${ME ? "" : loginInvite("Kirsangiz, yutuqlaringiz istalgan qurilmada saqlanadi. Kirmasangiz ham işlaydi: natijalar şu brauzerda qoladi.")}
+      <div class="subjects">${SUBJECTS.map(s => { const p = subjectProgress(s.key); return `
+        <a class="subject" href="#/mavzular/${s.key}">
+          <span class="icon" aria-hidden="true">${s.icon}</span><span class="name">${esc(s.name)}</span>
+          <span class="count">${p.done} / ${p.total} mavzu ötilgan</span>
+          <span class="mini-bar"><i style="width:${p.total ? (p.done * 100) / p.total : 0}%"></i></span>
+        </a>`; }).join("")}</div>
+      <div class="start-row"><a class="btn btn-line" href="#/testlar">Aralaş maşq (barça mavzulardan)</a></div>
+    </div></div>`;
+    return setBotLinks();
+  }
+  const s = subjectByKey(subj);
+  const p = subjectProgress(subj);
+  app.innerHTML = `<div class="page"><div class="wrap">
+    <p><a href="#/mavzular">← Barça fanlar</a></p>
+    <div class="page-title"><h1>${s.icon} ${esc(s.name)}</h1><p>${p.done} / ${p.total} mavzu ötilgan. Har mavzuda avval izohlarni öqing, keyin testni topşiring.</p></div>
+    <ol class="ladder">${s.topics.map((t, i) => {
+      const st = topicState(subj, i);
+      const cls = st.passed ? "passed" : st.open ? "open" : "locked";
+      const status = st.passed ? `✅ Ötilgan, eng yaxşi natija ${st.best}%`
+        : st.open ? (st.best === null ? "Oçiq" : `Eng yaxşi natija ${st.best}%, ${PASS_PCT}% kerak`)
+        : `🔒 Avval «${esc(s.topics[i - 1].name)}» mavzusidan ${PASS_PCT}% oling`;
+      return `<li class="${cls}">
+        <span class="step" aria-hidden="true">${st.passed ? "✓" : i + 1}</span>
+        <div class="body"><b>${esc(t.name)}</b><span class="note">${status}. ${t.count} ta savol${t.count < 5 ? " (bank töldirilmoqda)" : ""}</span>
+          ${st.open && st.fails >= 2 ? `<span class="warn">Ketma-ket ${st.fails} marta ötilmadi: avval mavzu izohlarini qayta öqing</span>` : ""}</div>
+        <div class="acts">${st.open ? `
+          <a class="btn btn-line" href="#/mavzu/${subj}/${i}">Izohlar</a>
+          ${st.fails >= 2 ? "" : `<button class="btn btn-firuza" onclick="startTopic('${subj}', ${i})">${st.list.length ? "Qayta topşiriş" : "Test"}</button>`}` : ""}</div>
+      </li>`;
+    }).join("")}</ol>
+  </div></div>`;
+}
+
+async function pageTopicStudy(subj, idx) {
+  const s = subjectByKey(subj);
+  idx = Number(idx);
+  if (!s || !s.topics[idx]) return pageTopics();
+  const st = topicState(subj, idx);
+  app.innerHTML = '<div class="page"><div class="wrap"><p class="loading">Mavzu yuklanmoqda...</p></div></div>';
+  let data;
+  try { data = await api(`/api/bank?subject=${subj}&topic=${encodeURIComponent(st.t.name)}`); }
+  catch { app.innerHTML = '<div class="page"><div class="wrap"><p class="error">Yuklab bölmadi. Internetni tekşiring.</p></div></div>'; return; }
+  sessionStorage.setItem("study_seen:" + subj + ":" + st.t.name, "1");
+  app.innerHTML = `<div class="page"><div class="wrap" style="max-width:860px">
+    <p><a href="#/mavzular/${subj}">← ${esc(s.name)}: mavzular</a></p>
+    <div class="page-title"><h1>${esc(st.t.name)}</h1><p>Mavzu darslari keyinroq qöşiladi. Hozirça mavzu savollarini töğri javoblari bilan öqing va tuşunmaganingizga AI izohini oçing.</p></div>
+    ${st.fails >= 2 ? `<div class="weekly"><div><b>Mavzuni qayta öqing</b><p>Bu mavzu ketma-ket ${st.fails} marta ötilmadi. Har bir savolni izohi bilan körib çiqing. Tuşunmagan joyingizni metodistdan söğang.</p></div><a class="btn btn-line" href="#/savol-javob" onclick="prefillAsk('${subj}', ${idx})">Metodistga savol</a></div>` : ""}
+    <div class="review">${data.questions.map((x, k) => `<div class="review-item">
+      <p class="q-text">${k + 1}. ${esc(x.q)}</p>
+      <ul class="opts-study">${x.options.map((o, j) => `<li class="${j === x.answer ? "right" : ""}">${LETTERS[j]}) ${esc(o)}${j === x.answer ? " ✔" : ""}</li>`).join("")}</ul>
+      <div id="st-${k}"><button class="btn btn-line" onclick="studyExplain('${subj}', ${x.id}, ${x.answer}, ${k})">AI izohi</button></div>
+    </div>`).join("")}</div>
+    <div class="start-row">
+      ${st.open ? `<button class="btn btn-firuza" onclick="startTopic('${subj}', ${idx}, true)">Mavzu testini topşiriş</button>` : `<span class="note">🔒 Test oldingi mavzudan ötgandan keyin oçiladi.</span>`}
+      <a class="btn btn-line" href="#/savol-javob" onclick="prefillAsk('${subj}', ${idx})">Metodistga savol beriş</a>
+    </div>
+  </div></div>`;
+}
+async function studyExplain(subj, id, answer, k) {
+  const box = document.getElementById("st-" + k);
+  box.innerHTML = '<p class="loading">AI izoh yozmoqda...</p>';
+  try { const r = await api("/api/check", { subject: subj, index: id, choice: answer }); box.innerHTML = `<div class="ai"><span class="who">AI izohi</span>${esc(r.explanation)}</div>`; }
+  catch { box.innerHTML = '<p class="error">Izohni olib bölmadi.</p>'; }
+}
+
+async function startTopic(subj, idx, fromStudy) {
+  const s = subjectByKey(subj), st = topicState(subj, idx);
+  if (!st.open) return;
+  if (st.fails >= 2 && !fromStudy) { location.hash = `#/mavzu/${subj}/${idx}`; return; }
+  app.innerHTML = '<div class="page"><div class="wrap"><p class="loading">Savollar yuklanmoqda...</p></div></div>';
+  try {
+    const data = await api(`/api/questions?subject=${subj}&topic=${encodeURIComponent(st.t.name)}&count=10`);
+    const questions = data.questions.map(q => norm(q, subj, 0));
+    run = {
+      kind: "topic", mode: "topic", subject: s, topic: st.t.name, topicIdx: idx, candidate: ME ? ME.teacher.name : (localStorage.getItem("edumalaka_name") || "Öqituvçi"),
+      blocks: [{ title: "Mavzu: " + st.t.name, from: 0, to: questions.length }], questions,
+      index: 0, answers: {}, checked: {}, flags: {}, startedAt: Date.now(), timeLeft: questions.length * 90, finished: false,
+    };
+    location.hash = "#/zal";
+    if (location.hash === "#/zal") router();
+  } catch {
+    app.innerHTML = '<div class="page"><div class="wrap"><p class="error">Savollarni yuklab bölmadi. Internetni tekşirib, qayta urinib köring.</p></div></div>';
+  }
+}
+
+function topicResult() {
+  const { subject: s, topicIdx: idx } = run;
+  const pct = Math.round((run.score / run.questions.length) * 100);
+  const ok = pct >= PASS_PCT;
+  const st = topicState(s.key, idx);
+  const next = s.topics[idx + 1];
+  let action;
+  if (ok) action = next
+    ? `<p class="verdict ok">✅ Mavzu özlaştirildi. Keyingi mavzu oçildi: «${esc(next.name)}».</p>
+       <div class="rs-actions"><a class="btn btn-firuza" href="#/mavzu/${s.key}/${idx + 1}">Keyingi mavzuga ötiş</a><a class="btn btn-line" href="#/mavzular/${s.key}">Mavzular röyxati</a></div>`
+    : `<p class="verdict ok">✅ Tabriklaymiz! ${esc(s.name)} fanining barça mavzulari ötildi. Endi töliq attestatsiya simulyatsiyasida özingizni sinang.</p>
+       <div class="rs-actions"><a class="btn btn-firuza" href="#/attestatsiya/${s.key}">Attestatsiya simulyatsiyasi</a></div>`;
+  else if (st.fails >= 2) action = `<p class="verdict bad">❌ ${PASS_PCT}% kerak edi. Bu mavzu ketma-ket ${st.fails} marta ötilmadi.</p>
+       <div class="stuck"><b>Mavzuni qayta öqing</b><p>Bir joyda qotib qolmaslik uçun avval mavzu izohlarini körib çiqing. Tuşunmagan savolingizni metodistga yozing, javobi boşqa öqituvçilarga ham foydali böladi.</p>
+       <div class="rs-actions"><a class="btn btn-firuza" href="#/mavzu/${s.key}/${idx}">Mavzu izohlarini öqiş</a><a class="btn btn-line" href="#/savol-javob" onclick="prefillAsk('${s.key}', ${idx})">Metodistga savol beriş</a></div></div>`;
+  else action = `<p class="verdict bad">❌ ${PASS_PCT}% kerak edi. Keyingi mavzu hali yopiq.</p>
+       <div class="rs-actions"><button class="btn btn-firuza" onclick="startTopic('${s.key}', ${idx})">Qayta topşiriş</button><a class="btn btn-line" href="#/mavzu/${s.key}/${idx}">Avval izohlarni öqiş</a></div>
+       <p class="note">Qayta topşirganda savollar va variantlar aralaştiriladi.</p>`;
+  return `<div class="result-sheet">
+    <h2>${esc(run.topic)}</h2><p class="sub">${esc(s.name)}, mavzu testi</p>
+    <div class="rs-total"><div><div class="big">${pct}%<small> ${run.score} / ${run.questions.length} töğri</small></div></div>${seal()}</div>
+    ${compareHTML()}
+    ${action}
+  </div>`;
+}
+
+/* ---------------- Savol-javob (metodist) ---------------- */
+let qaFilter = { subject: "", text: "" };
+let qaItems = null;
+function prefillAsk(subj, idx) {
+  const s = subjectByKey(subj);
+  sessionStorage.setItem("ask_prefill", JSON.stringify({ subject: subj, topic: s && s.topics[idx] ? s.topics[idx].name : "" }));
+}
+async function pageQA() {
+  const pre = JSON.parse(sessionStorage.getItem("ask_prefill") || "null");
+  sessionStorage.removeItem("ask_prefill");
+  const mySubj = pre ? pre.subject : ME ? ME.teacher.subject : "";
+  app.innerHTML = `<div class="page"><div class="wrap" style="max-width:900px">
+    <div class="page-title"><h1>Savol-javob</h1><p>Tuşunmagan mavzu yoki savol böyiça metodistga yozing. Javoblar şu yerda hammaga oçiq turadi, savol beruvçining ismi körsatilmaydi.</p></div>
+    ${ME ? `<form class="ask" onsubmit="event.preventDefault(); sendQuestion(this)">
+      <div class="adm-grid">
+        <div class="field"><label for="qs">Fan</label><select id="qs" name="subject" onchange="fillTopics(this.value)">${SUBJECTS.map(s => `<option value="${s.key}" ${s.key === mySubj ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
+        <div class="field"><label for="qt">Mavzu</label><select id="qt" name="topic"></select></div>
+      </div>
+      <div class="field"><label for="qq">Savolingiz</label><textarea id="qq" name="text" rows="4" maxlength="1500" required placeholder="Masalan: 12-savolda nega javob B ekanini tuşunmadim..."></textarea></div>
+      <p id="qmsg" class="note"></p>
+      <button class="btn btn-firuza">Metodistga yuboriş</button>
+    </form>
+    ${ME.questions.length ? `<p class="label">Mening savollarim</p><div class="qa-list">${ME.questions.map(qaItem).join("")}</div>` : ""}`
+    : loginInvite("Savol beriş uçun Telegram orqali kiring: javob kelganda bot sizga xabar beradi. Botda ham «❓ Metodistga savol» tugmasi bor.")}
+    <p class="label">Javob berilgan savollar</p>
+    <div class="qa-tools"><div class="chips">${[{ key: "", name: "Hammasi" }, ...SUBJECTS].map(s => `<button class="${qaFilter.subject === s.key ? "on" : ""}" onclick="qaFilter.subject='${s.key}'; drawQA()">${esc(s.name)}</button>`).join("")}</div>
+      <input type="search" placeholder="Qidiriş..." value="${esc(qaFilter.text)}" oninput="qaFilter.text=this.value; drawQA()" aria-label="Savollardan qidiriş"></div>
+    <div id="qa" class="qa-list"><p class="loading">Yuklanmoqda...</p></div>
+  </div></div>`;
+  setBotLinks();
+  if (ME) { fillTopics(document.getElementById("qs").value, pre && pre.topic); }
+  try { qaItems = (await api("/api/qa")).items; } catch { qaItems = []; }
+  drawQA();
+}
+function fillTopics(subj, sel) {
+  const s = subjectByKey(subj);
+  document.getElementById("qt").innerHTML = `<option value="">Umumiy savol</option>` + (s ? s.topics : []).map(t => `<option ${t.name === sel ? "selected" : ""}>${esc(t.name)}</option>`).join("");
+}
+function qaItem(x) {
+  const s = subjectByKey(x.subject);
+  return `<details class="qa-item" ${x.answer ? "" : "open"}>
+    <summary><span class="note">${s ? esc(s.name) : "Umumiy"}${x.topic ? ", " + esc(x.topic) : ""}</span>${esc(x.question)}</summary>
+    ${x.answer ? `<div class="ans"><b>Metodist javobi</b><p>${esc(x.answer).replace(/\n/g, "<br>")}</p></div>` : `<p class="note">⏳ Javob kutilmoqda</p>`}
+  </details>`;
+}
+function drawQA() {
+  const box = document.getElementById("qa");
+  if (!box || !qaItems) return;
+  document.querySelectorAll(".qa-tools .chips button").forEach((b, i) => b.classList.toggle("on", ([""].concat(SUBJECTS.map(s => s.key)))[i] === qaFilter.subject));
+  const t = qaFilter.text.trim().toLowerCase();
+  const list = qaItems.filter(x => (!qaFilter.subject || x.subject === qaFilter.subject) && (!t || (x.question + " " + x.answer + " " + (x.topic || "")).toLowerCase().includes(t)));
+  box.innerHTML = list.length ? list.map(qaItem).join("") : `<div class="empty"><p>${qaItems.length ? "Bu tanlov böyiça savol yöq." : "Hali javob berilgan savol yöq. Birinçi savolni siz bering."}</p></div>`;
+}
+async function sendQuestion(f) {
+  const msg = document.getElementById("qmsg");
+  msg.className = "note"; msg.textContent = "Yuborilmoqda...";
+  try {
+    const d = await meApi("ask", Object.fromEntries(new FormData(f)));
+    ME.questions.unshift(d.question);
+    msg.textContent = "✅ Yuborildi. Javob kelganda bot sizga xabar beradi.";
+    f.text.value = "";
+    setTimeout(pageQA, 1500);
+  } catch (e) { msg.className = "error"; msg.textContent = e.message; }
+}
+
+/* ---------------- Test bazasi (yuklab oliş) ---------------- */
+function pageBank() {
+  app.innerHTML = `<div class="page"><div class="wrap">
+    <div class="page-title"><h1>Test bazasi</h1><p>Fan böyiça barça savollarni töğri javoblari bilan yuklab oling, mavzular böyiça öqib çiqing. Keyin imtihon zalida özingizni sinang: savollar va variantlar u yerda aralaştirib beriladi.</p></div>
+    <div class="bank">${SUBJECTS.map(s => `<div class="bank-row">
+      <span class="icon" aria-hidden="true">${s.icon}</span>
+      <div><b>${esc(s.name)}</b><span class="note">${s.count} ta savol, ${s.topics.length} ta mavzu</span></div>
+      <a class="btn btn-firuza" href="/api/bank?subject=${s.key}&format=docx" download>Word</a>
+      <a class="btn btn-line" href="/api/bank?subject=${s.key}&format=xlsx" download>Excel</a>
+    </div>`).join("")}</div>
+    <p class="note" style="margin-top:16px">Savollar bazasi muntazam töldirib boriladi. Yangi savollar qöşilganda faylni qayta yuklab oling.</p>
+    <div class="start-row"><a class="btn btn-line" href="#/mavzular">Mavzular böyiça tayyorlaniş</a><a class="btn btn-line" href="#/attestatsiya">Attestatsiya simulyatsiyasi</a></div>
+  </div></div>`;
+}
+
+/* ---------------- Kabinet ---------------- */
+function pageCabinet() {
+  if (!ME) {
+    app.innerHTML = `<div class="page"><div class="wrap" style="max-width:820px">
+      <div class="page-title"><h1>Kabinet</h1><p>Saytga kiriş uçun parol ham, anketa ham kerak emas: Telegram hisobingiz orqali kirasiz.</p></div>
+      ${loginInvite()}
+      <p class="note" style="margin-top:14px">Kirmasdan ham testlarni işlaşingiz mumkin, lekin natijalar faqat şu brauzerda saqlanadi.</p>
+    </div></div>`;
+    return setBotLinks();
+  }
+  const t = ME.teacher, s = subjectByKey(t.subject);
+  const all = loadResults();
+  const p = s ? subjectProgress(s.key) : null;
+  app.innerHTML = `<div class="page"><div class="wrap">
+    <div class="page-title"><h1>${esc(t.name)}</h1><p>${esc(t.tuman)}, ${esc(t.maktab)}${s ? ", " + esc(s.name) : ""}</p></div>
+    ${weeklyCard()}
+    <div class="stat-row">
+      <div><b>${all.length}</b>işlangan test</div>
+      <div><b>${p ? `${p.done} / ${p.total}` : "-"}</b>mavzu ötilgan${s ? ` (${esc(s.name)})` : ""}</div>
+      <div><b>${ME.questions.filter(q => q.answer).length} / ${ME.questions.length}</b>savolingizga javob</div>
+    </div>
+    <div class="cab-links">
+      ${s ? `<a href="#/mavzular/${s.key}"><b>Mavzular</b><span>Keyingi oçiq mavzudan davom eting</span></a>` : ""}
+      <a href="#/attestatsiya${s ? "/" + s.key : ""}"><b>Attestatsiya simulyatsiyasi</b><span>Haqiqiy imtihon tartibida</span></a>
+      <a href="#/natijalar"><b>Natijalarim va grafik</b><span>Haftama-hafta ösişingiz</span></a>
+      <a href="#/baza"><b>Test bazasi</b><span>Word va Excel'da yuklab oliş</span></a>
+      <a href="#/savol-javob"><b>Metodistga savol</b><span>Tuşunmagan mavzu böyiça</span></a>
+    </div>
+    <div class="start-row"><button class="btn btn-line" onclick="localStorage.removeItem(LOGIN_KEY); ME=null; setMeButton(); location.hash='#/'">Çiqiş</button></div>
+  </div></div>`;
+}
