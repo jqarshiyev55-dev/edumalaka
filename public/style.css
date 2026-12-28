@@ -576,3 +576,10 @@ footer .social a:hover { background: #22303C; text-decoration: none; }
   .partner { width: auto; }
 }
 .partner img { background: #fff; border: 1px solid #EEF2F7; }
+
+.msg-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+.msg-card.unread { border-color: var(--zafaron); box-shadow: inset 4px 0 0 var(--zafaron); }
+.msg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.msg-card details { margin-top: 8px; }
+.msg-card summary { cursor: pointer; font-weight: 600; }
+.badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--zafaron); color: var(--siyoh); font-size: 12px; font-weight: 700; text-align: center; line-height: 20px; }

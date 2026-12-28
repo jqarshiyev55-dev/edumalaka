@@ -42,9 +42,9 @@ function logoutAll() {
 // Yuqori menyu: xodimlar öz işiga kerakli bölimlarni köradi, öqituvçi va mehmon — imtihon bölimlarini
 const NAV_TEACHER = [["#/attestatsiya", "Attestatsiya"], ["#/sertifikat", "Milliy sertifikat"], ["#/mavzular", "Mavzular"], ["#/baza", "Test bazasi"], ["#/savol-javob", "Savol-javob"], ["#/natijalar", "Natijalarim"], ["#/ai", "AI yordamçi"]];
 const NAV_STAFF = {
-  metodist: [["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilarim"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/baza", "Test bazasi"], ["#/xodim/savollar", "Savollar"]],
-  rahbar: [["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilar"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/royxat", "Röyxatdan ötmaganlar"]],
-  admin: [["#/admin", "Admin panel"], ["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilar"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/baza", "Test bazasi"], ["#/xodim/savollar", "Savollar"]],
+  metodist: [["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilarim"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/baza", "Test bazasi"], ["#/xodim/savollar", "Savollar"], ["#/xodim/xabarlar", "Xabarlar"]],
+  rahbar: [["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilar"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/xabarlar", "Xabarlar"], ["#/xodim/royxat", "Röyxatdan ötmaganlar"]],
+  admin: [["#/admin", "Admin panel"], ["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilar"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/baza", "Test bazasi"], ["#/xodim/savollar", "Savollar"], ["#/xodim/xabarlar", "Xabarlar"]],
 };
 function setNav(kind) {
   const box = document.getElementById("navLinks");

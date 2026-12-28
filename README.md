@@ -28,6 +28,11 @@ Fanlar: Informatika, Matematika, Fizika, Kimyo, Biologiya, Geografiya (har birid
 - Test bazasida savolga rasm qöşiş mumkin. Rasm saytdagi testlarda körinadi, botda esa «rasm saytda» deb yoziladi.
 - Fayllar maʼlumotlar bazasida saqlanadi (Neon bepul tarifida 0,5 GB joy bor).
 
+## Rahbariyat xabarlari va vaqtinçalik parol (11-bosqiç)
+
+- Administrator bergan yoki tiklagan parol vaqtinçalik: xodim birinçi kirişda öz parolini qöyadi. Keyin kabinetdagi «Parolni özgartiriş» orqali istalgan payt almaştiradi.
+- Rahbariyat «Xabarlar» bölimida barça yoki tanlangan metodistlarga xabar yoki topşiriq (muddat bilan) yozadi. Metodist «Öqidim» yoki «Bajarildi» deb belgilaydi, rahbariyat va administrator kim öqigani va bajarganini köradi.
+
 ## Yangilaş tartibi (7-bosqiçdan boşlab)
 
 Vercel bepul tarifida 12 tadan ortiq server funksiyasi bölsa, sayt joylanmaydi. Endi barça server kodi bitta `api/index.js` faylida işlaydi, qolganlari `lib/routes/` papkasida.

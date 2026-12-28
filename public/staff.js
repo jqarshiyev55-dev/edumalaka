@@ -10,6 +10,7 @@ async function staffApi(action, body, extra = "") {
   if (res.status === 401 && action !== "login") { localStorage.removeItem(STAFF_KEY); staffLogin("Kiriş muddati tugagan. Qayta kiring."); throw new Error("401"); }
   if ((action === "xlsx" || action === "task_xlsx") && res.ok) return res.blob();
   const data = await res.json();
+  if (res.status === 403 && data.must_change) { rememberMe(data.me); staffPasswordPage(true); throw new Error("401"); }
   if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
   return data;
 }
@@ -23,6 +24,8 @@ function pageStaff(arg, arg2) {
   if (arg === "savollar") return staffQA();
   if (arg === "royxat") return staffRoster();
   if (arg === "baza") return staffBank(arg2);
+  if (arg === "xabarlar") return staffMsgs();
+  if (arg === "parol") return staffPasswordPage(false);
   if (arg === "topshiriqlar") return staffTasks();
   if (arg === "topshiriq") return staffTask(Number(arg2));
   return staffOverview();
@@ -48,6 +51,7 @@ async function staffDoLogin(f) {
     const d = await staffApi("login", { login: f.login.value, password: f.password.value });
     localStorage.setItem(STAFF_KEY, d.token);
     rememberMe(d.staff);
+    if (d.staff.must_change) return staffPasswordPage(true);
     pageStaff();
   } catch (e) { msg.textContent = e.message; }
 }
@@ -68,14 +72,16 @@ function staffShell(inner, tab) {
         <a href="#/xodim/oqituvchilar" class="${tab === "teachers" ? "on" : ""}">${isM ? "Mening öqituvçilarim" : "Öqituvçilar"}</a>
         ${me.role === "rahbar" ? "" : `<a href="#/xodim/savollar" class="${tab === "qa" ? "on" : ""}">Savollar</a>`}
         <a href="#/xodim/topshiriqlar" class="${tab === "tasks" ? "on" : ""}">Topşiriqlar</a>
+        <a href="#/xodim/xabarlar" class="${tab === "msgs" ? "on" : ""}">Xabarlar<span class="badge" id="msgBadge" hidden></span></a>
         ${me.role === "rahbar" ? "" : `<a href="#/xodim/baza" class="${tab === "bank" ? "on" : ""}">Test bazasi</a>`}
         ${isM ? "" : `<a href="#/xodim/royxat" class="${tab === "roster" ? "on" : ""}">Röyxatdan ötmaganlar</a>`}
       </div>
       <div class="adm-who"><span class="note">${esc(me.roleName || "")}</span> <b>${esc(me.full_name || "")}</b>
-        ${me.role === "admin" ? `<a class="btn btn-line" href="#/admin">Admin panel</a>` : `<button class="btn btn-line" onclick="staffLogout()">Çiqiş</button>`}</div>
+        ${me.role === "admin" ? `<a class="btn btn-line" href="#/admin">Admin panel</a>` : `<a class="login-link" href="#/xodim/parol">Parolni özgartiriş</a><button class="btn btn-line" onclick="staffLogout()">Çiqiş</button>`}</div>
     </div>
     <div id="stf">${inner}</div>
   </div></section>`;
+  if (isM) staffApi("unread").then(d => { const b = document.getElementById("msgBadge"); if (b && d.n) { b.hidden = false; b.textContent = d.n; } }).catch(() => {});
 }
 async function ensureMe() {
   if (!stf.me) rememberMe((await staffApi("overview")).me);
@@ -480,4 +486,96 @@ async function staffGrade(f, aid, sid, status) {
     await staffApi("grade", { id: aid, submission_id: sid, grade: f.grade.value, feedback: f.feedback.value, status: status || "checked" });
     staffTask(aid);
   } catch (e) { if (e.message !== "401") document.getElementById("gmsg").textContent = e.message; }
+}
+
+
+/* ---------- Parolni almaştiriş (birinçi kirişda majburiy) ---------- */
+function staffPasswordPage(forced) {
+  document.body.classList.remove("in-hall");
+  app.innerHTML = `<section class="page"><div class="wrap"><div class="permit" style="max-width:520px">
+    <h1>${forced ? "Yangi parol qöying" : "Parolni özgartiriş"}</h1>
+    <p class="note">${forced ? "Administrator bergan parol vaqtinçalik. Davom etiş uçun öz parolingizni qöying. Uni hech kimga aytmang." : "Yangi parol kamida 8 belgidan iborat bölsin."}</p>
+    <form onsubmit="event.preventDefault(); staffSetPassword(this)">
+      <div class="field"><label for="po">Hozirgi parol${forced ? " (administrator bergan)" : ""}</label><input id="po" name="old" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label for="pn">Yangi parol</label><input id="pn" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="field"><label for="pn2">Yangi parolni takrorlang</label><input id="pn2" name="password2" type="password" autocomplete="new-password" minlength="8" required></div>
+      <p id="pmsg" class="error"></p>
+      <div class="start-row"><button class="btn btn-firuza">Saqlaş</button>${forced ? `<button type="button" class="btn btn-line" onclick="staffLogout()">Çiqiş</button>` : `<a class="btn btn-line" href="#/xodim">Bekor qiliş</a>`}</div>
+    </form>
+  </div></div></section>`;
+}
+async function staffSetPassword(f) {
+  const msg = document.getElementById("pmsg");
+  msg.textContent = "";
+  if (f.password.value !== f.password2.value) { msg.textContent = "Yangi parollar bir xil emas"; return; }
+  try {
+    const d = await staffApi("set_password", { old: f.old.value, password: f.password.value });
+    localStorage.setItem(STAFF_KEY, d.token);
+    rememberMe(d.staff);
+    location.hash = "#/xodim";
+    pageStaff();
+  } catch (e) { if (e.message !== "401") msg.textContent = e.message; }
+}
+
+/* ---------- Xabarlar: rahbariyat → metodistlar ---------- */
+async function staffMsgs() {
+  staffShell(loadingHTML, "msgs");
+  let d;
+  try { await ensureMe(); d = await staffApi("msgs"); } catch (e) { staffShell("", "msgs"); return errBox(e); }
+  staffShell("", "msgs");
+  stf.msgs = d;
+  const role = stf.me.role;
+  const day = s => s ? fmtDay(s) : "";
+  const when = s => s ? fmtDate(new Date(s).getTime()) : "";
+  const box = document.getElementById("stf");
+  if (role === "metodist") {
+    box.innerHTML = `<div class="page-title"><h1>Xabarlar</h1><p>Rahbariyatdan kelgan xabar va topşiriqlar.</p></div>
+      ${d.inbox.map(m => `<div class="msg-card ${m.read_at ? "" : "unread"}">
+        <div class="msg-head"><span class="st ${m.kind === "topshiriq" ? "st-started" : ""}">${m.kind === "topshiriq" ? "Topşiriq" : "Xabar"}</span>
+          <b>${esc(m.title)}</b><span class="note">${esc(m.from_name)}, ${when(m.created_at)}${m.deadline ? `, muddat ${day(m.deadline)}` : ""}</span></div>
+        ${m.body ? `<p class="vz-body">${esc(m.body)}</p>` : ""}
+        ${m.kind === "topshiriq"
+          ? (m.done_at ? `<p class="ok-box">✓ Bajarildi, ${when(m.done_at)}${m.reply ? `: ${esc(m.reply)}` : ""}</p>`
+            : `<form onsubmit="event.preventDefault(); staffMsgMark(${m.id}, true, this)"><div class="field"><label>Javob yoki hisobot (ixtiyoriy)</label><textarea name="reply" rows="2"></textarea></div>
+               <div class="start-row"><button class="btn btn-firuza">Bajarildi</button>${m.read_at ? "" : `<button type="button" class="btn btn-line" onclick="staffMsgMark(${m.id}, false)">Öqidim</button>`}</div></form>`)
+          : (m.read_at ? `<p class="note">Öqildi, ${when(m.read_at)}</p>` : `<button class="btn btn-line" onclick="staffMsgMark(${m.id}, false)">Öqidim</button>`)}
+      </div>`).join("") || `<p class="note">Hozirça xabar yöq.</p>`}`;
+    return;
+  }
+  const canSend = role === "rahbar" || role === "admin";
+  box.innerHTML = `<div class="page-title"><h1>Metodistlarga xabarlar</h1><p>Xabar yoki topşiriq har bir metodistning kabinetida körinadi. Kim öqigani va bajargani şu yerda belgilanadi.</p></div>
+    ${canSend ? `<form class="permit qedit" onsubmit="event.preventDefault(); staffMsgSend(this)">
+      <h3>Yangi xabar</h3>
+      <div class="form-grid">
+        <div class="field"><label>Turi</label><select name="kind" onchange="this.form.querySelector('.only-task').hidden = this.value !== 'topshiriq'"><option value="xabar">Xabar</option><option value="topshiriq">Topşiriq (bajarilişi kuzatiladi)</option></select></div>
+        <div class="field"><label>Kimga</label><select name="to" onchange="this.form.querySelector('.pick').hidden = this.value !== 'pick'"><option value="all">Barça metodistlarga</option><option value="pick">Tanlanganlarga</option></select></div>
+        <div class="field only-task" hidden><label>Muddat</label><input type="date" name="deadline"></div>
+      </div>
+      <div class="field pick" hidden><label>Metodistlar</label><div class="checks">${d.metodists.map(m => `<label><input type="checkbox" name="m" value="${m.id}"> ${esc(m.full_name)} <span class="note">(${(m.subjects || []).map(subjName).join(", ")})</span></label>`).join("") || `<span class="note">Faol metodist yöq</span>`}</div></div>
+      <div class="field"><label>Mavzu</label><input name="title" required maxlength="150"></div>
+      <div class="field"><label>Matn</label><textarea name="body" rows="4"></textarea></div>
+      <p id="mmsg" class="error"></p>
+      <button class="btn btn-firuza">Yuboriş</button>
+    </form>` : ""}
+    ${d.sent.map(m => {
+      const read = m.to.filter(r => r.read_at).length, done = m.to.filter(r => r.done_at).length;
+      return `<div class="msg-card">
+        <div class="msg-head"><span class="st ${m.kind === "topshiriq" ? "st-started" : ""}">${m.kind === "topshiriq" ? "Topşiriq" : "Xabar"}</span>
+          <b>${esc(m.title)}</b><span class="note">${esc(m.from_name)}, ${when(m.created_at)}${m.deadline ? `, muddat ${day(m.deadline)}` : ""}. ${m.to_all ? "Barça metodistlarga" : m.to.length + " ta metodistga"}</span></div>
+        ${m.body ? `<p class="vz-body">${esc(m.body)}</p>` : ""}
+        <details><summary>Öqidi: ${read} / ${m.to.length}${m.kind === "topshiriq" ? `, bajardi: ${done} / ${m.to.length}` : ""}</summary>
+          <table class="adm-table"><tbody>${m.to.map(r => `<tr><td>${esc(r.name)}</td><td>${r.read_at ? "öqidi" : `<span class="note">öqimagan</span>`}</td>${m.kind === "topshiriq" ? `<td>${r.done_at ? `<span class="st st-passed">bajardi</span> ${esc(r.reply || "")}` : `<span class="note">bajarmagan</span>`}</td>` : ""}</tr>`).join("")}</tbody></table>
+        </details></div>`; }).join("") || `<p class="note">Hali xabar yuborilmagan.</p>`}`;
+}
+async function staffMsgSend(f) {
+  const msg = document.getElementById("mmsg");
+  msg.textContent = "";
+  const to = f.to.value === "pick" ? [...f.querySelectorAll("input[name=m]:checked")].map(x => Number(x.value)) : "all";
+  if (Array.isArray(to) && !to.length) { msg.textContent = "Kamida bitta metodistni tanlang"; return; }
+  try { await staffApi("msg_send", { kind: f.kind.value, to, deadline: f.deadline.value, title: f.title.value, body: f.body.value }); staffMsgs(); }
+  catch (e) { if (e.message !== "401") msg.textContent = e.message; }
+}
+async function staffMsgMark(id, done, f) {
+  try { await staffApi("msg_mark", { id, done, reply: f ? f.reply.value : "" }); staffMsgs(); }
+  catch (e) { if (e.message !== "401") alert(e.message); }
 }

@@ -342,7 +342,7 @@ async function adminTeacherReset(id) {
 }
 function showPassword(name, login, password) {
   const box = document.getElementById("pwbox");
-  box.innerHTML = `<div class="pw-box"><b>${esc(name)}</b> uçun kiriş maʼlumotlari. Ularni hozir yozib oling yoki şaxsan yuboring: parol keyin körsatilmaydi.<br>
+  box.innerHTML = `<div class="pw-box"><b>${esc(name)}</b> uçun kiriş maʼlumotlari. Ularni hozir yozib oling yoki şaxsan yuboring: parol keyin körsatilmaydi. Parol vaqtinçalik: xodim birinçi kirişda öz parolini qöyadi.<br>
     Login: <code>${esc(login)}</code> &nbsp; Parol: <code>${esc(password)}</code></div>`;
   box.scrollIntoView({ behavior: "smooth", block: "center" });
 }
