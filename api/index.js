@@ -11,6 +11,7 @@ const routes = {
   me: require("../lib/routes/me"),
   qa: require("../lib/routes/qa"),
   questions: require("../lib/routes/questions"),
+  report: require("../lib/routes/report"),
   setup: require("../lib/routes/setup"),
   staff: require("../lib/routes/staff"),
   subjects: require("../lib/routes/subjects"),

@@ -12,7 +12,7 @@ const FORMATS = {
     minutes: (subj) => ATT_MINUTES[subj] || 120,
     blocks: (subj) => [
       { key: subj, n: 35, title: "1-bosqiç. Mutaxassislik fani" },
-      { key: "ped", n: 5, title: "1-bosqiç. Kasb standarti" },
+      { key: "kasb", n: 5, title: "1-bosqiç. Kasb standarti" },
       { key: "ped", n: 10, title: "2-bosqiç. Pedagogik mahorat" },
     ],
   },
@@ -54,7 +54,8 @@ async function api(path, body) {
   return res.json();
 }
 function subjectByKey(key) { return SUBJECTS.find(s => s.key === key); }
-function examSubjects() { return SUBJECTS.filter(s => s.key !== "ped"); }
+const COMMON = ["ped", "kasb"];
+function examSubjects() { return SUBJECTS.filter(s => !COMMON.includes(s.key)); }
 function fmtTime(sec) {
   sec = Math.max(0, sec);
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -91,6 +92,8 @@ function seal(color = "#C9821A") {
 /* ---------------- Marşrutlaş ---------------- */
 function router() {
   clearInterval(timerId);
+  clearInterval(examTimer);
+  EX = null;
   clearInterval(heroTimer);
   toggleMenu(false);
   const [route, arg] = location.hash.replace(/^#\/?/, "").split("/");
@@ -104,6 +107,7 @@ function router() {
   if (route === "ai") return pageAI();
   if (route === "topshiriq") return pageTask(arg);
   if (route === "kirish") return pageLogin(arg);
+  if (route === "parol-tiklash") return pageReset();
   if (route === "kabinet") return pageCabinet();
   if (route === "vazifa") return pageVazifa(arg);
   if (route === "royxat") return pageRegister();
@@ -285,7 +289,7 @@ function plannedBlocks(kind, subjKey) {
 function pageExam(kind, preselect) {
   const f = FORMATS[kind];
   if (preselect && subjectByKey(preselect)) simPick.subject = preselect;
-  if (simPick.subject === "ped") simPick.subject = null;
+  if (COMMON.includes(simPick.subject) || (simPick.subject && !(subjectByKey(simPick.subject) || {}).count)) simPick.subject = null;
   const name = ME ? ME.teacher.name : (localStorage.getItem("edumalaka_name") || "");
   const blocks = simPick.subject ? plannedBlocks(kind, simPick.subject) : null;
   const totalQ = blocks ? blocks.reduce((a, b) => a + b.real, 0) : 0;
@@ -314,10 +318,10 @@ function pageExam(kind, preselect) {
         <p class="label" style="margin-top:0">Mutaxassislik fani</p>
         <div class="subjects">
           ${examSubjects().map(s => `
-            <button class="subject ${simPick.subject === s.key ? "selected" : ""}" aria-pressed="${simPick.subject === s.key}" onclick="rememberName(); simPick.subject='${s.key}'; pageExam('${kind}')">
+            <button class="subject ${simPick.subject === s.key ? "selected" : ""}" aria-pressed="${simPick.subject === s.key}" ${s.count ? "" : "disabled"} onclick="rememberName(); simPick.subject='${s.key}'; pageExam('${kind}')">
               <span class="icon" aria-hidden="true">${s.icon}</span>
               <span class="name">${esc(s.name)}</span>
-              <span class="count">${s.count} ta savol</span>
+              <span class="count">${s.count ? s.count + " ta savol" : "savollar tez orada"}</span>
             </button>`).join("")}
         </div>
       </div>
@@ -380,76 +384,37 @@ async function startSim(kind) {
 function blockOf(i) { return run.blocks.findIndex(b => i >= b.from && i < b.to); }
 
 function renderHall() {
-  clearInterval(timerId);
-  document.body.classList.add("in-hall");
-  const q = run.questions[run.index];
-  const bi = blockOf(run.index);
   const f = FORMATS[run.kind];
-  const answered = Object.keys(run.answers).length;
-  app.innerHTML = `
-  <div class="hall">
-    <div class="hall-bar"><div class="wrap">
-      <div class="who"><b>${esc(run.candidate)}</b>${f.name}, ${esc(run.subject.name)}</div>
-      <div class="clock ${run.timeLeft <= 300 ? "low" : ""}" id="clock" aria-label="Qolgan vaqt">${fmtTime(run.timeLeft)}</div>
-      <button class="btn btn-zafaron" onclick="finishExam()">Yakunlaş</button>
-    </div></div>
-    <div class="wrap hall-main">
-      <div class="hall-paper">
-        <div class="qmeta">
-          <span class="blk">${esc(run.blocks[bi].title)}</span>
-          <span>${run.index + 1} / ${run.questions.length}-savol</span>
-        </div>
-        <p class="q-text">${esc(q.q)}</p>${qImg(q)}
-        <div id="opts">
-          ${q.options.map((o, i) => `<button class="option ${run.answers[run.index] === i ? "picked" : ""}" onclick="hallChoose(${i})"><span class="letter">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join("")}
-        </div>
-        <div class="nav-row">
-          <button class="btn btn-line" onclick="hallGo(-1)" ${run.index === 0 ? "disabled" : ""}>Oldingi</button>
-          <button class="flag-btn ${run.flags[run.index] ? "on" : ""}" onclick="run.flags[run.index]=!run.flags[run.index]; renderHall()">🚩 ${run.flags[run.index] ? "Belgilangan" : "Keyinroq qaytiş"}</button>
-          ${run.index + 1 < run.questions.length
-            ? `<button class="btn btn-firuza" onclick="hallGo(1)">Keyingi</button>`
-            : `<button class="btn btn-zafaron" onclick="finishExam()">Imtihonni yakunlaş</button>`}
-        </div>
-      </div>
-      <aside class="palette" aria-label="Savollar paneli">
-        ${run.blocks.map(b => `
-          <h3>${esc(b.title)}</h3>
-          <div class="grid">${run.questions.slice(b.from, b.to).map((_, k) => {
-            const i = b.from + k;
-            return `<button class="${run.answers[i] !== undefined ? "a" : ""} ${run.flags[i] ? "f" : ""} ${i === run.index ? "c" : ""}" onclick="run.index=${i}; renderHall()" aria-label="${i + 1}-savol">${i + 1}</button>`;
-          }).join("")}</div>`).join("")}
-        <div class="legend">
-          <div><span class="a"></span>Javob berilgan: ${answered}</div>
-          <div><span></span>Javob berilmagan: ${run.questions.length - answered}</div>
-          <div><span class="f"></span>Keyinroq qaytiş uçun belgilangan</div>
-        </div>
-      </aside>
-    </div>
-  </div>`;
-  timerId = setInterval(() => {
-    run.timeLeft--;
-    const c = document.getElementById("clock");
-    if (c) { c.textContent = fmtTime(run.timeLeft); c.classList.toggle("low", run.timeLeft <= 300); }
-    if (run.timeLeft <= 0) finishExam(true);
-  }, 1000);
+  if (!run.totalTime) run.totalTime = run.timeLeft;
+  if (!run.flags) run.flags = {};
+  examStart({
+    title: run.kind === "topic" ? run.subject.name : `${f.name}: ${run.subject.name}`, who: run.candidate,
+    index: () => run.index, q: (i) => run.questions[i], count: () => run.questions.length,
+    blocks: () => run.blocks, answer: (i) => run.answers[i], answeredCount: () => Object.keys(run.answers).length,
+    timeLeft: () => run.timeLeft, totalTime: run.totalTime, tick: () => --run.timeLeft,
+    choose: (k) => { run.answers[run.index] = k; examRender(); },
+    go: (st) => { run.index += st; }, jump: (j) => { run.index = j; },
+    flag: (i) => !!run.flags[i], toggleFlag: () => { run.flags[run.index] = !run.flags[run.index]; },
+    finish: (timeUp) => finishExam(timeUp), pausable: true,
+    report: (i) => ({ subject: run.questions[i].subjectKey, qid: run.questions[i].id }),
+  });
 }
-function hallChoose(i) { run.answers[run.index] = i; renderHall(); }
-function hallGo(step) { run.index += step; renderHall(); window.scrollTo(0, 0); }
 
 /* ---------------- Fanlar böyiça maşq ---------------- */
 const COUNTS = [10, 20, 30];
 function pageTests(preselect) {
   if (preselect && subjectByKey(preselect)) pick.subject = preselect;
+  if (pick.subject && !(subjectByKey(pick.subject) || {}).count) pick.subject = null;
   app.innerHTML = `
   <div class="page"><div class="wrap">
     <div class="page-title"><h1>Fanlar böyiça maşq</h1><p>Fan, rejim va savollar sonini tanlang. Savollar har safar bankdan tasodifiy olinadi, variantlar örni ham aralaştiriladi.</p></div>
     <p class="label">Fan</p>
     <div class="subjects">
       ${SUBJECTS.map(s => `
-        <button class="subject ${pick.subject === s.key ? "selected" : ""}" aria-pressed="${pick.subject === s.key}" onclick="pick.subject='${s.key}'; pageTests()">
+        <button class="subject ${pick.subject === s.key ? "selected" : ""}" aria-pressed="${pick.subject === s.key}" ${s.count ? "" : "disabled"} onclick="pick.subject='${s.key}'; pageTests()">
           <span class="icon" aria-hidden="true">${s.icon}</span>
           <span class="name">${esc(s.name)}</span>
-          <span class="count">${s.count} ta savol</span>
+          <span class="count">${s.count ? s.count + " ta savol" : "savollar tez orada"}</span>
         </button>`).join("")}
     </div>
     <p class="label">Rejim</p>
@@ -487,72 +452,55 @@ async function startRun() {
 function renderRun() {
   clearInterval(timerId);
   if (run.finished) return renderResult();
-  const { subject, questions, index, mode } = run;
-  const q = questions[index];
-  const answered = Object.keys(run.answers).length;
-  const isExam = mode === "imtihon";
-  const checked = run.checked[index];
-  app.innerHTML = `
-  <div class="page"><div class="wrap"><div class="runner">
-    <div class="run-head">
-      <span>${subject.icon} ${esc(subject.name)}, ${isExam ? "imtihon" : "maşq"} rejimi</span>
-      ${isExam ? `<span class="timer" id="timer">${fmtTime(run.timeLeft)}</span>` : `<span>${index + 1} / ${questions.length}</span>`}
-    </div>
-    <div class="progress"><div style="width:${Math.round(((isExam ? answered : index) / questions.length) * 100)}%"></div></div>
-    <div class="paper">
-      <p class="note" style="margin:0 0 6px">${index + 1}-savol${q.topic ? ", " + esc(q.topic) : ""}</p>
-      <p class="q-text">${esc(q.q)}</p>${qImg(q)}
-      <div id="opts">
-        ${q.options.map((o, i) => `<button class="option ${isExam && run.answers[index] === i ? "picked" : ""}" onclick="choose(${i})" ${checked ? "disabled" : ""}><span class="letter">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join("")}
-      </div>
-      <div id="fb"></div>
-      ${isExam ? `
-        <div class="nav-row">
-          <button class="btn btn-line" onclick="go(-1)" ${index === 0 ? "disabled" : ""}>Oldingi</button>
-          ${index + 1 < questions.length ? `<button class="btn btn-firuza" onclick="go(1)">Keyingi</button>` : `<button class="btn btn-zafaron" onclick="finishExam()">Testni yakunlaş</button>`}
-        </div>` : ""}
-    </div>
-  </div></div></div>`;
-  if (!isExam && checked) showPracticeFeedback(checked);
-  if (isExam) {
-    timerId = setInterval(() => {
-      run.timeLeft--;
-      const t = document.getElementById("timer");
-      if (t) { t.textContent = fmtTime(run.timeLeft); t.classList.toggle("low", run.timeLeft <= 60); }
-      if (run.timeLeft <= 0) finishExam(true);
-    }, 1000);
-  }
+  const isExam = run.mode === "imtihon";
+  if (!run.flags) run.flags = {};
+  if (!run.totalTime) run.totalTime = run.timeLeft;
+  const n = run.questions.length;
+  const base = {
+    title: `${run.subject.name}: ${isExam ? "imtihon rejimi" : "maşq"}`,
+    index: () => run.index, q: (i) => run.questions[i], count: () => n,
+    blocks: () => [{ title: isExam ? "Savollar" : "Maşq savollari", from: 0, to: n }],
+    answer: (i) => run.answers[i], answeredCount: () => Object.keys(run.answers).length,
+    go: (st) => { run.index += st; }, jump: (j) => { run.index = j; },
+    report: (i) => ({ subject: run.questions[i].subjectKey, qid: run.questions[i].id }),
+  };
+  if (isExam) return examStart({ ...base,
+    timeLeft: () => run.timeLeft, totalTime: run.totalTime, tick: () => --run.timeLeft, pausable: true,
+    choose: (k) => { run.answers[run.index] = k; examRender(); },
+    flag: (i) => !!run.flags[i], toggleFlag: () => { run.flags[run.index] = !run.flags[run.index]; },
+    finish: (timeUp) => finishExam(timeUp),
+  });
+  examStart({ ...base,
+    choose: (k) => practiceChoose(k),
+    state: (i) => { const c = run.checked[i]; return c ? { answer: c.answer, choice: c.choice, correct: c.correct } : null; },
+    busy: (i) => run.pending === i,
+    lockNext: (i) => !run.checked[i],
+    feedback: (i) => {
+      if (run.pending === i) return '<p class="loading">Tekşirilmoqda, AI izoh yozmoqda...</p>';
+      if (run.err === i) return '<p class="error">Javobni tekşirib bölmadi. Internetni tekşirib, qayta tanlang.</p>';
+      const r = run.checked[i];
+      if (!r) return "";
+      return `<p class="verdict ${r.correct ? "ok" : "bad"}">${r.correct ? "Töğri javob!" : "Notöğri. Töğri javob: " + LETTERS[r.answer]}</p>
+        ${r.explanation ? `<div class="ai"><span class="who">AI izohi</span>${esc(r.explanation)}</div>` : ""}`;
+    },
+    finish: () => finishPractice(),
+  });
 }
 
-function go(step) { run.index += step; renderRun(); }
-
-async function choose(i) {
-  if (run.mode === "imtihon") { run.answers[run.index] = i; renderRun(); return; }
+async function practiceChoose(k) {
   const index = run.index;
-  run.answers[index] = i;
-  document.querySelectorAll("#opts .option").forEach(b => b.disabled = true);
-  document.getElementById("fb").innerHTML = '<p class="loading">Tekşirilmoqda, AI izoh yozmoqda...</p>';
+  if (run.checked[index] || run.pending !== undefined && run.pending !== null) return;
+  run.answers[index] = k; run.pending = index; run.err = null;
+  examRender();
   try {
-    const r = await checkQ(run.questions[index], i);
-    run.checked[index] = { ...r, choice: i };
-    if (run.index === index) showPracticeFeedback(run.checked[index]);
+    const r = await checkQ(run.questions[index], k);
+    run.checked[index] = { ...r, choice: k };
   } catch {
     delete run.answers[index];
-    document.querySelectorAll("#opts .option").forEach(b => b.disabled = false);
-    document.getElementById("fb").innerHTML = '<p class="error">Javobni tekşirib bölmadi. Qayta tanlang.</p>';
+    run.err = index;
   }
-}
-
-function showPracticeFeedback(r) {
-  const btns = document.querySelectorAll("#opts .option");
-  btns.forEach(b => b.disabled = true);
-  btns[r.answer].classList.add("correct");
-  if (!r.correct) btns[r.choice].classList.add("wrong");
-  const last = run.index + 1 >= run.questions.length;
-  document.getElementById("fb").innerHTML = `
-    <p class="verdict ${r.correct ? "ok" : "bad"}">${r.correct ? "Töğri javob!" : "Notöğri. Töğri javob: " + LETTERS[r.answer]}</p>
-    <div class="ai"><span class="who">AI izohi</span>${esc(r.explanation)}</div>
-    <div class="nav-row"><span></span>${last ? `<button class="btn btn-zafaron" onclick="finishPractice()">Natijani köriş</button>` : `<button class="btn btn-firuza" onclick="go(1)">Keyingi savol</button>`}</div>`;
+  run.pending = null;
+  if (EX && run.index === index && !run.finished) examRender();
 }
 
 /* ---------------- Yakunlaş va natijalar ---------------- */
@@ -574,6 +522,9 @@ function storeResult() {
 }
 
 function finishPractice() {
+  const left = run.questions.length - Object.keys(run.checked).length;
+  if (left > 0 && !confirm(left + " ta savolga javob berilmagan. Maşqni yakunlaysizmi?")) return;
+  examStop();
   run.score = Object.values(run.checked).filter(r => r.correct).length;
   run.finished = true;
   storeResult();
@@ -582,13 +533,14 @@ function finishPractice() {
 
 async function finishExam(timeUp) {
   clearInterval(timerId);
+  clearInterval(examTimer);
   if (!timeUp) {
     const left = run.questions.length - Object.keys(run.answers).length;
     const msg = left > 0 ? left + " ta savolga javob berilmagan. Imtihonni yakunlaysizmi?" : "Imtihonni yakunlaysizmi?";
     if (!confirm(msg)) { run.kind ? renderHall() : renderRun(); return; }
   }
   run.finished = true;
-  document.body.classList.remove("in-hall");
+  examStop();
   app.innerHTML = '<div class="page"><div class="wrap"><p class="loading">Javoblar tekşirilmoqda...</p></div></div>';
   // Töğri javoblar faqat serverda: har bir javob tekşiriladi
   const results = await Promise.all(run.questions.map((q, i) =>

@@ -42,9 +42,10 @@ function logoutAll() {
 // Yuqori menyu: xodimlar öz işiga kerakli bölimlarni köradi, öqituvçi va mehmon — imtihon bölimlarini
 const NAV_TEACHER = [["#/attestatsiya", "Attestatsiya"], ["#/sertifikat", "Milliy sertifikat"], ["#/mavzular", "Mavzular"], ["#/baza", "Test bazasi"], ["#/savol-javob", "Savol-javob"], ["#/natijalar", "Natijalarim"], ["#/ai", "AI yordamçi"]];
 const NAV_STAFF = {
-  metodist: [["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilarim"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/baza", "Test bazasi"], ["#/xodim/savollar", "Savollar"], ["#/xodim/xabarlar", "Xabarlar"]],
+  metodist: [["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilarim"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/savollar", "Savollar"], ["#/xodim/xabarlar", "Xabarlar"]],
+  baza: [["#/xodim", "Umumiy holat"], ["#/xodim/baza", "Test bazasi"], ["#/xodim/etirozlar", "Eʼtirozlar"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/oqituvchilar", "Öqituvçilar"]],
   rahbar: [["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilar"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/xabarlar", "Xabarlar"], ["#/xodim/royxat", "Röyxatdan ötmaganlar"]],
-  admin: [["#/admin", "Admin panel"], ["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilar"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/baza", "Test bazasi"], ["#/xodim/savollar", "Savollar"], ["#/xodim/xabarlar", "Xabarlar"]],
+  admin: [["#/admin", "Admin panel"], ["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilar"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/baza", "Test bazasi"], ["#/xodim/etirozlar", "Eʼtirozlar"], ["#/xodim/savollar", "Savollar"], ["#/xodim/xabarlar", "Xabarlar"]],
 };
 function setNav(kind) {
   const box = document.getElementById("navLinks");
@@ -140,7 +141,7 @@ function pageRegister() {
         <div class="field"><label for="rt">Tuman (şahar)</label><input id="rt" name="tuman" required maxlength="120" placeholder="Çilonzor tumani"></div>
         <div class="field"><label for="rm">Maktab</label><input id="rm" name="maktab" required maxlength="120" placeholder="45-maktab"></div>
       </div>
-      <div class="field"><label for="rs">Dars berayotgan faningiz</label><select id="rs" name="subject" required><option value="">Tanlang</option>${SUBJECTS.filter(s => s.key !== "ped").map(s => `<option value="${s.key}">${esc(s.name)}</option>`).join("")}</select></div>
+      <div class="field"><label for="rs">Dars berayotgan faningiz</label><select id="rs" name="subject" required><option value="">Tanlang</option>${SUBJECTS.filter(s => !COMMON.includes(s.key)).map(s => `<option value="${s.key}">${esc(s.name)}</option>`).join("")}</select></div>
       <div class="adm-grid">
         <div class="field"><label for="rl">Login</label><input id="rl" name="login" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._-]{3,30}" autocapitalize="none" autocomplete="username" placeholder="karimova45"></div>
         <div class="field"><label for="rp">Parol (kamida 6 belgi)</label><input id="rp" name="password" type="password" required minlength="6" autocomplete="new-password"></div>
@@ -162,10 +163,71 @@ function pageSignin() {
       <p class="form-msg"></p>
       <button class="btn btn-firuza">Kiriş</button>
     </form>
-    <p class="note">Hisobingiz yöqmi? <a href="#/royxat">Röyxatdan öting</a>. Telegram botda röyxatdan ötgan bölsangiz, botdagi «🌐 Saytga kiriş» tugmasini bosing. Parolni unutsangiz, administrator yangisini beradi.</p>
+    <p class="note">Hisobingiz yöqmi? <a href="#/royxat">Röyxatdan öting</a>. Telegram botda röyxatdan ötgan bölsangiz, botdagi «🌐 Saytga kiriş» tugmasini bosing.</p>
+    <p><a href="#/parol-tiklash">Parolni unutdingizmi?</a></p>
     <p class="note">Rahbariyat va metodistlar: <a href="#/xodim">xodimlar kabineti</a>.</p>
   </div></div></div>`;
 }
+/* ---------------- Parolni tiklaş: 3 martagaça Telegram kodi bilan, keyin metodist orqali ---------------- */
+let resetLogin = "";
+function pageReset() {
+  if (ME) { location.hash = "#/kabinet"; return; }
+  app.innerHTML = `<div class="page"><div class="wrap"><div class="permit" style="max-width:520px;margin:0 auto" id="rst">
+    <h1>Parolni tiklaş</h1>
+    <p class="note">Loginingizni yozing: Telegram botingizga bir martalik kod yuboramiz. 30 kun içida parolni özingiz 3 martagaça tiklay olasiz.</p>
+    <form onsubmit="event.preventDefault(); resetStart(this)" class="auth-form">
+      <div class="field"><label for="rl">Login</label><input id="rl" name="login" required autocapitalize="none" autocomplete="username" value="${esc(resetLogin)}"></div>
+      <p class="form-msg"></p>
+      <button class="btn btn-firuza">Kod oliş</button>
+    </form>
+    <p class="note"><a href="#/kirish">Kiriş sahifasiga qaytiş</a></p>
+  </div></div></div>`;
+}
+async function resetPost(action, body) {
+  const res = await fetch("/api/me?action=" + action, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error || "Xatolik");
+  return d;
+}
+function adminCard(d) {
+  const why = d.reason === "limit" ? `Siz parolni 30 kun içida 3 marta özingiz tiklagansiz. Keyingi tiklaş ${esc(fmtDayStr(d.until))} dan keyin mumkin böladi.`
+    : d.reason === "no_telegram" ? "Hisobingizga Telegram bot ulanmagan, şuning uçun kod yubora olmaymiz."
+    : "Telegram botga kod yuborib bölmadi. Botni oçib /start bosing va qayta urinib köring.";
+  return `<h1>Parolni tiklab bölmadi</h1><p>${why}</p>
+    <div class="reset-ways">
+      ${d.telegram ? `<div><b>Eng tez yöl: Telegram orqali kiriş</b><p>Botni oçing va «🌐 Saytga kiriş» tugmasini bosing. Parolsiz kirasiz, keyin «Kabinetim» sahifasida yangi parol qöyasiz.</p><a class="btn btn-firuza" data-tg href="#/" target="_blank" rel="noopener">Botni oçiş</a></div>` : ""}
+      <div><b>Administrator yordami</b><p>Pedagogik mahorat markazi administratoriga loginingizni ayting. U admin panelda sizga yangi parol beradi.</p></div>
+    </div>
+    <p class="note"><a href="#/kirish">Kiriş sahifasiga qaytiş</a></p>`;
+}
+async function resetStart(f) {
+  const msg = f.querySelector(".form-msg");
+  resetLogin = f.login.value.trim();
+  msg.className = "form-msg note"; msg.textContent = "Tekşirilmoqda…";
+  try {
+    const d = await resetPost("reset_start", { login: resetLogin });
+    const box = document.getElementById("rst");
+    if (d.method === "admin") { box.innerHTML = adminCard(d); setBotLinks(); return; }
+    box.innerHTML = `<h1>Kodni kiriting</h1>
+      <p>Telegram botga 6 xonali kod yuborildi. U 10 daqiqa amal qiladi. 30 kun içida yana ${d.left} marta tiklay olasiz (şu safar bilan).</p>
+      <form onsubmit="event.preventDefault(); resetFinish(this)" class="auth-form">
+        <div class="field"><label for="rc">Kod</label><input id="rc" name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
+        <div class="field"><label for="rp">Yangi parol (kamida 6 belgi)</label><input id="rp" name="password" type="password" required minlength="6" autocomplete="new-password"></div>
+        <p class="form-msg"></p>
+        <button class="btn btn-firuza">Parolni saqlaş va kiriş</button>
+      </form>
+      <p class="note">Kod kelmadimi? <a href="#/parol-tiklash" onclick="setTimeout(pageReset)">Qaytadan söraş</a></p>`;
+  } catch (e) { msg.className = "form-msg error"; msg.textContent = e.message; }
+}
+async function resetFinish(f) {
+  const msg = f.querySelector(".form-msg");
+  msg.className = "form-msg note"; msg.textContent = "Saqlanmoqda…";
+  try {
+    const d = await resetPost("reset_finish", { login: resetLogin, code: f.code.value, password: f.password.value });
+    await finishSignin(d.token);
+  } catch (e) { msg.className = "form-msg error"; msg.textContent = e.message; }
+}
+
 async function setSitePassword(f) {
   const msg = f.querySelector(".form-msg");
   try { await meApi("set_password", Object.fromEntries(new FormData(f))); ME.teacher.login = f.login.value.toLowerCase(); msg.className = "form-msg verdict ok"; msg.textContent = "✅ Saqlandi. Endi saytga login va parol bilan ham kira olasiz."; }
@@ -275,7 +337,7 @@ function pageTopics(subj) {
       <div class="subjects">${SUBJECTS.map(s => { const p = subjectProgress(s.key); return `
         <a class="subject" href="#/mavzular/${s.key}">
           <span class="icon" aria-hidden="true">${s.icon}</span><span class="name">${esc(s.name)}</span>
-          <span class="count">${p.done} / ${p.total} mavzu ötilgan</span>
+          <span class="count">${p.total ? `${p.done} / ${p.total} mavzu ötilgan` : "savollar tez orada"}</span>
           <span class="mini-bar"><i style="width:${p.total ? (p.done * 100) / p.total : 0}%"></i></span>
         </a>`; }).join("")}</div>
       <div class="start-row"><a class="btn btn-line" href="#/testlar">Aralaş maşq (barça mavzulardan)</a></div>
@@ -454,9 +516,9 @@ function pageBank() {
     <div class="page-title"><h1>Test bazasi</h1><p>Fan böyiça barça savollarni töğri javoblari bilan yuklab oling, mavzular böyiça öqib çiqing. Keyin imtihon zalida özingizni sinang: savollar va variantlar u yerda aralaştirib beriladi.</p></div>
     <div class="bank">${SUBJECTS.map(s => `<div class="bank-row">
       <span class="icon" aria-hidden="true">${s.icon}</span>
-      <div><b>${esc(s.name)}</b><span class="note">${s.count} ta savol, ${s.topics.length} ta mavzu</span></div>
-      <a class="btn btn-firuza" href="/api/bank?subject=${s.key}&format=docx" download>Word</a>
-      <a class="btn btn-line" href="/api/bank?subject=${s.key}&format=xlsx" download>Excel</a>
+      <div><b>${esc(s.name)}</b><span class="note">${s.count ? `${s.count} ta savol, ${s.topics.length} ta mavzu` : "Savollar hali qöşilmagan"}</span></div>
+      ${s.count ? `<a class="btn btn-firuza" href="/api/bank?subject=${s.key}&format=docx" download>Word</a>
+      <a class="btn btn-line" href="/api/bank?subject=${s.key}&format=xlsx" download>Excel</a>` : ""}
     </div>`).join("")}</div>
     <p class="note" style="margin-top:16px">Savollar bazasi muntazam töldirib boriladi. Yangi savollar qöşilganda faylni qayta yuklab oling.</p>
     <div class="start-row"><a class="btn btn-line" href="#/mavzular">Mavzular böyiça tayyorlaniş</a><a class="btn btn-line" href="#/attestatsiya">Attestatsiya simulyatsiyasi</a></div>
@@ -485,7 +547,7 @@ function pageCabinet() {
       <div><b>${p ? `${p.done} / ${p.total}` : "-"}</b>mavzu ötilgan${s ? ` (${esc(s.name)})` : ""}</div>
       <div><b>${ME.questions.filter(q => q.answer).length} / ${ME.questions.length}</b>savolingizga javob</div>
     </div>
-    ${t.metodist ? `<p class="note">Metodistingiz: <b>${esc(t.metodist)}</b>. Savollaringizga u javob beradi.</p>` : ""}
+    ${t.metodist ? `<p class="note">Metodistingiz: <b>${esc(t.metodist)}</b>${t.metodistInfo && t.metodistInfo.direction ? `, ${esc(t.metodistInfo.direction)}` : ""}${t.metodistInfo && t.metodistInfo.phone ? `, <a href="tel:${esc(t.metodistInfo.phone.replace(/[^0-9+]/g, ""))}">${esc(t.metodistInfo.phone)}</a>` : ""}. Savollaringizga u javob beradi.</p>` : ""}
     ${t.telegram ? "" : `<div class="weekly"><div><b>Telegram botni ulang</b><p>Topşiriqlar, eslatmalar va metodist javoblari Telegramga keladi.</p></div><a class="btn btn-firuza" href="${BOT_URL ? BOT_URL + "?start=link_" + ME.token.replace(".", "_") : "#/kabinet"}" target="_blank" rel="noopener">Botni ulaş</a></div>`}
     ${t.login ? "" : `<form class="ask" onsubmit="event.preventDefault(); setSitePassword(this)"><b>Saytga login va parol qöying</b><p class="note">Botdan tashqari istalgan qurilmadan login-parol bilan kiriş uçun.</p>
       <div class="adm-grid"><div class="field"><label>Login</label><input name="login" required pattern="[A-Za-z0-9._-]{3,30}" autocapitalize="none"></div><div class="field"><label>Parol</label><input name="password" type="password" required minlength="6" autocomplete="new-password"></div></div>

@@ -229,3 +229,14 @@ public/admin.js       — boşqaruv va topşiriq sahifalari
 lib/ai.js             — AI bilan işlaş (Claude)
 data/questions.json   — savollar bazasi
 ```
+
+## 14-bosqiç: imtihon oynasi, test masʼuli, Word/PDF yuklaş
+
+- Yangi imtihon oynasi (kompyuter va telefon): taymer, javoblar varaqasi, «Töxtatiş», «Eʼtiroz».
+- Attestatsiya tartibi: 35 ta fan, 5 ta kasb standarti, 10 ta pedagogika-psixologiya, bloklar aralaşmaydi.
+- «Test masʼuli» roli (Xodimlar → Vazifasi): savollarni u yuklaydi va tahrirlaydi, test topşiriqlarini u beradi. Metodist faqat vazifa, yordam va javoblar bilan şuğullanadi.
+  Eski holatni qaytariş uçun Vercel env: `METODIST_EDITS_BANK=1`, `METODIST_GIVES_TESTS=1`.
+- Savollarni yuklaş: Xodim kabineti → Test bazasi → «Word yoki PDF fayldan savollar yuklaş». Avval körib çiqiş oynasi çiqadi, töğri javob belgilanmagan savollar qizil bilan körsatiladi. Excel yuklaş olib taşlandi. Skanerlangan (rasm) PDF öqilmaydi.
+- Parolni tiklaş: «Parolni unutdingizmi?» → Telegram botga kod keladi. 30 kunda 3 martagaça. Undan keyin bot orqali kiriş yoki administrator admin panelda yangi parol beradi.
+- Xodimlarni Excel röyxatdan qöşiş: Admin → Xodimlar → «Excel röyxatdan bir yöla qöşiş». Vaqtinçalik parollar bir marta CSV faylda beriladi.
+- 13 ta yangi fan qöşildi (savollari hali yöq).

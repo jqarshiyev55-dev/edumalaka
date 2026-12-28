@@ -42,35 +42,20 @@ function renderTaskIntro() {
 }
 
 function renderTaskHall() {
-  document.body.classList.add("in-hall");
-  const d = task.data, q = d.questions[task.index];
-  const answered = Object.keys(task.answers).length;
-  app.innerHTML = `
-  <div class="hall">
-    <div class="hall-bar"><div class="wrap">
-      <div class="who"><b>${esc(d.teacher)}</b>${esc(d.title)}</div>
-      <div class="clock">${answered} / ${d.questions.length}</div>
-      <button class="btn btn-zafaron" onclick="submitTask()">Yakunlaş</button>
-    </div></div>
-    <div class="wrap hall-main">
-      <div class="hall-paper">
-        <div class="qmeta"><span class="blk">${esc(d.subject ? d.subject.name : "")}</span><span>${task.index + 1} / ${d.questions.length}-savol</span></div>
-        <p class="q-text">${esc(q.q)}</p>${qImg(q)}
-        <div>${q.options.map((o, k) => `<button class="option ${task.answers[task.index] === o.i ? "picked" : ""}" onclick="task.answers[task.index]=${o.i}; renderTaskHall()"><span class="letter">${LETTERS[k]}</span><span>${esc(o.t)}</span></button>`).join("")}</div>
-        <div class="nav-row">
-          <button class="btn btn-line" onclick="task.index--; renderTaskHall()" ${task.index === 0 ? "disabled" : ""}>Oldingi</button>
-          ${task.index + 1 < d.questions.length
-            ? `<button class="btn btn-firuza" onclick="task.index++; renderTaskHall(); window.scrollTo(0,0)">Keyingi</button>`
-            : `<button class="btn btn-zafaron" onclick="submitTask()">Topşiriqni yakunlaş</button>`}
-        </div>
-      </div>
-      <aside class="palette" aria-label="Savollar paneli">
-        <h3>Savollar</h3>
-        <div class="grid">${d.questions.map((_, i) => `<button class="${task.answers[i] !== undefined ? "a" : ""} ${i === task.index ? "c" : ""}" onclick="task.index=${i}; renderTaskHall()" aria-label="${i + 1}-savol">${i + 1}</button>`).join("")}</div>
-        <div class="legend"><div><span class="a"></span>Javob berilgan: ${answered}</div><div><span></span>Javob berilmagan: ${d.questions.length - answered}</div></div>
-      </aside>
-    </div>
-  </div>`;
+  const d = task.data, n = d.questions.length;
+  task.flags = task.flags || {};
+  const shown = (i) => { const v = task.answers[i]; if (v === undefined) return undefined; const k = d.questions[i].options.findIndex(o => o.i === v); return k >= 0 ? k : undefined; };
+  examStart({
+    title: d.title, who: d.teacher,
+    index: () => task.index, q: (i) => ({ ...d.questions[i], options: d.questions[i].options.map(o => o.t) }), count: () => n,
+    blocks: () => [{ title: d.subject ? d.subject.name : "Savollar", from: 0, to: n }],
+    answer: shown, answeredCount: () => Object.keys(task.answers).length,
+    choose: (k) => { task.answers[task.index] = d.questions[task.index].options[k].i; examRender(); },
+    go: (st) => { task.index += st; }, jump: (j) => { task.index = j; },
+    flag: (i) => !!task.flags[i], toggleFlag: () => { task.flags[task.index] = !task.flags[task.index]; },
+    finish: () => submitTask(),
+    report: (i) => ({ subject: d.subject ? d.subject.key : "", qid: d.questions[i].id }),
+  });
 }
 
 async function submitTask() {
@@ -81,7 +66,7 @@ async function submitTask() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
     task.data = data;
-    document.body.classList.remove("in-hall");
+    examStop();
     renderTaskResult();
   } catch (e) { alert("Yuborib bölmadi: " + e.message + ". Qayta urinib köring."); }
 }
@@ -365,39 +350,54 @@ async function adminStaff() {
   adminShell(`<p class="loading">Yuklanmoqda…</p>`, "staff");
   let d;
   try { d = await adminApi("staff"); } catch (e) { if (e.message !== "401") document.getElementById("adm").innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
-  const subj = d.subjects.filter(x => x.key !== "ped");
+  const subj = d.subjects.filter(x => !COMMON.includes(x.key));
   const sName = (k) => (subjectByKey(k) || { name: k }).name;
   document.getElementById("adm").innerHTML = `
-    <div class="page-title"><h1>Xodimlar</h1><p>Rahbariyat va metodistlar uçun login yarating. Parolni tizim özi yaratadi, siz uni xodimga berasiz. Xodimlar <b>${location.host}/#/xodim</b> sahifasidan kiradi.</p></div>
+    <div class="page-title"><h1>Xodimlar</h1><p>Rahbariyat, metodistlar va test masʼuli uçun login yarating. Parolni tizim özi yaratadi, siz uni xodimga berasiz. Xodimlar <b>${location.host}/#/xodim</b> sahifasidan kiradi.</p></div>
     <div id="pwbox"></div>
     <details class="adm-new" ${d.staff.length ? "" : "open"}><summary>Yangi xodim qöşiş</summary>
       <form onsubmit="event.preventDefault(); adminStaffCreate(this)">
         <div class="adm-grid">
           <div class="field"><label>F.I.Ş</label><input name="full_name" required maxlength="120"></div>
           <div class="field"><label>Login (lotin harflari)</label><input name="login" required pattern="[A-Za-z0-9._-]{3,30}" autocapitalize="none" placeholder="metodist.fizika"></div>
-          <div class="field"><label>Vazifasi</label><select name="role" onchange="this.form.querySelector('.checks').hidden = this.value !== 'metodist'"><option value="metodist">Metodist</option><option value="rahbar">Rahbariyat (faqat köriş)</option></select></div>
+          <div class="field"><label>Vazifasi</label><select name="role" onchange="this.form.querySelector('.checks').hidden = this.value !== 'metodist'"><option value="metodist">Metodist</option><option value="baza">Test masʼuli (savollar va topşiriqlar nazorati)</option><option value="rahbar">Rahbariyat (faqat köriş)</option></select></div>
+          <div class="field"><label>Yönalişi</label><input name="direction" maxlength="120" placeholder="Masalan: fizika fani metodisti"></div>
+          <div class="field"><label>Telefon raqami</label><input name="phone" type="tel" maxlength="40" placeholder="+998 90 123 45 67"></div>
         </div>
+        <p class="note" style="margin-top:0">Metodistning F.I.Ş, yönaliş va telefoni parolini unutgan öqituvçiga körsatiladi.</p>
         <div class="field"><label>Metodist fanlari (öqituvçilar şu fanlar böyiça biriktiriladi)</label>
           <div class="checks">${subj.map(x => `<label><input type="checkbox" name="subjects" value="${x.key}"> ${esc(x.name)}</label>`).join("")}</div></div>
         <p id="smsg"></p><button class="btn btn-firuza">Qöşiş va parol oliş</button>
       </form>
     </details>
+    <details class="adm-new"><summary>Excel röyxatdan bir yöla qöşiş</summary>
+      <p class="note">Ustunlar: F.I.Ş | Vazifasi (Metodist, Test masʼuli yoki Rahbariyat) | Fanlar (vergul bilan) | Yönalişi | Telefon | Login (ixtiyoriy).
+        <a href="#" onclick="event.preventDefault(); adminXlsx('staff_template','','xodimlar-shablon.xlsx')">Shablon</a>. Har biriga vaqtinçalik parol yaratiladi: xodim birinçi kirişda öz parolini qöyadi.</p>
+      <input type="file" accept=".xlsx" onchange="adminStaffImport(this)"> <span id="simsg" class="note"></span>
+    </details>
+    <div id="importbox"></div>
     <div class="table-scroll" style="margin-top:18px"><table class="adm-table">
-      <thead><tr><th>F.I.Ş</th><th>Login</th><th>Vazifasi</th><th>Fanlar</th><th>Öqituvçilar</th><th>Oxirgi kiriş</th><th></th></tr></thead>
+      <thead><tr><th>F.I.Ş</th><th>Login</th><th>Vazifasi</th><th>Fanlar</th><th>Yönaliş va telefon</th><th>Öqituvçilar</th><th>Oxirgi kiriş</th><th></th></tr></thead>
       <tbody>${d.staff.map(x => `<tr ${x.active ? "" : 'style="opacity:.55"'}>
         <td><b>${esc(x.full_name)}</b>${x.active ? "" : `<br><span class="note">töxtatilgan</span>`}</td><td>${esc(x.login)}</td><td>${esc(x.roleName)}</td>
-        <td>${x.role === "metodist" ? x.subjects.map(sName).map(esc).join(", ") : "—"}</td><td>${x.role === "metodist" ? x.teachers : "—"}</td>
+        <td>${x.role === "metodist" ? x.subjects.map(sName).map(esc).join(", ") : "—"}</td>
+        <td><details class="contact-edit"><summary>${esc(x.direction || "—")}<br><span class="note">${esc(x.phone || "telefon yözilmagan")}</span></summary>
+          <form onsubmit="event.preventDefault(); adminStaffContact(this, ${x.id}, ${x.active}, '${x.subjects.join(",")}')">
+            <input name="direction" maxlength="120" value="${esc(x.direction)}" placeholder="Yönalişi" aria-label="Yönalişi">
+            <input name="phone" type="tel" maxlength="40" value="${esc(x.phone)}" placeholder="Telefon" aria-label="Telefon">
+            <button class="btn btn-line btn-sm">Saqlaş</button></form></details></td>
+        <td>${x.role === "metodist" ? x.teachers : "—"}</td>
         <td><span class="note">${x.last_login ? fmtDate(new Date(x.last_login).getTime()) : "hali kirmagan"}</span></td>
         <td><div class="adm-actions" style="margin:0;flex-wrap:nowrap">
           <button class="btn btn-line btn-sm" onclick="adminStaffReset(${x.id})">Yangi parol</button>
           <button class="btn btn-line btn-sm" onclick="adminStaffToggle(${x.id}, ${!x.active}, '${x.subjects.join(",")}')">${x.active ? "Töxtatiş" : "Faollaştiriş"}</button>
-          <button class="btn btn-danger btn-sm" onclick="adminStaffDelete(${x.id}, '${esc(x.full_name).replace(/'/g, "")}')">Öçiriş</button></div></td></tr>`).join("") || `<tr><td colspan="7" class="note">Hali xodim qöşilmagan</td></tr>`}</tbody>
+          <button class="btn btn-danger btn-sm" onclick="adminStaffDelete(${x.id}, '${esc(x.full_name).replace(/'/g, "")}')">Öçiriş</button></div></td></tr>`).join("") || `<tr><td colspan="8" class="note">Hali xodim qöşilmagan</td></tr>`}</tbody>
     </table></div>
     <div class="adm-actions" style="margin-top:16px"><a class="btn btn-line" href="#/xodim">Kabinetlarni administrator sifatida köriş</a></div>`;
 }
 async function adminStaffCreate(f) {
   const msg = document.getElementById("smsg");
-  const body = { full_name: f.full_name.value, login: f.login.value, role: f.role.value, subjects: [...f.querySelectorAll("input[name=subjects]:checked")].map(c => c.value) };
+  const body = { full_name: f.full_name.value, login: f.login.value, role: f.role.value, phone: f.phone.value, direction: f.direction.value, subjects: [...f.querySelectorAll("input[name=subjects]:checked")].map(c => c.value) };
   try { const r = await adminApi("staff_create", body); await adminStaff(); showPassword(r.staff.full_name, r.staff.login, r.password); }
   catch (e) { if (e.message !== "401") { msg.className = "error"; msg.textContent = e.message; } }
 }
@@ -407,6 +407,33 @@ async function adminStaffReset(id) {
 }
 async function adminStaffToggle(id, active, subjects) {
   try { await adminApi("staff_update", { id, active, subjects: subjects ? subjects.split(",") : [] }); adminStaff(); } catch (e) { if (e.message !== "401") alert(e.message); }
+}
+async function adminStaffImport(inp) {
+  const file = inp.files[0], msg = document.getElementById("simsg");
+  if (!file) return;
+  msg.textContent = "Yuklanmoqda…";
+  try {
+    const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(file); });
+    const d = await adminApi("staff_import", { file: b64 });
+    await adminStaff();
+    const ok = d.results.filter(r => r.password);
+    stfImport = ok;
+    document.getElementById("importbox").innerHTML = `<div class="pw-box">
+      <b>Qöşildi: ${ok.length} ta xodim.</b> Parollar faqat hozir körsatiladi: faylni yuklab oling va har bir xodimga şaxsan bering.
+      <div class="adm-actions"><button class="btn btn-firuza btn-sm" onclick="adminImportCsv()">Login va parollarni yuklab oliş (Excel uçun CSV)</button></div>
+      <div class="table-scroll"><table class="adm-table"><thead><tr><th>Qator</th><th>F.I.Ş</th><th>Login</th><th>Parol</th><th>Izoh</th></tr></thead>
+      <tbody>${d.results.map(r => `<tr><td>${r.row}</td><td>${esc(r.full_name)}</td><td>${esc(r.login || "")}</td><td><code>${esc(r.password || "")}</code></td><td class="${r.error ? "error" : "note"}">${esc(r.error || r.warn || r.roleName || "")}</td></tr>`).join("")}</tbody></table></div></div>`;
+  } catch (e) { if (e.message !== "401") msg.textContent = e.message; }
+  inp.value = "";
+}
+let stfImport = [];
+function adminImportCsv() {
+  const q = (v) => `"${String(v || "").replace(/"/g, '""')}"`;
+  const csv = "\ufeff" + [["F.I.Ş", "Vazifasi", "Login", "Vaqtinçalik parol", "Kiriş manzili"], ...stfImport.map(r => [r.full_name, r.roleName, r.login, r.password, location.origin + "/#/xodim"])].map(r => r.map(q).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "xodimlar-parollar.csv"; a.click();
+}
+async function adminStaffContact(f, id, active, subjects) {
+  try { await adminApi("staff_update", { id, active, subjects: subjects ? subjects.split(",") : [], phone: f.phone.value, direction: f.direction.value }); adminStaff(); } catch (e) { if (e.message !== "401") alert(e.message); }
 }
 async function adminStaffDelete(id, name) {
   if (!window.confirm(`${name} öçirilsinmi? Uning öqituvçilari boşqa metodistlarga taqsimlanadi.`)) return;
@@ -419,7 +446,7 @@ async function adminDelTeacher(id, name) {
 }
 
 
-/* ---------------- Test bazasini Excel orqali yuklaş ---------------- */
+/* ---------------- Test bazasi: fanlar böyiça savollar soni (yuklaş kabinetda) ---------------- */
 async function adminBank() {
   adminShell(`<p class="loading">Yuklanmoqda…</p>`, "bank");
   let d;
@@ -428,15 +455,9 @@ async function adminBank() {
 }
 function drawBank(bank, note) {
   document.getElementById("adm").innerHTML = `
-    <div class="page-title"><h1>Test bazasi</h1><p>Excel fayldan savollar yuklang. Ular darhol saytda, botda, mavzular va yuklab olinadigan bazada paydo böladi. Bir xil savol ikki marta qöşilmaydi.</p></div>
-    <div class="adm-new" style="margin-bottom:22px">
-      <form onsubmit="event.preventDefault(); adminUpload(this)">
-        <div class="field"><label for="xf">Excel fayl (.xlsx)</label><input id="xf" name="file" type="file" accept=".xlsx" required></div>
-        <p class="note">Ustunlar: Fan, Mavzu, Savol, A, B, C, D, Töğri javob. <a href="#" onclick="event.preventDefault(); adminXlsx('template','','savollar-shablon.xlsx')">Shablonni yuklab oliş</a></p>
-        <div id="umsg">${note || ""}</div>
-        <button class="btn btn-firuza">Yuklaş</button>
-      </form>
-    </div>
+    <div class="page-title"><h1>Test bazasi</h1><p>Savollarni Word yoki PDF fayldan yuklang. Yuklaş, oldindan köriş va tahrirlaş «Test bazasi» kabinetida: fanni tanlang va faylni yuklang. Bir xil savol ikki marta qöşilmaydi.</p></div>
+    <div class="adm-actions" style="margin-bottom:22px"><a class="btn btn-firuza" href="#/xodim/baza">Word yoki PDF yuklaş</a></div>
+    ${note || ""}
     <div class="table-scroll"><table class="adm-table">
       <thead><tr><th>Fan</th><th>Dastlabki savollar</th><th>Siz yuklagan</th><th>Jami</th><th></th></tr></thead>
       <tbody>${bank.map(b => `<tr><td>${esc(b.name)}</td><td>${b.file}</td><td>${b.uploaded}</td><td><b>${b.total}</b></td>
