@@ -18,12 +18,8 @@ async function loadMe() {
   setMeButton();
 }
 function setMeButton() {
-  const box = document.getElementById("auth");
-  if (box) box.innerHTML = ME
-    ? `<a class="tg-btn" href="#/kabinet">${esc(ME.teacher.name.split(" ").slice(0, 2).join(" "))}</a>`
-    : `<a class="login-link" href="#/kirish">Kiriş</a><a class="tg-btn reg-btn" href="#/royxat">Röyxatdan ötiş</a>`;
-  const mob = document.getElementById("navAuth");
-  if (mob) mob.innerHTML = ME ? `<a href="#/kabinet" data-route="kabinet">Kabinetim</a>` : `<a href="#/royxat" data-route="royxat">Röyxatdan ötiş</a><a href="#/kirish" data-route="kirish">Kiriş</a>`;
+  const b = document.getElementById("meBtn");
+  if (b) b.textContent = ME ? ME.teacher.name.split(" ").slice(0, 2).join(" ") : "Kiriş";
 }
 async function meApi(action, body) {
   const res = await fetch("/api/me?action=" + action, { method: "POST", headers: { "Content-Type": "application/json", "x-login": ME.token }, body: JSON.stringify(body) });
@@ -33,7 +29,6 @@ async function meApi(action, body) {
 }
 
 async function pageLogin(token) {
-  if (!token) return pageSignin();
   app.innerHTML = '<div class="page"><div class="wrap"><p class="loading">Kirilmoqda...</p></div></div>';
   localStorage.setItem(LOGIN_KEY, token || "");
   await loadMe();
@@ -55,75 +50,10 @@ async function pageLogin(token) {
 
 function loginInvite(text) {
   return `<div class="invite">
-    <div><b>Röyxatdan öting yoki kiring</b><p>${text || "Natijalaringiz, mavzular böyiça yutuqlaringiz va savollaringiz istalgan telefon yoki kompyuterda saqlanib turadi."}</p></div>
-    <p class="note">Röyxatdan ötiş bir daqiqa oladi: F.I.Ş, tuman, maktab, fan, login va parol. Telegram botimizda röyxatdan ötgan bölsangiz, botdagi «🌐 Saytga kiriş» tugmasini bosing.</p>
-    <div class="invite-btns"><a class="btn btn-firuza" href="#/royxat">Röyxatdan ötiş</a><a class="btn btn-line" href="#/kirish">Kiriş</a></div>
+    <div><b>Telegram orqali kiring</b><p>${text || "Natijalaringiz, mavzular böyiça yutuqlaringiz va savollaringiz istalgan telefon yoki kompyuterda saqlanib turadi."}</p></div>
+    <ol><li>Botni oçing va /start bosing (bir marta 4 ta qisqa savol)</li><li>«🌐 Saytga kiriş» tugmasini bosing</li></ol>
+    <a class="btn btn-firuza" data-tg href="#/" target="_blank" rel="noopener">Botni oçiş</a>
   </div>`;
-}
-
-/* ---------------- Saytda röyxatdan ötiş va kiriş ---------------- */
-async function finishSignin(token) {
-  localStorage.setItem(LOGIN_KEY, token);
-  await loadMe();
-  const local = loadLocalResults();
-  if (ME && local.length) {
-    for (const r of local.slice().reverse()) { try { await meApi("result", r); } catch { break; } }
-    localStorage.removeItem("edumalaka_results");
-    await loadMe();
-  }
-  location.hash = "#/kabinet";
-}
-async function authPost(action, f) {
-  const msg = f.querySelector(".form-msg");
-  msg.className = "form-msg note"; msg.textContent = "Tekşirilmoqda…";
-  try {
-    const res = await fetch("/api/me?action=" + action, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
-    const d = await res.json();
-    if (!res.ok) throw new Error(d.error || "Xatolik");
-    await finishSignin(d.token);
-  } catch (e) { msg.className = "form-msg error"; msg.textContent = e.message; }
-}
-function pageRegister() {
-  if (ME) { location.hash = "#/kabinet"; return; }
-  app.innerHTML = `<div class="page"><div class="wrap"><div class="permit" style="max-width:640px;margin:0 auto">
-    <h1>Röyxatdan ötiş</h1>
-    <p class="note">Röyxatdan ötgaç, faningiz böyiça metodist sizga biriktiriladi. Natijalaringiz hisobingizda saqlanadi.</p>
-    <form onsubmit="event.preventDefault(); authPost('register', this)" class="auth-form">
-      <div class="field"><label for="rn">Familiya, ism, şarif</label><input id="rn" name="full_name" required maxlength="120" autocomplete="name" placeholder="Karimova Dilnoza Rustamovna"></div>
-      <div class="adm-grid">
-        <div class="field"><label for="rt">Tuman (şahar)</label><input id="rt" name="tuman" required maxlength="120" placeholder="Çilonzor tumani"></div>
-        <div class="field"><label for="rm">Maktab</label><input id="rm" name="maktab" required maxlength="120" placeholder="45-maktab"></div>
-      </div>
-      <div class="field"><label for="rs">Dars berayotgan faningiz</label><select id="rs" name="subject" required><option value="">Tanlang</option>${SUBJECTS.filter(s => s.key !== "ped").map(s => `<option value="${s.key}">${esc(s.name)}</option>`).join("")}</select></div>
-      <div class="adm-grid">
-        <div class="field"><label for="rl">Login</label><input id="rl" name="login" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._-]{3,30}" autocapitalize="none" autocomplete="username" placeholder="karimova45"></div>
-        <div class="field"><label for="rp">Parol (kamida 6 belgi)</label><input id="rp" name="password" type="password" required minlength="6" autocomplete="new-password"></div>
-      </div>
-      <p class="note">Login lotin harflari va raqamlardan iborat bölsin. Login va parolni yozib qöying.</p>
-      <p class="form-msg"></p>
-      <button class="btn btn-firuza">Röyxatdan ötiş</button>
-    </form>
-    <p class="note">Hisobingiz bormi? <a href="#/kirish">Kiriş</a></p>
-  </div></div></div>`;
-}
-function pageSignin() {
-  if (ME) { location.hash = "#/kabinet"; return; }
-  app.innerHTML = `<div class="page"><div class="wrap"><div class="permit" style="max-width:520px;margin:0 auto">
-    <h1>Kiriş</h1>
-    <form onsubmit="event.preventDefault(); authPost('signin', this)" class="auth-form">
-      <div class="field"><label for="ll">Login</label><input id="ll" name="login" required autocapitalize="none" autocomplete="username"></div>
-      <div class="field"><label for="lp">Parol</label><input id="lp" name="password" type="password" required autocomplete="current-password"></div>
-      <p class="form-msg"></p>
-      <button class="btn btn-firuza">Kiriş</button>
-    </form>
-    <p class="note">Hisobingiz yöqmi? <a href="#/royxat">Röyxatdan öting</a>. Telegram botda röyxatdan ötgan bölsangiz, botdagi «🌐 Saytga kiriş» tugmasini bosing. Parolni unutsangiz, administrator yangisini beradi.</p>
-    <p class="note">Rahbariyat va metodistlar: <a href="#/xodim">xodimlar kabineti</a>.</p>
-  </div></div></div>`;
-}
-async function setSitePassword(f) {
-  const msg = f.querySelector(".form-msg");
-  try { await meApi("set_password", Object.fromEntries(new FormData(f))); ME.teacher.login = f.login.value.toLowerCase(); msg.className = "form-msg verdict ok"; msg.textContent = "✅ Saqlandi. Endi saytga login va parol bilan ham kira olasiz."; }
-  catch (e) { msg.className = "form-msg error"; msg.textContent = e.message; }
 }
 
 /* ---------------- Natijalar: kirgan bölsa serverda, aks holda brauzerda ---------------- */
@@ -164,9 +94,9 @@ function weekKey(ts) {
   return d.getTime();
 }
 // Har haftaning birinçi töliq attestatsiya simulyatsiyasi = haftalik sinov
-function weeklySeries(results) {
+function weeklySeries() {
   const byWeek = new Map();
-  (results || loadResults()).filter(r => r.mode === "att").slice().sort((a, b) => a.date - b.date)
+  loadResults().filter(r => r.mode === "att").slice().sort((a, b) => a.date - b.date)
     .forEach(r => { const k = weekKey(r.date); if (!byWeek.has(k)) byWeek.set(k, r); });
   return [...byWeek.entries()].map(([week, r]) => ({ week, r, ball: pctOf(r) }));
 }
@@ -185,8 +115,8 @@ function weeklyCard() {
     ${cur ? "" : `<a class="btn btn-firuza" href="#/attestatsiya">Topşiriş</a>`}
   </div>`;
 }
-function weeklyChart(results) {
-  const s = (results ? weeklySeries(results) : weeklyStatus().series).slice(-12);
+function weeklyChart() {
+  const s = weeklyStatus().series.slice(-12);
   if (!s.length) return `<p class="note">Grafik birinçi attestatsiya simulyatsiyasidan keyin paydo böladi.</p>`;
   const W = 640, H = 240, L = 36, R = 34, T = 18, B = 34;
   const x = (i) => s.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (s.length - 1);
@@ -194,7 +124,7 @@ function weeklyChart(results) {
   const pts = s.map((p, i) => `${x(i)},${y(p.ball)}`).join(" ");
   return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Haftalik sinov ballari">
     ${[0, 25, 50, 75, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join("")}
-    <line x1="${L}" x2="${W - R}" y1="${y(ATT_PASS)}" y2="${y(ATT_PASS)}" class="pass"/><text x="${L + 6}" y="${y(ATT_PASS) + 16}" text-anchor="start" class="pass-t">ötiş bali ${ATT_PASS}</text>
+    <line x1="${L}" x2="${W - R}" y1="${y(ATT_PASS)}" y2="${y(ATT_PASS)}" class="pass"/><text x="${W - R}" y="${y(ATT_PASS) - 6}" text-anchor="end" class="pass-t">ötiş bali ${ATT_PASS}</text>
     <polyline points="${pts}" class="line"/>
     ${s.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.ball)}" r="5" class="${p.ball >= ATT_PASS ? "ok" : "low"}"/><text x="${x(i)}" y="${y(p.ball) - 11}" text-anchor="middle" class="val">${p.ball}</text><text x="${x(i)}" y="${H - 10}" text-anchor="middle">${i + 1}-hafta</text>`).join("")}
   </svg><figcaption>Har hafta birinçi töliq attestatsiya simulyatsiyasi natijasi, 100 ballik tizimda.</figcaption></figure>`;
@@ -438,11 +368,6 @@ function pageCabinet() {
       <div><b>${p ? `${p.done} / ${p.total}` : "-"}</b>mavzu ötilgan${s ? ` (${esc(s.name)})` : ""}</div>
       <div><b>${ME.questions.filter(q => q.answer).length} / ${ME.questions.length}</b>savolingizga javob</div>
     </div>
-    ${t.metodist ? `<p class="note">Metodistingiz: <b>${esc(t.metodist)}</b>. Savollaringizga u javob beradi.</p>` : ""}
-    ${t.telegram ? "" : `<div class="weekly"><div><b>Telegram botni ulang</b><p>Topşiriqlar, eslatmalar va metodist javoblari Telegramga keladi.</p></div><a class="btn btn-firuza" href="${BOT_URL ? BOT_URL + "?start=link_" + ME.token.replace(".", "_") : "#/kabinet"}" target="_blank" rel="noopener">Botni ulaş</a></div>`}
-    ${t.login ? "" : `<form class="ask" onsubmit="event.preventDefault(); setSitePassword(this)"><b>Saytga login va parol qöying</b><p class="note">Botdan tashqari istalgan qurilmadan login-parol bilan kiriş uçun.</p>
-      <div class="adm-grid"><div class="field"><label>Login</label><input name="login" required pattern="[A-Za-z0-9._-]{3,30}" autocapitalize="none"></div><div class="field"><label>Parol</label><input name="password" type="password" required minlength="6" autocomplete="new-password"></div></div>
-      <p class="form-msg"></p><button class="btn btn-line">Saqlaş</button></form>`}
     <div class="cab-links">
       ${s ? `<a href="#/mavzular/${s.key}"><b>Mavzular</b><span>Keyingi oçiq mavzudan davom eting</span></a>` : ""}
       <a href="#/attestatsiya${s ? "/" + s.key : ""}"><b>Attestatsiya simulyatsiyasi</b><span>Haqiqiy imtihon tartibida</span></a>

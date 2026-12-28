@@ -356,7 +356,7 @@ ul.rules li + li { margin-top: 6px; }
 .field select { width: 100%; max-width: 440px; font: inherit; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
 .field select:focus { outline: none; border-color: var(--firuza); }
 .adm-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; }
-.adm-tabs { display: flex; flex-wrap: wrap; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.adm-tabs { display: flex; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
 .adm-tabs a { padding: 9px 18px; border-radius: 9px; font-weight: 600; color: var(--muted); text-decoration: none; }
 .adm-tabs a.on { background: var(--firuza); color: #fff; }
 .adm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 22px; }
@@ -474,23 +474,3 @@ a.subject { text-decoration: none; color: inherit; }
 .path span { color: var(--muted); font-size: 15px; }
 @media (max-width: 900px) { .path { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .path { grid-template-columns: 1fr; } }
-
-/* ---------- 6-bosqiç: röyxatdan ötiş, xodimlar kabineti ---------- */
-.auth-btns { display: flex; align-items: center; gap: 6px; }
-.login-link { text-decoration: none; color: var(--siyoh); font-weight: 600; padding: 9px 10px; border-radius: 8px; font-size: 15px; }
-.login-link:hover { background: var(--firuza-soft); }
-.reg-btn { background: var(--firuza); }
-@media (max-width: 1020px) { .auth-btns { display: none; } .nav .nav-mobile { display: flex; flex-direction: column; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; } }
-.invite-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.auth-form { display: grid; gap: 4px; }
-.auth-form .field input, .auth-form .field select { max-width: none; }
-.adm-who { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.adm-table.clickable tbody tr { cursor: pointer; }
-.adm-table.clickable tbody tr:hover, .adm-table.clickable tbody tr:focus { background: var(--firuza-soft); outline: none; }
-.ok-t { color: var(--firuza-deep); }
-.bad-t { color: var(--xato); }
-.adm-filters input[type=search] { font: inherit; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; min-width: 200px; }
-.pw-box { background: var(--zafaron-soft); border: 1px dashed #D9A441; border-radius: 12px; padding: 14px 18px; margin: 12px 0; }
-.pw-box code { font-size: 20px; font-weight: 700; letter-spacing: 1px; background: #fff; padding: 2px 8px; border-radius: 6px; }
-.checks { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-.checks label { font-weight: 400; display: flex; gap: 6px; align-items: center; }

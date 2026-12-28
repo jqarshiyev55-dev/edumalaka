@@ -8,8 +8,7 @@ const { refreshBank, getSubjects, getSubject, getQuestions, newSeed, testOrder, 
 const { explain } = require("../lib/ai");
 const { q, hasDb } = require("../lib/db");
 const T = require("../lib/tasks");
-const { loginUrl, teacherFromToken } = require("../lib/auth");
-const S = require("../lib/staff");
+const { loginUrl } = require("../lib/auth");
 const { sendMany } = require("../lib/notify");
 
 const BOT_COUNT = 20; // maşqda bitta testdagi savollar soni
@@ -113,10 +112,7 @@ async function handleRegistrationText(chatId, teacher, text) {
 async function finishRegistration(chatId, teacher, subjectKey) {
   const subject = getSubject(subjectKey);
   if (!subject || teacher.step !== "fan") return;
-  await q(`UPDATE teachers SET subject = $1, step = 'done',
-             metodist_id = CASE WHEN subject IS DISTINCT FROM $1 THEN NULL ELSE metodist_id END WHERE id = $2`, [subject.key, teacher.id]);
-  const fresh = await getTeacher(teacher.tg_id);
-  try { await S.matchRoster(fresh); await S.assignTeacher(fresh); } catch (e) { console.error("Biriktiriş xatosi:", e.message); }
+  await q(`UPDATE teachers SET subject = $1, step = 'done' WHERE id = $2`, [subject.key, teacher.id]);
   await send(chatId, `✅ Rahmat, ${teacher.full_name}! Siz röyxatdan ötdingiz.\n\nTuman: ${teacher.tuman}\nMaktab: ${teacher.maktab}\nFan: ${subject.name}\n\nYangi topşiriqlar şu yerga keladi.\n\n🌐 Saytda ham şu hisob bilan işlaşingiz mumkin: pastdagi «Saytga kiriş» tugmasini bosing. Natijalaringiz saqlanib boradi.`, MAIN_MENU_FOR(teacher));
 }
 
@@ -234,18 +230,6 @@ async function saveAsk(chatId, teacher, text) {
   return send(chatId, "✅ Savolingiz metodistga yuborildi. Javob şu yerga keladi. Javob boşqa öqituvçilarga ham foydali bölsa, saytdagi «Savol-javob» bölimida ham çiqadi (ismingiz körsatilmaydi).", MAIN_MENU_FOR(teacher));
 }
 
-/* ---------------- Saytda röyxatdan ötganni botga ulaş ---------------- */
-async function linkTelegram(chatId, from, code) {
-  const t = await teacherFromToken(code.replace("_", "."));
-  if (!t) return send(chatId, "Havola eskirgan. Saytdagi kabinetingizdan «Telegram botni ulaş» tugmasini qayta bosing.");
-  if (t.tg_id && String(t.tg_id) === String(from.id)) return send(chatId, "✅ Bu Telegram hisobi allaqaçon ulangan.", MAIN_MENU_FOR(t));
-  const other = await getTeacher(from.id);
-  if (other && other.step === "done" && other.id !== t.id) return send(chatId, `Bu Telegram hisobi boşqa öqituvçiga (${other.full_name}) ulangan. Administratorga murojaat qiling.`);
-  if (other && other.id !== t.id) await q(`DELETE FROM teachers WHERE id = $1`, [other.id]);
-  await q(`UPDATE teachers SET tg_id = $2, tg_username = $3 WHERE id = $1`, [t.id, from.id, from.username || null]);
-  return send(chatId, `✅ ${t.full_name}, Telegram botingiz saytdagi hisobingizga ulandi. Endi topşiriqlar, eslatmalar va metodist javoblari şu yerga keladi.`, MAIN_MENU_FOR({ ...t, tg_id: from.id }));
-}
-
 /* ---------------- Asosiy işlov ---------------- */
 async function onMessage(msg, host) {
   const chatId = msg.chat.id;
@@ -255,8 +239,6 @@ async function onMessage(msg, host) {
     return send(chatId, "Assalomu alaykum! 👋\nEdumalaka — öqituvçilar uçun test.\nHar bir javobdan keyin AI izoh beradi.\n\nFanni tanlang:", subjectsKeyboard());
   }
   if (text.startsWith("/admin")) return handleAdmin(msg);
-  const link = text.match(/^\/start link_([A-Za-z0-9_-]+)$/);
-  if (link) return linkTelegram(chatId, msg.from, link[1]);
   const teacher = await getTeacher(msg.from.id);
   if (!teacher) return startRegistration(chatId, msg.from);
   if (text === "/tahrirlash") return startRegistration(chatId, msg.from);

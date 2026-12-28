@@ -104,8 +104,6 @@ function router() {
   if (route === "topshiriq") return pageTask(arg);
   if (route === "kirish") return pageLogin(arg);
   if (route === "kabinet") return pageCabinet();
-  if (route === "royxat") return pageRegister();
-  if (route === "xodim") return pageStaff(arg, location.hash.split("/")[3]);
   if (route === "mavzular") return pageTopics(arg);
   if (route === "mavzu") return pageTopicStudy(arg, location.hash.split("/")[3]);
   if (route === "savol-javob") return pageQA();
@@ -805,7 +803,6 @@ async function sendAsk(text) {
     return;
   }
   api("/api/config").then(c => { if (c.botUsername) BOT_URL = "https://t.me/" + c.botUsername; setBotLinks(); }).catch(() => {});
-  if (!/^#\/kirish\/./.test(location.hash)) await loadMe();
-  setMeButton();
+  if (!location.hash.startsWith("#/kirish")) await loadMe();
   router();
 })();
