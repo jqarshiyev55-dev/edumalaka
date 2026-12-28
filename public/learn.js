@@ -17,13 +17,38 @@ async function loadMe() {
   } catch { /* internet yöq: keyinroq */ }
   setMeButton();
 }
+// Sarlavhadagi kiriş tugmalari: kim kirgan bölsa (xodim, administrator yoki öqituvçi), şuni körsatadi
+function whoSignedIn() {
+  if (localStorage.getItem("edumalaka_staff")) {
+    let me = {};
+    try { me = JSON.parse(localStorage.getItem("edumalaka_staff_me") || "{}"); } catch {}
+    return { href: "#/xodim", name: me.full_name || "Xodimlar kabineti", role: me.roleName || "" };
+  }
+  if (sessionStorage.getItem("edumalaka_admin")) return { href: "#/admin", name: "Admin panel", role: "" };
+  if (ME) return { href: "#/kabinet", name: ME.teacher.name, role: "" };
+  return null;
+}
+function shortName(n) { return String(n || "").split(" ").slice(0, 2).join(" "); }
+function logoutAll() {
+  localStorage.removeItem("edumalaka_staff");
+  localStorage.removeItem("edumalaka_staff_me");
+  sessionStorage.removeItem("edumalaka_admin");
+  localStorage.removeItem(LOGIN_KEY);
+  ME = null;
+  if (typeof stf !== "undefined") stf = { me: null, list: null, filter: { subject: "", tuman: "", state: "", text: "" } };
+  setMeButton();
+  location.hash = "#/";
+}
 function setMeButton() {
+  const w = whoSignedIn();
   const box = document.getElementById("auth");
-  if (box) box.innerHTML = ME
-    ? `<a class="tg-btn" href="#/kabinet">${esc(ME.teacher.name.split(" ").slice(0, 2).join(" "))}</a>`
+  if (box) box.innerHTML = w
+    ? `<a class="tg-btn" href="${w.href}" title="${esc(w.role)}">${esc(shortName(w.name))}</a><button class="login-link out-btn" onclick="logoutAll()">Çiqiş</button>`
     : `<a class="login-link" href="#/kirish">Kiriş</a><a class="tg-btn reg-btn" href="#/royxat">Röyxatdan ötiş</a>`;
   const mob = document.getElementById("navAuth");
-  if (mob) mob.innerHTML = ME ? `<a href="#/kabinet" data-route="kabinet">Kabinetim</a>` : `<a href="#/royxat" data-route="royxat">Röyxatdan ötiş</a><a href="#/kirish" data-route="kirish">Kiriş</a>`;
+  if (mob) mob.innerHTML = w
+    ? `<a href="${w.href}">${esc(w.href === "#/kabinet" ? "Kabinetim" : shortName(w.name))}</a><a href="#/" onclick="event.preventDefault(); logoutAll()">Çiqiş</a>`
+    : `<a href="#/royxat" data-route="royxat">Röyxatdan ötiş</a><a href="#/kirish" data-route="kirish">Kiriş</a>`;
 }
 async function meApi(action, body) {
   const res = await fetch("/api/me?action=" + action, { method: "POST", headers: { "Content-Type": "application/json", "x-login": ME.token }, body: JSON.stringify(body) });
@@ -450,6 +475,6 @@ function pageCabinet() {
       <a href="#/baza"><b>Test bazasi</b><span>Word va Excel'da yuklab oliş</span></a>
       <a href="#/savol-javob"><b>Metodistga savol</b><span>Tuşunmagan mavzu böyiça</span></a>
     </div>
-    <div class="start-row"><button class="btn btn-line" onclick="localStorage.removeItem(LOGIN_KEY); ME=null; setMeButton(); location.hash='#/'">Çiqiş</button></div>
+    <div class="start-row"><button class="btn btn-line" onclick="logoutAll()">Çiqiş</button></div>
   </div></div>`;
 }

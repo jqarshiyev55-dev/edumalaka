@@ -494,3 +494,19 @@ a.subject { text-decoration: none; color: inherit; }
 .pw-box code { font-size: 20px; font-weight: 700; letter-spacing: 1px; background: #fff; padding: 2px 8px; border-radius: 6px; }
 .checks { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .checks label { font-weight: 400; display: flex; gap: 6px; align-items: center; }
+
+.out-btn { background: none; border: 0; cursor: pointer; font: inherit; font-weight: 600; }
+.bank-q { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: #fff; }
+.bank-q p { margin: 6px 0; }
+.bank-q-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bank-opts { margin: 4px 0 0; padding-left: 0; list-style: none; display: grid; gap: 2px; }
+.bank-opts .right { color: var(--firuza, #0e7c7b); font-weight: 600; }
+.btn-sm { padding: 5px 10px; font-size: 14px; }
+.qedit { max-width: 760px; margin: 14px 0; }
+.qedit textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.opt-row label { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 14px; }
+.ok-box { background: var(--firuza-soft); padding: 10px 14px; border-radius: 8px; }
+.opt-row { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px; }
+.opt-row label { margin: 0; }
+.opt-row input[type=radio] { width: 18px; height: 18px; margin: 0; flex: none; }

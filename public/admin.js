@@ -160,7 +160,7 @@ function adminLogin(err) {
   app.innerHTML = `<section class="page"><div class="wrap"><div class="permit" style="max-width:520px">
     <h1>Boşqaruv sahifasi</h1>
     <p class="note">Bu sahifada öqituvçilarning şaxsiy maʼlumotlari bor. Faqat administrator kiradi.</p>
-    <form onsubmit="event.preventDefault(); sessionStorage.setItem(ADMIN_KEY, this.p.value); pageAdmin();">
+    <form onsubmit="event.preventDefault(); sessionStorage.setItem(ADMIN_KEY, this.p.value); setMeButton(); pageAdmin();">
       <div class="field"><label for="ap">Parol</label><input id="ap" name="p" type="password" autocomplete="current-password" required></div>
       ${err ? `<p class="error">${esc(err)}</p>` : ""}
       <button class="btn btn-firuza">Kiriş</button>
@@ -179,7 +179,7 @@ function adminShell(inner, tab) {
         <a href="#/admin/savollar" class="${tab === "qa" ? "on" : ""}">Savol-javob</a>
         <a href="#/admin/baza" class="${tab === "bank" ? "on" : ""}">Test bazasi</a>
       </div>
-      <button class="btn btn-line" onclick="sessionStorage.removeItem(ADMIN_KEY); location.hash='#/'">Çiqiş</button>
+      <button class="btn btn-line" onclick="logoutAll()">Çiqiş</button>
     </div>
     <div id="adm">${inner}</div>
   </div></section>`;
