@@ -1,0 +1,243 @@
+/* Edumalaka: rahbariyat va metodist kabinetlari (#/xodim). Ruxsatlar serverda tekşiriladi. */
+const STAFF_KEY = "edumalaka_staff";
+let stf = { me: null, list: null, filter: { subject: "", tuman: "", state: "", text: "" } };
+
+async function staffApi(action, body, extra = "") {
+  const h = { "Content-Type": "application/json" };
+  const tok = localStorage.getItem(STAFF_KEY);
+  if (tok) h["x-staff"] = tok; else if (sessionStorage.getItem("edumalaka_admin")) h["x-admin-password"] = sessionStorage.getItem("edumalaka_admin");
+  const res = await fetch(`/api/staff?action=${action}${extra}`, { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined });
+  if (res.status === 401 && action !== "login") { localStorage.removeItem(STAFF_KEY); staffLogin("Kiriş muddati tugagan. Qayta kiring."); throw new Error("401"); }
+  if (action === "xlsx" && res.ok) return res.blob();
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+  return data;
+}
+const staffSignedIn = () => !!(localStorage.getItem(STAFF_KEY) || sessionStorage.getItem("edumalaka_admin"));
+
+function pageStaff(arg, arg2) {
+  document.body.classList.remove("in-hall");
+  if (!staffSignedIn()) return staffLogin();
+  if (arg === "oqituvchilar") return staffTeachers();
+  if (arg === "oqituvchi") return staffTeacher(Number(arg2));
+  if (arg === "savollar") return staffQA();
+  if (arg === "royxat") return staffRoster();
+  return staffOverview();
+}
+
+function staffLogin(err) {
+  app.innerHTML = `<section class="page"><div class="wrap"><div class="permit" style="max-width:520px">
+    <h1>Xodimlar kabineti</h1>
+    <p class="note">Rahbariyat va metodistlar uçun. Login va parolni administrator beradi.</p>
+    <form onsubmit="event.preventDefault(); staffDoLogin(this)">
+      <div class="field"><label for="sl">Login</label><input id="sl" name="login" autocomplete="username" autocapitalize="none" required></div>
+      <div class="field"><label for="sp">Parol</label><input id="sp" name="password" type="password" autocomplete="current-password" required></div>
+      <p id="slmsg" class="error">${err ? esc(err) : ""}</p>
+      <button class="btn btn-firuza">Kiriş</button>
+    </form>
+    <p class="note">Parolni unutgan bölsangiz, administratorga murojaat qiling: u yangi parol beradi.</p>
+  </div></div></section>`;
+}
+async function staffDoLogin(f) {
+  const msg = document.getElementById("slmsg");
+  msg.textContent = "";
+  try {
+    const d = await staffApi("login", { login: f.login.value, password: f.password.value });
+    localStorage.setItem(STAFF_KEY, d.token);
+    pageStaff();
+  } catch (e) { msg.textContent = e.message; }
+}
+function staffLogout() { localStorage.removeItem(STAFF_KEY); stf = { me: null, list: null, filter: { subject: "", tuman: "", state: "", text: "" } }; location.hash = "#/"; }
+
+function staffShell(inner, tab) {
+  const me = stf.me || { roleName: "", full_name: "" };
+  const isM = me.role === "metodist";
+  app.innerHTML = `<section class="page admin"><div class="wrap">
+    <div class="adm-top">
+      <div class="adm-tabs">
+        <a href="#/xodim" class="${tab === "home" ? "on" : ""}">Umumiy holat</a>
+        <a href="#/xodim/oqituvchilar" class="${tab === "teachers" ? "on" : ""}">${isM ? "Mening öqituvçilarim" : "Öqituvçilar"}</a>
+        ${me.role === "rahbar" ? "" : `<a href="#/xodim/savollar" class="${tab === "qa" ? "on" : ""}">Savollar</a>`}
+        ${isM ? "" : `<a href="#/xodim/royxat" class="${tab === "roster" ? "on" : ""}">Röyxatdan ötmaganlar</a>`}
+      </div>
+      <div class="adm-who"><span class="note">${esc(me.roleName || "")}</span> <b>${esc(me.full_name || "")}</b>
+        ${me.role === "admin" ? `<a class="btn btn-line" href="#/admin">Admin panel</a>` : `<button class="btn btn-line" onclick="staffLogout()">Çiqiş</button>`}</div>
+    </div>
+    <div id="stf">${inner}</div>
+  </div></section>`;
+}
+async function ensureMe() {
+  if (!stf.me) stf.me = (await staffApi("overview")).me;
+}
+const loadingHTML = `<p class="loading">Yuklanmoqda…</p>`;
+function errBox(e) { if (e.message !== "401") { const b = document.getElementById("stf") || app; b.innerHTML = `<p class="error">${esc(e.message)}</p>`; } }
+
+/* ---------- Umumiy holat ---------- */
+async function staffOverview() {
+  staffShell(loadingHTML, "home");
+  let d;
+  try { d = await staffApi("overview"); stf.me = d.me; } catch (e) { return errBox(e); }
+  staffShell("", "home");
+  const t = d.total;
+  const pct = (a, b) => b ? Math.round((a * 100) / b) : 0;
+  const table = (title, rows, first) => rows.length ? `<p class="label">${title}</p><div class="table-scroll"><table class="adm-table">
+    <thead><tr><th>${first}</th><th>Öqituvçi</th><th>Faol (7 kun)</th><th>Bu hafta sinov</th><th>Örtaça ball</th><th>55+ ball</th><th>Ösgan</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.teachers}</td><td>${r.active7}</td><td>${r.weekDone} (${pct(r.weekDone, r.teachers)}%)</td>
+      <td><b>${r.avgAtt ?? "—"}</b></td><td>${r.passing} / ${r.withAtt}</td><td>${r.growing}</td></tr>`).join("")}</tbody></table></div>` : "";
+  document.getElementById("stf").innerHTML = `
+    <div class="page-title"><h1>${d.me.role === "metodist" ? "Mening öqituvçilarim" : "Umumiy holat"}</h1>
+      <p>${d.me.role === "metodist" ? `Sizga biriktirilgan öqituvçilar: ${(d.me.subjects || []).map(subjName).join(", ")}.` : d.me.role === "rahbar" ? "Rahbariyat kabineti: barça körsatkiçlar, faqat köriş uçun." : "Administrator körinişi."} «Ball» — oxirgi töliq attestatsiya simulyatsiyasi natijasi (100 ballik, ötiş 55).</p></div>
+    <div class="adm-stats">
+      <div><b>${t.teachers}</b><span>öqituvçi</span></div>
+      <div><b>${t.active7}</b><span>oxirgi 7 kunda faol</span></div>
+      <div><b>${t.weekDone}</b><span>bu hafta sinov topşirdi</span></div>
+      <div><b>${t.avgAtt ?? "—"}</b><span>örtaça ball</span></div>
+      <div class="p"><b>${t.passing}</b><span>55 va undan yuqori (${t.withAtt} tadan)</span></div>
+      <div><b>${t.growing}</b><span>oldingi sinovga nisbatan ösgan</span></div>
+    </div>
+    ${d.roster ? `<div class="weekly"><div><b>Attestatsiyadan ötmagan öqituvçilar röyxati</b><p>Röyxatda ${d.roster.total} ta, ulardan röyxatdan ötgan ${d.roster.matched} ta, hali ötmagan <b>${d.roster.total - d.roster.matched}</b> ta.</p></div><a class="btn btn-line" href="#/xodim/royxat">Röyxatdan ötmaganlar</a></div>` : ""}
+    ${d.unassigned ? `<p class="adm-warn">${d.unassigned} ta öqituvçi metodistga biriktirilmagan: ularning fani böyiça faol metodist yöq.</p>` : ""}
+    ${d.openQa ? `<p class="adm-warn">Javob kutayotgan savollar: <b>${d.openQa}</b>. ${d.me.role === "rahbar" ? "" : `<a href="#/xodim/savollar">Javob beriş</a>`}</p>` : ""}
+    ${table("Fanlar böyiça", d.bySubject, "Fan")}
+    ${d.byMetodist ? table("Metodistlar böyiça", d.byMetodist, "Metodist") : ""}
+    ${table("Tumanlar böyiça", d.byTuman, "Tuman")}`;
+}
+
+/* ---------- Öqituvçilar röyxati ---------- */
+async function staffTeachers() {
+  staffShell(loadingHTML, "teachers");
+  try { await ensureMe(); const d = await staffApi("teachers"); stf.list = d.teachers; stf.metodists = d.metodists; } catch (e) { return errBox(e); }
+  staffShell("", "teachers");
+  drawStaffTeachers();
+}
+const ST_STATES = { low: "55 balldan past", noweek: "Bu hafta sinov topşirmagan", idle: "7 kundan beri faol emas", none: "Hali sinov topşirmagan", qa: "Javobsiz savoli bor" };
+function drawStaffTeachers() {
+  const f = stf.filter, rows = stf.list;
+  const week = Date.now() - 7 * 86400000;
+  const test = { low: r => r.last_att !== null && r.last_att < 55, noweek: r => !r.week_done, idle: r => !r.last_active || new Date(r.last_active).getTime() < week, none: r => r.last_att === null, qa: r => r.open_qa > 0 };
+  const tx = f.text.trim().toLowerCase();
+  const shown = rows.filter(r => (!f.subject || r.subject === f.subject) && (!f.tuman || r.tuman === f.tuman) && (!f.state || test[f.state](r)) && (!tx || (r.full_name + " " + r.maktab).toLowerCase().includes(tx)));
+  const uniq = (k) => [...new Set(rows.map(r => r[k]).filter(Boolean))].sort();
+  const trend = (r) => r.last_att === null ? `<span class="note">—</span>` : `<b class="${r.last_att >= 55 ? "ok-t" : "bad-t"}">${r.last_att}</b>${r.prev_att !== null ? ` <span class="note">${r.last_att > r.prev_att ? "▲" : r.last_att < r.prev_att ? "▼" : "="} ${r.prev_att}</span>` : ""}`;
+  document.getElementById("stf").innerHTML = `
+    <div class="adm-actions">
+      <button class="btn btn-firuza" onclick="staffXlsx()">Excel'ga yuklab oliş</button>
+      <span class="note">${shown.length} / ${rows.length} ta öqituvçi</span>
+    </div>
+    <div class="adm-filters">
+      <input type="search" placeholder="Ism yoki maktab" value="${esc(f.text)}" oninput="stf.filter.text=this.value; drawStaffTeachers(); this.focus(); this.setSelectionRange(this.value.length,this.value.length)" aria-label="Qidiriş">
+      <select onchange="stf.filter.subject=this.value; drawStaffTeachers()"><option value="">Barça fanlar</option>${uniq("subject").map(k => `<option value="${k}" ${f.subject === k ? "selected" : ""}>${esc(subjName(k))}</option>`).join("")}</select>
+      <select onchange="stf.filter.tuman=this.value; drawStaffTeachers()"><option value="">Barça tumanlar</option>${uniq("tuman").map(v => `<option ${f.tuman === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
+      <select onchange="stf.filter.state=this.value; drawStaffTeachers()"><option value="">Barça holatlar</option>${Object.entries(ST_STATES).map(([k, v]) => `<option value="${k}" ${f.state === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+    </div>
+    <div class="table-scroll"><table class="adm-table clickable">
+      <thead><tr><th>F.I.Ş</th><th>Tuman, maktab</th><th>Fan</th>${stf.me.role === "metodist" ? "" : "<th>Metodist</th>"}<th>Oxirgi ball</th><th>Bu hafta</th><th>Mavzular</th><th>Faollik</th></tr></thead>
+      <tbody>${shown.map(r => `<tr onclick="location.hash='#/xodim/oqituvchi/${r.id}'" tabindex="0" onkeydown="if(event.key==='Enter')location.hash='#/xodim/oqituvchi/${r.id}'">
+        <td><b>${esc(r.full_name)}</b>${r.open_qa ? ` <span class="st st-started">❓ ${r.open_qa}</span>` : ""}${r.phone ? `<br><span class="note">${esc(r.phone)}</span>` : ""}</td>
+        <td>${esc(r.tuman || "")}<br><span class="note">${esc(r.maktab || "")}</span></td>
+        <td>${esc(subjName(r.subject))}</td>
+        ${stf.me.role === "metodist" ? "" : `<td>${r.metodist ? esc(r.metodist) : `<span class="note">biriktirilmagan</span>`}</td>`}
+        <td>${trend(r)}</td>
+        <td>${r.week_done ? `<span class="st st-passed">topşirdi</span>` : `<span class="st">yöq</span>`}</td>
+        <td>${r.topics_passed}</td>
+        <td><span class="note">${r.last_active ? fmtDate(new Date(r.last_active).getTime()) : "hali yöq"}</span></td>
+      </tr>`).join("") || `<tr><td colspan="8" class="note">Bu tanlov böyiça öqituvçi yöq</td></tr>`}</tbody>
+    </table></div>`;
+}
+async function staffXlsx() {
+  try {
+    const blob = await staffApi("xlsx");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "oqituvchilar.xlsx"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } catch (e) { if (e.message !== "401") alert(e.message); }
+}
+
+/* ---------- Bitta öqituvçi ---------- */
+async function staffTeacher(id) {
+  staffShell(loadingHTML, "teachers");
+  let d;
+  try { await ensureMe(); d = await staffApi("teacher", null, "&id=" + id); } catch (e) { staffShell("", "teachers"); return errBox(e); }
+  staffShell("", "teachers");
+  const t = d.teacher, s = subjectByKey(t.subject);
+  const pctR = r => Math.round((r.score * 100) / r.total);
+  const topicRows = s ? s.topics.map((tp, i) => {
+    const list = d.results.filter(r => r.mode === "topic" && r.subject === s.key && r.topic === tp.name);
+    const passed = list.some(r => pctR(r) >= PASS_PCT);
+    let fails = 0; for (const r of list) { if (pctR(r) >= PASS_PCT) break; fails++; }
+    return `<li class="${passed ? "passed" : list.length ? "open" : "locked"}"><span class="step">${passed ? "✓" : i + 1}</span>
+      <div class="body"><b>${esc(tp.name)}</b><span class="note">${passed ? `Ötilgan, eng yaxşi ${Math.max(...list.map(pctR))}%` : list.length ? `${list.length} uriniş, eng yaxşi ${Math.max(...list.map(pctR))}%` : "Hali topşirilmagan"}</span>
+      ${fails >= 2 ? `<span class="warn">Ketma-ket ${fails} marta ötolmadi: metodik yordam kerak</span>` : ""}</div></li>`;
+  }).join("") : "";
+  const canAct = stf.me.role !== "rahbar";
+  document.getElementById("stf").innerHTML = `
+    <p><a href="#/xodim/oqituvchilar">← Öqituvçilar</a></p>
+    <div class="page-title"><h1>${esc(t.full_name)}</h1><p>${esc(t.tuman || "")}, ${esc(t.maktab || "")}, ${esc(subjName(t.subject))}${t.phone ? `, ${esc(t.phone)}` : ""}${t.tg_username ? `, <a href="https://t.me/${esc(t.tg_username)}" target="_blank" rel="noopener">@${esc(t.tg_username)}</a>` : ""}${t.metodist && stf.me.role !== "metodist" ? `. Metodist: ${esc(t.metodist)}` : ""}</p>
+      ${t.roster_note ? `<p class="note">Röyxatdagi izoh: ${esc(t.roster_note)}</p>` : ""}</div>
+    <div class="adm-stats">
+      <div><b>${t.last_att ?? "—"}</b><span>oxirgi sinov bali${t.prev_att !== null ? `, oldingisi ${t.prev_att}` : ""}</span></div>
+      <div><b>${t.att_count}</b><span>töliq simulyatsiya</span></div>
+      <div><b>${t.topics_passed}${s ? " / " + s.topics.length : ""}</b><span>ötilgan mavzu</span></div>
+      <div><b>${t.week_done ? "ha" : "yöq"}</b><span>bu hafta sinov</span></div>
+    </div>
+    <p class="label">Haftalik sinov ballari</p>
+    ${weeklyChart(d.results)}
+    ${canAct ? `<p class="label">Metodik yordam</p>
+    <form class="ask" onsubmit="event.preventDefault(); staffNote(${t.id}, this)">
+      <div class="field"><label for="nt">Öqituvçiga xabar (Telegram bot orqali boradi)</label><textarea id="nt" name="text" rows="3" required placeholder="Masalan: «Sanoq sistemalari» mavzusini qayta körib çiqing, 2-misolga eʼtibor bering..."></textarea></div>
+      <p id="ntmsg" class="note"></p><button class="btn btn-firuza">Yuboriş</button>
+    </form>` : ""}
+    ${d.notes.length ? `<div class="qa-list">${d.notes.map(n => `<div class="qa-item"><span class="note">${esc(n.author || "Administrator")}, ${fmtDate(new Date(n.created_at).getTime())}</span><p style="margin:4px 0 0">${esc(n.text).replace(/\n/g, "<br>")}</p></div>`).join("")}</div>` : ""}
+    ${s ? `<p class="label">Mavzular (${esc(s.name)})</p><ol class="ladder">${topicRows}</ol>` : ""}
+    ${d.qa.length ? `<p class="label">Savollari</p><div class="qa-list">${d.qa.map(qaItem).join("")}</div>` : ""}
+    ${d.tasks.length ? `<p class="label">Topşiriqlar</p><div class="table-scroll"><table class="adm-table"><thead><tr><th>Topşiriq</th><th>Muddat</th><th>Natija</th></tr></thead>
+      <tbody>${d.tasks.map(x => `<tr><td>${esc(x.title)}</td><td>${fmtDay(x.deadline)}</td><td>${x.status === "done" ? `${x.score}/${x.total} (${Math.round(x.score * 100 / x.total)}%)` : "bajarilmagan"}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    <p class="label">Oxirgi natijalar</p>
+    <div class="table-scroll"><table class="hist"><thead><tr><th>Sana</th><th>Tur</th><th>Natija</th></tr></thead>
+      <tbody>${d.results.slice(0, 30).map(r => `<tr><td>${fmtDate(r.date)}</td><td>${MODE_NAMES[r.mode] || r.mode}${r.topic ? `<br><span class="note">${esc(r.topic)}</span>` : ""}</td><td><b>${r.score} / ${r.total}</b> (${pctR(r)}%)</td></tr>`).join("") || `<tr><td colspan="3" class="note">Hali natija yöq</td></tr>`}</tbody></table></div>`;
+}
+async function staffNote(id, f) {
+  const msg = document.getElementById("ntmsg");
+  msg.className = "note"; msg.textContent = "Yuborilmoqda…";
+  try { const r = await staffApi("note", { teacher_id: id, text: f.text.value }); msg.textContent = r.sent ? "✅ Yuborildi" : "Saqlandi, lekin bot xabarni yetkaza olmadi (öqituvçi botni töxtatgan bölişi mumkin)"; setTimeout(() => staffTeacher(id), 1200); }
+  catch (e) { msg.className = "error"; msg.textContent = e.message; }
+}
+
+/* ---------- Savollar (metodist) ---------- */
+async function staffQA() {
+  staffShell(loadingHTML, "qa");
+  let d;
+  try { await ensureMe(); d = await staffApi("qa"); } catch (e) { return errBox(e); }
+  staffShell("", "qa");
+  const open = d.items.filter(x => !x.answer), done = d.items.filter(x => x.answer);
+  document.getElementById("stf").innerHTML = `
+    <div class="page-title"><h1>Savollar</h1><p>Öqituvçilaringiz saytdan yoki botdan yozgan savollar. Javobingizni bot öqituvçiga yuboradi.</p></div>
+    <p class="label">Javob kutayotganlar: ${open.length}</p>
+    <div class="qa-list">${open.map(x => `<div class="qa-item">
+      <p class="note">${esc(subjName(x.subject) || "Umumiy")}${x.topic ? ", " + esc(x.topic) : ""} · ${esc(x.full_name || "")}</p>
+      <p><b>${esc(x.question)}</b></p>
+      <form onsubmit="event.preventDefault(); staffAnswer(${x.id}, this)">
+        <div class="field"><textarea name="answer" rows="3" required placeholder="Javobingiz"></textarea></div>
+        <label class="note"><input type="checkbox" name="pub" checked> Hammaga körsatiş (ismsiz)</label>
+        <div class="adm-actions" style="margin:8px 0 0"><button class="btn btn-firuza">Javob yuboriş</button></div>
+      </form></div>`).join("") || `<div class="empty"><p>Hozirça javob kutayotgan savol yöq.</p></div>`}</div>
+    <p class="label">Javob berilganlar: ${done.length}</p>
+    <div class="qa-list">${done.map(x => `<details class="qa-item"><summary><span class="note">${esc(subjName(x.subject) || "Umumiy")} · ${esc(x.full_name || "")}</span>${esc(x.question)}</summary><div class="ans"><p>${esc(x.answer).replace(/\n/g, "<br>")}</p></div></details>`).join("")}</div>`;
+}
+async function staffAnswer(id, f) {
+  const b = f.querySelector("button"); b.disabled = true; b.textContent = "Yuborilmoqda…";
+  try { await staffApi("qa_answer", { id, answer: f.answer.value, is_public: f.pub.checked }); staffQA(); }
+  catch (e) { b.disabled = false; b.textContent = "Javob yuboriş"; if (e.message !== "401") alert(e.message); }
+}
+
+/* ---------- Botga kirmaganlar (rahbariyat, admin) ---------- */
+async function staffRoster() {
+  staffShell(loadingHTML, "roster");
+  let d;
+  try { await ensureMe(); d = await staffApi("unregistered"); } catch (e) { return errBox(e); }
+  staffShell("", "roster");
+  document.getElementById("stf").innerHTML = `
+    <div class="page-title"><h1>Hali röyxatdan ötmaganlar</h1><p>Attestatsiyadan ötmagan öqituvçilar röyxatidagi, lekin saytda yoki botda hali röyxatdan ötmaganlar: ${d.items.length} ta. Ular ism-familiyasini röyxatdagidek kiritib röyxatdan ötsa, avtomatik moslanadi.</p></div>
+    <div class="table-scroll"><table class="adm-table"><thead><tr><th>№</th><th>F.I.Ş</th><th>Tuman</th><th>Maktab</th><th>Fan</th><th>Telefon</th></tr></thead>
+    <tbody>${d.items.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.full_name)}</td><td>${esc(r.tuman || "")}</td><td>${esc(r.maktab || "")}</td><td>${esc(subjName(r.subject) || "")}</td><td>${esc(r.phone || "")}</td></tr>`).join("") || `<tr><td colspan="6" class="note">Hamma botga kirgan yoki röyxat hali yuklanmagan</td></tr>`}</tbody></table></div>`;
+}
+function subjName(k) { const s = subjectByKey(k); return s ? s.name : (k || ""); }

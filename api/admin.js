@@ -5,6 +5,7 @@ const { q, hasDb } = require("../lib/db");
 const T = require("../lib/tasks");
 const { refreshBank, getSubject, getSubjects, getQuestions, fileQuestions } = require("../lib/questions");
 const { sendMany } = require("../lib/notify");
+const S = require("../lib/staff");
 
 function authorized(req) {
   const real = process.env.ADMIN_PASSWORD || "";
@@ -72,7 +73,8 @@ async function remind(id) {
 }
 
 async function teachers() {
-  return q(`SELECT id, full_name, tuman, maktab, subject, tg_username, step, created_at FROM teachers ORDER BY tuman, maktab, full_name`);
+  return q(`SELECT t.id, t.full_name, t.tuman, t.maktab, t.subject, t.tg_username, t.step, t.created_at, t.metodist_id, m.full_name AS metodist, t.login, (t.tg_id IS NOT NULL) AS telegram
+             FROM teachers t LEFT JOIN staff m ON m.id = t.metodist_id ORDER BY t.tuman, t.maktab, t.full_name`);
 }
 
 async function xlsxStatus(id) {
@@ -187,6 +189,99 @@ async function upload(body) {
   return { added: rows.length, skipped, errors: errors.slice(0, 50), errorCount: errors.length, bySubject: by, bank: await bankInfo() };
 }
 
+/* ---------- Xodimlar (rahbariyat, metodistlar) ---------- */
+async function staffList() {
+  const rows = await q(`SELECT s.*, (SELECT count(*)::int FROM teachers t WHERE t.metodist_id = s.id) AS teachers FROM staff s ORDER BY s.role, s.full_name`);
+  return rows.map((r) => ({ ...S.publicStaff(r), teachers: r.teachers }));
+}
+async function staffCreate(body) {
+  const login = String(body.login || "").trim().toLowerCase();
+  if (!/^[a-z0-9._-]{3,30}$/.test(login)) throw new Error("Login 3–30 ta lotin harfi, raqam, nuqta yoki çiziqça bölsin");
+  const name = String(body.full_name || "").trim().slice(0, 120);
+  if (name.length < 3) throw new Error("F.I.Ş ni yozing");
+  const role = body.role === "rahbar" ? "rahbar" : "metodist";
+  const subjects = role === "metodist" ? [].concat(body.subjects || []).filter((k) => getSubject(k)) : [];
+  if (role === "metodist" && !subjects.length) throw new Error("Metodist uçun kamida bitta fan tanlang");
+  const password = S.newPassword();
+  try {
+    const [r] = await q(`INSERT INTO staff (login, pass_hash, full_name, role, subjects) VALUES ($1,$2,$3,$4,$5) RETURNING *`,
+      [login, S.hashPassword(password), name, role, subjects]);
+    return { staff: S.publicStaff(r), password };
+  } catch (e) {
+    if (e.code === "23505") throw new Error("Bu login band. Boşqasini tanlang");
+    throw e;
+  }
+}
+async function staffReset(id) {
+  const password = S.newPassword();
+  const [r] = await q(`UPDATE staff SET pass_hash = $2, token_ver = token_ver + 1, failed = 0, locked_until = NULL WHERE id = $1 RETURNING *`, [id, S.hashPassword(password)]);
+  if (!r) throw new Error("Xodim topilmadi");
+  return { staff: S.publicStaff(r), password };
+}
+async function staffUpdate(body) {
+  const id = Number(body.id);
+  const subjects = [].concat(body.subjects || []).filter((k) => getSubject(k));
+  const [r] = await q(`UPDATE staff SET active = $2, subjects = CASE WHEN role = 'metodist' THEN $3::text[] ELSE subjects END,
+                        token_ver = CASE WHEN $2 THEN token_ver ELSE token_ver + 1 END WHERE id = $1 RETURNING *`,
+    [id, body.active !== false, subjects]);
+  if (!r) throw new Error("Xodim topilmadi");
+  // Faoliyati töxtatilgan yoki fani olib taşlangan metodistning öqituvçilari boşqalarga taqsimlanadi
+  await q(`UPDATE teachers SET metodist_id = NULL WHERE metodist_id = $1 AND (NOT $2 OR NOT (subject = ANY($3::text[])))`, [id, r.active, r.subjects]);
+  await S.assignAll();
+  return S.publicStaff(r);
+}
+async function setMetodist(body) {
+  const tid = Number(body.teacher_id), mid = body.metodist_id ? Number(body.metodist_id) : null;
+  if (mid) {
+    const [m] = await q(`SELECT id FROM staff WHERE id = $1 AND role = 'metodist'`, [mid]);
+    if (!m) throw new Error("Metodist topilmadi");
+  }
+  await q(`UPDATE teachers SET metodist_id = $2 WHERE id = $1`, [tid, mid]);
+  return { ok: true };
+}
+
+/* ---------- Röyxat: attestatsiyadan ötmagan öqituvçilar (Excel) ---------- */
+async function rosterUpload(body) {
+  const buf = Buffer.from(String(body.file || ""), "base64");
+  const wb = new ExcelJS.Workbook();
+  try { await wb.xlsx.load(buf); } catch { throw new Error("Bu fayl Excel (.xlsx) emas"); }
+  const subjects = getSubjects();
+  const byName = {};
+  subjects.forEach((s) => { byName[S.norm(s.name)] = s.key; byName[s.key] = s.key; byName[S.norm(s.name.split(" ")[0])] = byName[S.norm(s.name.split(" ")[0])] || s.key; });
+  const existing = new Set((await q(`SELECT full_name, subject FROM roster`)).map((r) => S.norm(r.full_name) + "|" + (r.subject || "")));
+  const rows = [], errors = [];
+  wb.worksheets.forEach((ws) => {
+    if (/^y[öo]riqnoma$/i.test(ws.name.trim())) return;
+    ws.eachRow((row, n) => {
+      if (n === 1) return;
+      const c = [1, 2, 3, 4, 5, 6].map((k) => cellText(row.getCell(k)));
+      const [name, tuman, maktab, fan, phone, note] = c;
+      if (!name) return;
+      const key = fan ? byName[S.norm(fan)] : null;
+      if (fan && !key) errors.push(`${ws.name}, ${n}-qator: fan tanilmadi («${fan}»), fansiz saqlandi`);
+      const id = S.norm(name) + "|" + (key || "");
+      if (existing.has(id)) return;
+      existing.add(id);
+      rows.push([name.slice(0, 120), tuman || null, maktab || null, key || null, phone || null, note || null]);
+    });
+  });
+  for (let i = 0; i < rows.length; i += 200) {
+    const part = rows.slice(i, i + 200);
+    const vals = part.map((_, k) => `($${k * 6 + 1},$${k * 6 + 2},$${k * 6 + 3},$${k * 6 + 4},$${k * 6 + 5},$${k * 6 + 6})`).join(",");
+    await q(`INSERT INTO roster (full_name, tuman, maktab, subject, phone, note) VALUES ${vals}`, part.flat());
+  }
+  const matched = await S.matchAll();
+  return { added: rows.length, matched, errors: errors.slice(0, 50), errorCount: errors.length };
+}
+async function rosterTemplate() {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Röyxat");
+  ws.addRow(["F.I.Ş", "Tuman", "Maktab", "Fan", "Telefon", "Izoh"]).font = { bold: true };
+  ws.addRow(["Karimova Dilnoza Rustamovna", "Çilonzor tumani", "45-maktab", "Matematika", "+998 90 123 45 67", "2026 kuz: 48 ball"]);
+  [34, 22, 14, 18, 18, 24].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+  return Buffer.from(await wb.xlsx.writeBuffer());
+}
+
 async function qaList() {
   return q(`SELECT qa.*, t.full_name, t.tuman, t.maktab FROM qa LEFT JOIN teachers t ON t.id = qa.teacher_id
              ORDER BY (qa.answer IS NULL) DESC, qa.created_at DESC LIMIT 300`);
@@ -238,6 +333,12 @@ module.exports = async (req, res) => {
       res.setHeader("Content-Disposition", 'attachment; filename="savollar-shablon.xlsx"');
       return res.status(200).send(await template());
     }
+    if (action === "staff") return res.json({ staff: await staffList(), subjects: getSubjects().map((x) => ({ key: x.key, name: x.name })) });
+    if (action === "roster_template") {
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", 'attachment; filename="royxat-shablon.xlsx"');
+      return res.status(200).send(await rosterTemplate());
+    }
     if (action === "qa") return res.json({ items: await qaList(), stats: await topicStats() });
     if (action === "xlsx" || action === "teachers_xlsx") {
       const f = action === "xlsx" ? await xlsxStatus(Number(req.query.id)) : await xlsxTeachers();
@@ -247,6 +348,21 @@ module.exports = async (req, res) => {
     }
     if (req.method !== "POST") return res.status(405).json({ error: "POST kerak" });
     if (action === "create") return res.json(await create(body));
+    if (action === "staff_create") return res.json(await staffCreate(body));
+    if (action === "staff_reset") return res.json(await staffReset(Number(body.id)));
+    if (action === "staff_update") return res.json(await staffUpdate(body));
+    if (action === "staff_delete") { await q(`DELETE FROM staff WHERE id = $1`, [Number(body.id)]); await S.assignAll(); return res.json({ ok: true }); }
+    if (action === "teacher_reset") {
+      const id = Number(body.id), password = S.newPassword();
+      const [t] = await q(`UPDATE teachers SET login = coalesce(login, 'oqituvchi' || id), pass_hash = $2, token_ver = token_ver + 1, failed = 0, locked_until = NULL
+                           WHERE id = $1 RETURNING login, full_name`, [id, S.hashPassword(password)]);
+      if (!t) throw new Error("Öqituvçi topilmadi");
+      return res.json({ ...t, password });
+    }
+    if (action === "assign_all") return res.json(await S.assignAll());
+    if (action === "set_metodist") return res.json(await setMetodist(body));
+    if (action === "roster_upload") return res.json(await rosterUpload(body));
+    if (action === "roster_clear") { await q(`DELETE FROM roster`); return res.json({ ok: true }); }
     if (action === "upload") return res.json(await upload(body));
     if (action === "bank_clear") {
       await q(`DELETE FROM bank_questions WHERE subject = $1`, [String(body.subject || "")]);
