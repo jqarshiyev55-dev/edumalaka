@@ -240,3 +240,11 @@ data/questions.json   — savollar bazasi
 - Parolni tiklaş: «Parolni unutdingizmi?» → Telegram botga kod keladi. 30 kunda 3 martagaça. Undan keyin bot orqali kiriş yoki administrator admin panelda yangi parol beradi.
 - Xodimlarni Excel röyxatdan qöşiş: Admin → Xodimlar → «Excel röyxatdan bir yöla qöşiş». Vaqtinçalik parollar bir marta CSV faylda beriladi.
 - 13 ta yangi fan qöşildi (savollari hali yöq).
+
+## 15-bosqiç: jadvalli va rasmli savollar
+
+- Metodistlar savollarni `test-shabloni.docx` shabloni böyiça tayyorlaydi (saytda: Test bazasi → «Word shablon», yoki `/test-shabloni.docx`). Shablondagi «NAMUNA» qismi yuklanmaydi, faqat «TEST SAVOLLARI» dan keyingi savollar olinadi.
+- Savol içidagi jadval, rasm (PNG/JPG), rasm osti yozuvi va qalin sözlar saytga köçiriladi. Rasmlar yuklaşdan oldin brauzerning özida kiçraytiriladi.
+- Töğri javob: har savol ostida «Javob: B» yoki fayl oxirida «Savol № | Javob» jadvali.
+- Bitta faylning hajmi rasmlar kiçraytirilgandan keyin 3 MB gaça. Rasmli savollar köp bölsa, faylni 2–3 qismga böling.
+- Bot rasmli savolda «rasm saytda» deb yozadi. Test bazasini Wordda yuklab olganda jadval va rasmlar ham çiqadi.

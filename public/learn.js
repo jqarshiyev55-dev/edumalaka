@@ -382,7 +382,7 @@ async function pageTopicStudy(subj, idx) {
     <div class="page-title"><h1>${esc(st.t.name)}</h1><p>Mavzu darslari keyinroq qöşiladi. Hozirça mavzu savollarini töğri javoblari bilan öqing va tuşunmaganingizga AI izohini oçing.</p></div>
     ${st.fails >= 2 ? `<div class="weekly"><div><b>Mavzuni qayta öqing</b><p>Bu mavzu ketma-ket ${st.fails} marta ötilmadi. Har bir savolni izohi bilan körib çiqing. Tuşunmagan joyingizni metodistdan söğang.</p></div><a class="btn btn-line" href="#/savol-javob" onclick="prefillAsk('${subj}', ${idx})">Metodistga savol</a></div>` : ""}
     <div class="review">${data.questions.map((x, k) => `<div class="review-item">
-      <p class="q-text">${k + 1}. ${esc(x.q)}</p>${qImg(x)}
+      ${qBody(x, `${k + 1}. `)}
       <ul class="opts-study">${x.options.map((o, j) => `<li class="${j === x.answer ? "right" : ""}">${LETTERS[j]}) ${esc(o)}${j === x.answer ? " ✔" : ""}</li>`).join("")}</ul>
       <div id="st-${k}"><button class="btn btn-line" onclick="studyExplain('${subj}', ${x.id}, ${x.answer}, ${k})">AI izohi</button></div>
     </div>`).join("")}</div>

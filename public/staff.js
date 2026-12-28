@@ -292,8 +292,8 @@ function drawStaffBank() {
       <p>Savollarni tahrirlang yoki yangi savol qöşing. Özgariş bir daqiqa içida sayt va botda körinadi. Oldin işlangan testlar natijalari özgarmaydi.</p></div>
     ${stf.me.role === "baza" || stf.me.role === "admin" ? `<details class="adm-new" open><summary>Word yoki PDF fayldan savollar yuklaş</summary>
       <p class="note">Fayl tanlangan fan (${esc(subjName(b.subject))}) uçun yuklanadi. Avval nima öqilgani körsatiladi, saqlaşni özingiz tasdiqlaysiz.
-        Savol raqam bilan, variantlar A) B) C) D) bilan, töğri javob «Javob: B», * belgisi yoki qalin harf bilan belgilansa yaxşi öqiladi.
-        <a href="#" onclick="event.preventDefault(); staffTemplate()">Word shablonni yuklab oliş</a>. Jadval körinişidagi fayl ham böladi.</p>
+        Eng yaxşisi <a href="#" onclick="event.preventDefault(); staffTemplate()">Word shablon</a> böyiça tayyorlangan fayl: savol raqam bilan, variantlar A) B) C) D), har savol ostida «Javob: B».
+        Savol içidagi jadval, rasm va rasm osti yozuvi ham köçiriladi. Javoblar fayl oxirida «Savol № | Javob» jadvali bölsa ham böladi.</p>
       <input type="file" accept=".docx,.pdf" onchange="staffBankParse(this)"> <span id="upmsg" class="note"></span>
       <p class="note">Skaner qilingan (rasm körinişidagi) PDF öqilmaydi: undagi matnni Wordda yozib yuklang.</p>
     </details>` : ""}
@@ -315,7 +315,7 @@ function drawBankList() {
     <div class="bank-q">
       <div class="bank-q-head"><span class="note">№${x.idx + 1}${x.topic ? " · " + esc(x.topic) : ""}</span>
         <button class="btn btn-line btn-sm" onclick="bankForm(${x.idx})">Tahrirlaş</button></div>
-      <p><b>${esc(x.q)}</b></p>${x.image ? `<img class="q-img" src="${esc(x.image)}" alt="" loading="lazy">` : ""}
+      ${qBody(x)}
       <ol class="bank-opts">${x.options.map((o, i) => `<li class="${i === x.answer ? "right" : ""}">${L[i] || ""}) ${esc(o)}${i === x.answer ? " ✓" : ""}</li>`).join("")}</ol>
     </div>`).join("") + (items.length > 300 ? `<p class="note">Birinçi 300 tasi körsatildi. Qidiriş orqali toping.</p>` : "") || `<p class="note">Savol topilmadi</p>`;
 }
@@ -349,24 +349,51 @@ async function bankSave(f, idx) {
 }
 
 async function staffTemplate() {
-  try { const blob = await staffApi("template"); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "savollar-shablon.docx"; a.click(); }
+  try { const blob = await staffApi("template"); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "test-shabloni.docx"; a.click(); }
   catch (e) { if (e.message !== "401") alert(e.message); }
+}
+// Word fayl içidagi katta rasmlarni brauzerning özida kiçraytiradi (yuklaş hajmi 3 MB dan oşmasligi uçun)
+function loadScript(src) { return new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`) && window.JSZip) return ok(); const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); }); }
+async function shrinkDocx(file, msg) {
+  await loadScript("/jszip.min.js");
+  const zip = await JSZip.loadAsync(file);
+  const media = Object.keys(zip.files).filter(n => /^word\/media\/.+\.(png|jpe?g|gif|bmp|webp)$/i.test(n));
+  let k = 0;
+  for (const n of media) {
+    k++; msg.textContent = `Rasmlar tayyorlanmoqda: ${k}/${media.length}…`;
+    const blob = await zip.file(n).async("blob");
+    if (blob.size < 120 * 1024) continue;
+    try {
+      const img = await createImageBitmap(blob);
+      const sc = Math.min(1, 1100 / img.width);
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      const out = await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.82));
+      if (out && out.size < blob.size) zip.file(n, out);
+    } catch { /* bu rasmni brauzer oça olmadi: özgarişsiz qoladi */ }
+  }
+  return zip.generateAsync({ type: "base64", compression: "DEFLATE" });
 }
 async function staffBankParse(inp) {
   const file = inp.files[0], msg = document.getElementById("upmsg");
   if (!file) return;
-  if (file.size > 3 * 1024 * 1024) { msg.textContent = "Fayl juda katta (3 MB gaça). Uni bir neça qismga böling."; return; }
+  const isDocx = /\.docx$/i.test(file.name);
+  if (file.size > (isDocx ? 40 : 3) * 1024 * 1024) { msg.textContent = `Fayl juda katta (${isDocx ? 40 : 3} MB gaça). Uni bir neça qismga böling.`; return; }
   msg.textContent = "Fayl öqilmoqda…";
   try {
-    const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(file); });
+    let b64;
+    if (isDocx) { try { b64 = await shrinkDocx(file, msg); } catch { b64 = null; } }
+    if (!b64) b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(file); });
+    if (b64.length > 4.2 * 1024 * 1024) { msg.textContent = "Rasmlar bilan birga fayl juda katta. Savollarni ikki-uç faylga bölib yuklang (masalan, har birida 20–30 ta rasmli savol)."; inp.value = ""; return; }
+    msg.textContent = "Savollar ajratilmoqda…";
     const d = await staffApi("bank_parse", { file: b64, name: file.name, subject: stf.bank.subject });
     msg.textContent = "";
-    stf.preview = d.items.map(x => ({ ...x, options: [0, 1, 2, 3].map(k => x.options[k] || ""), keep: !x.dup && !x.issues.some(t => !t.startsWith("Faylda rasm")) }));
+    stf.preview = d.items.map(x => ({ ...x, options: [0, 1, 2, 3].map(k => x.options[k] || ""), keep: !x.dup && !x.issues.length }));
     drawPreview();
   } catch (e) { if (e.message !== "401") msg.textContent = e.message; inp.value = ""; }
 }
 function previewIssues(x) {
-  const out = x.issues.filter(t => t.startsWith("Faylda rasm") || t.startsWith("Variantlar soni"));
+  const out = x.issues.filter(t => t.startsWith("Rasm:") || t.startsWith("Variantlar soni"));
   if (x.options.some(o => !o.trim())) out.push("Variantlarni töldiring");
   if (x.answer === null) out.push("Töğri javobni tanlang");
   return out;
@@ -374,16 +401,18 @@ function previewIssues(x) {
 function drawPreview() {
   const P = stf.preview, L = ["A", "B", "C", "D"];
   const noAns = P.filter(x => x.answer === null).length;
-  const ok = P.filter(x => !x.dup && !previewIssues(x).some(t => !t.startsWith("Faylda rasm"))).length;
+  const ok = P.filter(x => !x.dup && !previewIssues(x).length).length;
   document.getElementById("qform").innerHTML = `<div class="preview">
     <h3>Fayldan ${P.length} ta savol öqildi</h3>
     <p class="note">Tayyor: ${ok}. Tuzatiş kerak: ${P.length - ok - P.filter(x => x.dup).length}. Bazada bor (takror): ${P.filter(x => x.dup).length}. Savol, variant va töğri javobni şu yerda tuzatişingiz mumkin.</p>
     ${noAns ? `<div class="adm-warn">${noAns} ta savolda töğri javob belgilanmagan. Ularni birma-bir tanlang${noAns > 3 ? ` yoki, faylingizda töğri javob doim birinçi variant bölsa: <button class="btn btn-line btn-sm" onclick="previewAllA()">Belgilanmaganlarda A ni töğri deb olaş</button>` : ""}</div>` : ""}
     <div class="adm-actions"><button class="btn btn-firuza" onclick="previewSave()">Belgilangan savollarni bazaga qöşiş</button><button class="btn btn-line" onclick="stf.preview=null; document.getElementById('qform').innerHTML=''">Bekor qiliş</button></div>
-    ${P.slice(0, 500).map((x, i) => { const iss = previewIssues(x); return `<div class="bank-q pv ${x.dup ? "pv-dup" : iss.some(t => !t.startsWith("Faylda rasm")) ? "pv-bad" : ""}">
+    ${P.slice(0, 500).map((x, i) => { const iss = previewIssues(x); return `<div class="bank-q pv ${x.dup ? "pv-dup" : iss.length ? "pv-bad" : ""}">
       <div class="bank-q-head"><label><input type="checkbox" ${x.keep ? "checked" : ""} onchange="stf.preview[${i}].keep=this.checked"> ${i + 1}-savol${x.topic ? ", " + esc(x.topic) : ""}</label>
         <span class="note">${x.dup ? "Bu savol bazada bor" : iss.map(esc).join(". ")}</span></div>
-      <textarea rows="2" oninput="stf.preview[${i}].q=this.value" aria-label="Savol matni">${esc(x.q)}</textarea>
+      <div class="pv-render">${qBody(x)}</div>
+      <details class="pv-edit"><summary>Savol matnini tahrirlaş</summary><textarea rows="${Math.min(10, 2 + (x.q.match(/\n/g) || []).length)}" oninput="stf.preview[${i}].q=this.value" aria-label="Savol matni">${esc(x.q)}</textarea>
+      <p class="note">Jadval qatori: | 1 | Tayga | a |. Qalin söz: **söz**. Rasm osti yozuvi: [rasm] 1-rasm: …</p></details>
       <div class="pv-opts">${x.options.map((o, k) => `<label class="pv-opt ${x.answer === k ? "right" : ""}"><input type="radio" name="pv${i}" ${x.answer === k ? "checked" : ""} onchange="previewAnswer(${i}, ${k})" aria-label="${L[k]} töğri"> <b>${L[k]}</b>
         <input value="${esc(o)}" oninput="stf.preview[${i}].options[${k}]=this.value" aria-label="${L[k]} variant"></label>`).join("")}</div>
     </div>`; }).join("")}
@@ -403,7 +432,7 @@ async function previewSave() {
   if (!P.length) { alert("Bazaga qöşiş uçun kamida bitta savolni belgilang."); return; }
   if (bad.length) { alert(`${bad.length} ta belgilangan savol çala: töğri javob yoki variant yöq. Ularni tuzating yoki belgini oling.`); return; }
   try {
-    const d = await staffApi("bank_import", { subject: stf.bank.subject, items: P.map(x => ({ q: x.q, options: x.options, answer: x.answer, topic: x.topic })) });
+    const d = await staffApi("bank_import", { subject: stf.bank.subject, items: P.map(x => ({ q: x.q, options: x.options, answer: x.answer, topic: x.topic, image: x.image || null })) });
     stf.preview = null; stf.bank = d.bank;
     if (typeof refreshSubjects === "function") await refreshSubjects();
     drawStaffBank();

@@ -55,7 +55,7 @@ function examRender() {
         <div class="xm-body">
           ${examPaused ? `<div class="xm-paused"><b>Imtihon töxtatildi</b><p>Vaqt hisoblanmayapti. Tayyor bölganingizda davom eting.</p><button class="btn btn-zafaron" onclick="examPause()">Davom etiş</button></div>` : `
           <div class="xm-qno" aria-hidden="true">${i + 1}</div>
-          <p class="q-text">${esc(q.q)}</p>${qImg(q)}
+          ${qBody(q)}
           <div id="opts" class="xm-opts" role="radiogroup" aria-label="${i + 1}-savol variantlari">${q.options.map(opt).join("")}</div>
           <div id="fb">${a.feedback ? a.feedback(i) : ""}</div>`}
         </div>

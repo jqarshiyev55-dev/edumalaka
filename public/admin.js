@@ -91,7 +91,7 @@ function renderTaskResult() {
       const right = q.mine === q.answer;
       const txt = (k) => { const o = q.options.find(o => o.i === k); return o ? o.t : "javob berilmagan"; };
       return `<div class="review-item ${right ? "ok" : "bad"}">
-        <p><b>${i + 1}.</b> ${esc(q.q)}</p>
+        ${qBody(q, `<b>${i + 1}.</b> `)}
         <p>${right ? "✅" : "❌"} Sizning javobingiz: ${esc(q.mine === null ? "javob berilmagan" : txt(q.mine))}</p>
         ${right ? "" : `<p>Töğri javob: <b>${esc(txt(q.answer))}</b></p>`}
         <div id="tx${i}">${right ? "" : `<button class="btn btn-line" onclick="taskExplain(${i})">🤖 AI izohini köriş</button>`}</div>

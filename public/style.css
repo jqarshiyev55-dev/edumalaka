@@ -688,3 +688,16 @@ footer .social a:hover { background: #22303C; text-decoration: none; }
 .contact-edit summary { cursor: pointer; list-style: none; }
 .contact-edit form { display: grid; gap: 6px; margin-top: 6px; min-width: 200px; }
 .contact-edit input { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+
+/* ---------- 15-bosqiç: savol içidagi jadval, qalin söz, rasm osti yozuvi ---------- */
+.q-text .q-line { display: block; }
+.q-text .q-line + .q-line { margin-top: 4px; }
+.q-table-wrap { overflow-x: auto; margin: 12px 0; -webkit-overflow-scrolling: touch; }
+.q-table { border-collapse: collapse; font-size: 15px; font-weight: 400; min-width: 100%; }
+.q-table th, .q-table td { border: 1px solid #C9D3E6; padding: 7px 10px; text-align: left; vertical-align: top; }
+.q-table th { background: var(--firuza-soft); color: var(--firuza-night); font-weight: 600; }
+.q-img { display: block; max-width: 100%; height: auto; margin: 12px 0 4px; border-radius: 10px; border: 1px solid #E1E7F2; }
+.q-caption { margin: 2px 0 12px; font-size: 13.5px; font-style: italic; color: #56627A; }
+@media (max-width: 640px) { .q-table { font-size: 13.5px; } .q-table th, .q-table td { padding: 6px 7px; } }
+.pv-render { background: #fff; border: 1px solid #E1E7F2; border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
+.pv-edit summary { cursor: pointer; font-size: 14px; color: var(--firuza-deep); margin: 4px 0; }

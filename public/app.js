@@ -38,6 +38,26 @@ let simPick = { subject: null };
 document.getElementById("year").textContent = new Date().getFullYear();
 
 /* ---------------- Yordamçi funksiyalar ---------------- */
+// Savol matni: «| a | b |» qatorlari jadval, **so'z** qalin, «[rasm] ...» rasm osti yozuvi böladi
+function qParts(text) {
+  const lines = String(text || "").split("\n"), out = [], caps = [];
+  let rows = null;
+  const flush = () => { if (rows) { out.push(`<div class="q-table-wrap"><table class="q-table">${rows.map((r, i) => `<tr>${r.map(c => i === 0 ? `<th>${c}</th>` : `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`); rows = null; } };
+  const inl = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^\|.*\|$/.test(t)) { (rows = rows || []).push(t.slice(1, -1).split("|").map(c => inl(c.trim()))); continue; }
+    flush();
+    if (/^\[rasm\]/i.test(t)) { caps.push(inl(t.replace(/^\[rasm\]\s*/i, ""))); continue; }
+    if (t) out.push(`<span class="q-line">${inl(t)}</span>`);
+  }
+  flush();
+  return { html: out.join(""), caps };
+}
+function qBody(q, prefix = "") {
+  const p = qParts(q && q.q);
+  return `<div class="q-text">${prefix}${p.html}</div>${qImg(q)}${p.caps.map(c => `<p class="q-caption">${c}</p>`).join("")}`;
+}
 function qImg(q) { return q && q.image && /^\/api\/files\?/.test(q.image) ? `<img class="q-img" src="${esc(q.image)}" alt="Savol rasmi" loading="lazy">` : ""; }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -642,7 +662,7 @@ function reviewHTML() {
       const head = run.kind && run.blocks.some(b => b.from === i) ? `<h3 style="margin:26px 0 4px">${esc(run.blocks[blockOf(i)].title)}</h3>` : "";
       return `${head}<div class="review-item">
         ${q.topic ? `<p class="note" style="margin:0 0 4px">${esc(q.topic)}</p>` : ""}
-        <p class="q-text">${i + 1}. ${esc(q.q)}</p>${qImg(q)}
+        ${qBody(q, `${i + 1}. `)}
         <p class="mine">${mine === undefined ? '<span class="verdict bad">Javob berilmagan</span>' : r ? (r.correct ? `<span class="verdict ok">Töğri: ${LETTERS[mine]}) ${esc(q.options[mine])}</span>` : `<span class="verdict bad">Sizning javobingiz: ${LETTERS[mine]}) ${esc(q.options[mine])}</span><br>Töğri javob: <b>${LETTERS[r.answer]}) ${esc(q.options[r.answer])}</b>`) : "Tekşirib bölmadi"}</p>
         <div id="exp-${i}">${r && r.explanation ? `<div class="ai"><span class="who">AI izohi</span>${esc(r.explanation)}</div>` : `<button class="btn btn-line" onclick="explainOne(${i})">AI izohini köriş</button>`}</div>
       </div>`;
