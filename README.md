@@ -120,6 +120,18 @@ va `questions` içiga şu `key` bilan savollar röyxatini qöşing.
 - **Savollar banki:** har bir fan uçun ~30 tadan namunaviy savol (`data/questions.json`, Excel nusxasi: `savollar-banki.xlsx`).
 - Sayt fayllari: `public/index.html`, `public/style.css` (dizayn), `public/app.js` (sahifalar).
 
+## Bosqiçma-bosqiç tayyorlov (5-bosqiç)
+
+- **Saytga kiriş Telegram orqali.** Parol ham, anketa ham yöq: öqituvçi botda «🌐 Saytga kiriş» tugmasini (yoki /kirish) bosadi. Natijalar hisobida saqlanadi va istalgan qurilmada körinadi.
+- **Mavzular** (`/#/mavzular`). Har fan mavzularga bölingan. Mavzu testidan 70% olmaguncha keyingi mavzu oçilmaydi. Ketma-ket 2 marta ötolmasa, tizim mavzu izohlariga yönaltiradi va metodistga savol beriş taklif qilinadi. Mavzular Excel'dagi «Mavzu» ustunidan olinadi.
+- **Soliştiriş va grafik.** Har uriniş oldingi xuddi şunday uriniş bilan soliştiriladi. Haftaning birinçi töliq attestatsiya simulyatsiyasi haftalik sinov hisoblanadi, natijalar grafikda körinadi. Duşanba kunlari bot eslatma yuboradi.
+- **Attestatsiya formati.** 1-bosqiç: mutaxassislik fani 35 + kasb standarti 5, 2-bosqiç: pedagogik mahorat 10 savol. Har biri 2 ball, jami 100, ötiş bali 55. Vaqt: informatika, matematika, fizika, kimyo, biologiya 120 daqiqa, geografiya 90 daqiqa.
+- **Savol-javob** (`/#/savol-javob`). Öqituvçi saytdan yoki botdan («❓ Metodistga savol», /savol) yozadi. Siz boşqaruv sahifasining «Savol-javob» bölimida javob berasiz, bot javobni öqituvçiga yuboradi. Ommaviy javoblar ismsiz körinadi. Şu yerda qaysi mavzular qiyin ekani ham körinadi.
+- **Test bazasi** (`/#/baza`). Har fan savollari töğri javoblari bilan Word yoki Excel'da yuklab olinadi.
+- **Savollarni Excel orqali yuklaş.** Boşqaruv sahifasi → «Test bazasi» → faylni tanlang → «Yuklaş». Shablonni şu yerdan yuklab olasiz. Takrorlangan savollar qöşilmaydi.
+
+Yangilangandan keyin `/api/setup` sahifasini bir marta oçing: botda yangi buyruqlar paydo böladi.
+
 ## Öqituvçilarni nazorat qiliş (4-bosqiç)
 
 Endi kim test topşirgani va kim topşirmagani körinadi.

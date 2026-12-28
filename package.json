@@ -9,6 +9,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
     "@neondatabase/serverless": "^1.2.2",
+    "docx": "^9.21.0",
     "exceljs": "^4.4.0"
   }
 }
