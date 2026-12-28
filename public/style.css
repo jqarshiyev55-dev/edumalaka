@@ -1,20 +1,20 @@
 /* Edumalaka — dizayn tizimi
-   Ranglar Samarqand koşinlaridan: firuza, lojuvard, zaʼfaron; matn — siyoh. */
+   Ranglar Pedagogik mahorat markazi logotipidan: töq kök, kök va oltin; matn — siyoh. */
 :root {
-  --firuza: #0E7C7B;
-  --firuza-deep: #0A5554;
-  --firuza-night: #073B3A;
-  --firuza-soft: #E2F1EF;
+  --firuza: #1F4FA8;
+  --firuza-deep: #173B80;
+  --firuza-night: #0E2350;
+  --firuza-soft: #E7EEFB;
   --lojuvard: #1E3A8A;
   --lojuvard-deep: #172C6B;
   --lojuvard-soft: #E8EDFA;
   --zafaron: #F2A93B;
   --zafaron-deep: #C9821A;
   --zafaron-soft: #FDF1DC;
-  --siyoh: #15202B;
-  --qogoz: #F6F8F7;
-  --line: #DCE3E1;
-  --muted: #55656B;
+  --siyoh: #142038;
+  --qogoz: #F5F7FB;
+  --line: #DCE3EE;
+  --muted: #52607A;
   --xato: #B3412E;
   --xato-soft: #FBE9E5;
   --display: "Unbounded", "Onest", system-ui, sans-serif;
@@ -72,9 +72,9 @@ p { margin: 0; }
 /* ---------- Hero: imtihon zali ---------- */
 .hero { background: var(--firuza-night) var(--girih); color: #fff; overflow: hidden; }
 .hero .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; padding-top: 70px; padding-bottom: 84px; }
-.hero .kicker { display: inline-flex; gap: 8px; align-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 5px 14px; font-size: 14px; color: #D6ECE9; margin-bottom: 22px; }
+.hero .kicker { display: inline-flex; gap: 8px; align-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 5px 14px; font-size: 14px; color: #DCE6F7; margin-bottom: 22px; }
 .hero .kicker b { color: var(--zafaron); font-weight: 600; }
-.hero p.lead { font-size: 19px; margin: 22px 0 32px; color: #CFE6E3; max-width: 32em; }
+.hero p.lead { font-size: 19px; margin: 22px 0 32px; color: #D2DDF2; max-width: 32em; }
 .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
 @media (max-width: 920px) { .hero .wrap { grid-template-columns: 1fr; padding-top: 44px; padding-bottom: 56px; } }
 
@@ -84,7 +84,7 @@ p { margin: 0; }
 .sheet-doc .sd-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--siyoh); padding-bottom: 8px; margin-bottom: 10px; font-weight: 700; font-size: 14px; }
 .sheet-doc .clock { font-family: var(--display); font-weight: 500; background: var(--siyoh); color: #fff; border-radius: 6px; padding: 2px 8px; font-size: 13px; }
 .sd-row { display: grid; grid-template-columns: 26px repeat(4, 1fr); gap: 8px; align-items: center; padding: 4px 0; font-size: 13px; color: var(--muted); }
-.sd-row i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #B8C4C1; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 600; color: #8A9894; }
+.sd-row i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #B8C2D3; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 600; color: #8892A6; }
 .sd-row i.on { background: var(--siyoh); border-color: var(--siyoh); color: #fff; animation: fill .35s ease-out both; }
 @keyframes fill { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .cert-doc { position: absolute; right: 0; bottom: 0; width: 330px; background: #FFFDF8; color: var(--siyoh); border-radius: 10px; padding: 24px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.65); transform: rotate(3deg); border: 1px solid #EAD9B8; }
@@ -105,7 +105,7 @@ p { margin: 0; }
 @media (max-width: 860px) { .gates { grid-template-columns: 1fr; margin-top: -32px; } }
 .gate { border-radius: 20px; padding: 30px; color: #fff; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 20px 40px -24px rgba(0,0,0,.5); background-image: var(--girih); }
 .gate.att { background-color: var(--firuza); }
-.gate.ms { background-color: var(--lojuvard); }
+.gate.ms { background-color: var(--firuza-night); }
 .gate h2 { font-size: clamp(24px, 2.6vw, 30px); }
 .gate p { color: rgba(255,255,255,.85); }
 .gate .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -137,7 +137,7 @@ section.block + section.block { border-top: 1px solid var(--line); }
 .feature-list div { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
 .feature-list .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--zafaron-soft); display: grid; place-items: center; font-size: 22px; }
 .feature-list p { color: var(--muted); font-size: 16px; margin-top: 2px; }
-.mini-hall { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px -30px rgba(0,40,40,.45); }
+.mini-hall { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px -30px rgba(10,25,60,.45); }
 .mini-hall .mh-top { background: var(--siyoh); color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; font-size: 14px; }
 .mini-hall .mh-top b { font-family: var(--display); font-weight: 500; color: var(--zafaron); }
 .mini-hall .mh-body { display: grid; grid-template-columns: 1fr 150px; gap: 16px; padding: 18px; }
@@ -190,7 +190,7 @@ footer .copy { grid-column: 1 / -1; border-top: 1px solid #2A3946; padding-top: 
 
 .exam-banner { border-radius: 20px; padding: 34px; color: #fff; background-image: var(--girih); margin-bottom: 30px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 30px; align-items: center; }
 .exam-banner.att { background-color: var(--firuza-deep); }
-.exam-banner.ms { background-color: var(--lojuvard-deep); }
+.exam-banner.ms { background-color: var(--firuza-night); }
 .exam-banner p { color: rgba(255,255,255,.85); margin-top: 10px; }
 .exam-banner .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .exam-banner .facts div { background: rgba(255,255,255,.12); border-radius: 12px; padding: 14px; font-size: 14px; color: rgba(255,255,255,.85); }
@@ -246,7 +246,7 @@ footer .copy { grid-column: 1 / -1; border-top: 1px solid #2A3946; padding-top: 
 
 /* ---------- Imtihon zali (simulyatsiya) ---------- */
 body.in-hall .top, body.in-hall footer { display: none; }
-.hall { min-height: 100vh; background: #E9EEED; }
+.hall { min-height: 100vh; background: #E8EDF5; }
 .hall-bar { background: var(--siyoh); color: #fff; position: sticky; top: 0; z-index: 10; }
 .hall-bar .wrap { display: flex; align-items: center; gap: 18px; height: 64px; }
 .hall-bar .who { font-size: 14px; color: #B8C4CB; line-height: 1.3; }
@@ -374,7 +374,7 @@ ul.rules li + li { margin-top: 6px; }
 .adm-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr) auto; gap: 18px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; color: inherit; text-decoration: none; }
 .adm-card:hover { border-color: var(--firuza); }
 .adm-card b { display: block; }
-.adm-bar { height: 10px; border-radius: 99px; background: #E6ECEA; overflow: hidden; display: flex; }
+.adm-bar { height: 10px; border-radius: 99px; background: #E4EAF3; overflow: hidden; display: flex; }
 .adm-bar .p { background: var(--firuza); }
 .adm-bar .f { background: var(--xato); }
 .adm-nums { display: flex; gap: 12px; font-size: 15px; white-space: nowrap; }
@@ -384,7 +384,7 @@ ul.rules li + li { margin-top: 6px; }
 .adm-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 15px; }
 .adm-table th, .adm-table td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .adm-table th { background: var(--qogoz); color: var(--muted); font-weight: 600; font-size: 14px; }
-.st { display: inline-block; border-radius: 99px; padding: 3px 10px; font-size: 13px; font-weight: 600; background: #E6ECEA; }
+.st { display: inline-block; border-radius: 99px; padding: 3px 10px; font-size: 13px; font-weight: 600; background: #E4EAF3; }
 .st-passed { background: var(--firuza-soft); color: var(--firuza-deep); }
 .st-failed { background: #FBE3E1; color: var(--xato); }
 .st-started { background: var(--zafaron-soft); }
@@ -397,7 +397,7 @@ ul.rules li + li { margin-top: 6px; }
 /* ---------- 5-bosqiç: kabinet, mavzular, grafik, savol-javob, baza ---------- */
 .nav-mobile { display: none; }
 @media (max-width: 1020px) { .nav .nav-mobile { display: block; } }
-.invite { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 20px; align-items: center; background: var(--firuza-soft); border: 1px solid #BFE0DC; border-radius: 16px; padding: 20px 24px; margin-bottom: 24px; }
+.invite { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 20px; align-items: center; background: var(--firuza-soft); border: 1px solid #C5D5F0; border-radius: 16px; padding: 20px 24px; margin-bottom: 24px; }
 .invite p { color: var(--muted); margin-top: 4px; font-size: 15px; }
 .invite ol { margin: 0; padding-left: 20px; font-size: 15px; }
 @media (max-width: 760px) { .invite { grid-template-columns: 1fr; } }
@@ -410,12 +410,12 @@ ul.rules li + li { margin-top: 6px; }
 .compare p { grid-column: 1 / -1; margin: 0; font-weight: 600; font-size: 15px; }
 .compare.first { display: block; color: var(--muted); font-size: 15px; }
 .weekly { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--zafaron-soft); border: 1px solid #EFD3A4; border-radius: 14px; padding: 16px 20px; margin-bottom: 22px; }
-.weekly.done { background: var(--firuza-soft); border-color: #BFE0DC; }
+.weekly.done { background: var(--firuza-soft); border-color: #C5D5F0; }
 .weekly p { margin-top: 4px; font-size: 15px; }
 @media (max-width: 600px) { .weekly { flex-direction: column; align-items: flex-start; } }
 .chart { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 12px 6px; margin: 0 0 8px; }
 .chart svg { width: 100%; height: auto; display: block; font-family: Onest, sans-serif; font-size: 12px; fill: var(--muted); }
-.chart .grid { stroke: #E6ECEA; }
+.chart .grid { stroke: #E4EAF3; }
 .chart .pass { stroke: var(--zafaron); stroke-dasharray: 6 5; stroke-width: 1.5; }
 .chart .pass-t { fill: #B7791F; font-weight: 600; }
 .chart .line { fill: none; stroke: var(--firuza); stroke-width: 3; stroke-linejoin: round; }
@@ -424,7 +424,7 @@ ul.rules li + li { margin-top: 6px; }
 .chart .val { fill: var(--siyoh); font-weight: 700; font-size: 13px; }
 .chart figcaption { color: var(--muted); font-size: 13px; padding: 4px 6px 6px; }
 a.subject { text-decoration: none; color: inherit; }
-.mini-bar { display: block; height: 6px; border-radius: 99px; background: #E6ECEA; overflow: hidden; margin-top: 8px; width: 100%; }
+.mini-bar { display: block; height: 6px; border-radius: 99px; background: #E4EAF3; overflow: hidden; margin-top: 8px; width: 100%; }
 .mini-bar i { display: block; height: 100%; background: var(--firuza); }
 .ladder { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; counter-reset: none; }
 .ladder li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 16px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; position: relative; }
@@ -500,7 +500,7 @@ a.subject { text-decoration: none; color: inherit; }
 .bank-q p { margin: 6px 0; }
 .bank-q-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .bank-opts { margin: 4px 0 0; padding-left: 0; list-style: none; display: grid; gap: 2px; }
-.bank-opts .right { color: var(--firuza, #0e7c7b); font-weight: 600; }
+.bank-opts .right { color: var(--firuza, #1F4FA8); font-weight: 600; }
 .btn-sm { padding: 5px 10px; font-size: 14px; }
 .qedit { max-width: 760px; margin: 14px 0; }
 .qedit textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
@@ -535,7 +535,7 @@ a.subject { text-decoration: none; color: inherit; }
 
 /* ---------- Hamkorlar tasmasi va markaz havolalari ---------- */
 .nav-links { display: contents; }
-.partners { padding: 34px 0 40px; background: var(--paper, #F5F8F7); border-top: 1px solid var(--line); overflow: hidden; }
+.partners { padding: 34px 0 40px; background: var(--paper, #F4F7FB); border-top: 1px solid var(--line); overflow: hidden; }
 .partners h2 { font-size: 22px; margin-bottom: 16px; }
 .ribbon { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
 .ribbon-track { display: flex; width: max-content; gap: 14px; animation: ribbon 40s linear infinite; }
@@ -555,3 +555,24 @@ footer .wrap { grid-template-columns: 1.3fr 1fr 1fr 1.2fr; }
 footer .social { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 footer .social a { display: inline-block; margin: 0; padding: 6px 12px; border: 1px solid #3A4B58; border-radius: 999px; font-size: 14px; }
 footer .social a:hover { background: #22303C; text-decoration: none; }
+
+/* ---------- 12-bosqiç: hamkorlar kartoçkalari (harakatlanganda ham, harakatsiz ham bir xil çiroyli) ---------- */
+.partners { padding: 46px 0 54px; background: linear-gradient(180deg, #F3F6FB 0%, #fff 100%); border-top: 0; }
+.partners h2 { font-size: 24px; margin-bottom: 6px; }
+.partners .wrap p { color: var(--muted); margin: 0 0 22px; }
+.ribbon-track, .ribbon-copy { gap: 18px; }
+.ribbon-track { padding: 4px 0 8px; }
+.partner { flex-direction: column; align-items: stretch; gap: 12px; width: 220px; padding: 14px 14px 16px; border-radius: 16px; white-space: normal;
+  border: 1px solid #E1E7F0; box-shadow: 0 1px 2px rgba(21,32,43,.04); transition: border-color .2s, transform .2s; }
+.partner:hover { border-color: var(--lojuvard); transform: translateY(-2px); }
+.partner img { width: 100%; height: 76px; padding: 8px; object-fit: contain; border-radius: 12px; background: #F6F8FB; }
+.partner span { gap: 4px; }
+.partner b { font-size: 16px; color: var(--lojuvard-deep); }
+.partner small { font-size: 13px; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) {
+  .ribbon { -webkit-mask-image: none; mask-image: none; max-width: 1160px; margin: 0 auto; padding: 0 22px; overflow-x: auto; }
+  .ribbon-track { animation: none; display: grid; grid-template-columns: repeat(5, minmax(180px, 1fr)); width: auto; }
+  .ribbon-copy { display: none; }
+  .partner { width: auto; }
+}
+.partner img { background: #fff; border: 1px solid #EEF2F7; }

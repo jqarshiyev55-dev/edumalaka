@@ -644,7 +644,7 @@ function resultSheet() {
   return `
   <div class="result-sheet">
     <div class="rs-head">
-      <span class="logo"><svg viewBox="0 0 40 40" aria-hidden="true" width="26" height="26"><rect x="8" y="8" width="24" height="24" fill="#0E7C7B"/><rect x="8" y="8" width="24" height="24" fill="#F2A93B" transform="rotate(45 20 20)" opacity=".9"/><circle cx="20" cy="20" r="5" fill="#fff"/></svg>Edumalaka</span>
+      <span class="logo"><svg viewBox="0 0 40 40" aria-hidden="true" width="26" height="26"><rect x="8" y="8" width="24" height="24" fill="#1F4FA8"/><rect x="8" y="8" width="24" height="24" fill="#F2A93B" transform="rotate(45 20 20)" opacity=".9"/><circle cx="20" cy="20" r="5" fill="#fff"/></svg>Edumalaka</span>
       <span class="no">№ ${no}</span>
     </div>
     <h2>Natija varaqasi</h2>
@@ -820,6 +820,6 @@ function partnersRibbon() {
   if (!list.length) return "";
   const item = p => `<a class="partner" href="${esc(p.url)}" target="_blank" rel="noopener">${p.logo ? `<img src="${esc(p.logo)}" alt="" loading="lazy">` : ""}<span><b>${esc(p.name)}</b>${p.desc ? `<small>${esc(p.desc)}</small>` : ""}</span></a>`;
   const row = list.map(item).join("");
-  return `<section class="partners" aria-label="Hamkor tashkilotlar"><div class="wrap"><h2>Rasmiy hamkor portallar</h2></div>
+  return `<section class="partners" aria-label="Hamkor tashkilotlar"><div class="wrap"><h2>Rasmiy hamkor portallar</h2><p>Taʼlim va davlat xizmatlarining rasmiy elektron manbalari</p></div>
     <div class="ribbon"><div class="ribbon-track">${row}<span class="ribbon-copy" aria-hidden="true">${row}</span></div></div></section>`;
 }
