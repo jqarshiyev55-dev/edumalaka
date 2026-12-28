@@ -15,6 +15,16 @@ Fanlar: Informatika, Matematika, Fizika, Kimyo, Biologiya, Geografiya (har birid
 
 ---
 
+## Yangilaş tartibi (7-bosqiçdan boşlab)
+
+Vercel bepul tarifida 12 tadan ortiq server funksiyasi bölsa, sayt joylanmaydi. Endi barça server kodi bitta `api/index.js` faylida işlaydi, qolganlari `lib/routes/` papkasida.
+
+1. GitHub'da `api` papkasini oçing → öng yuqoridagi **⋯** → **Delete directory** → **Commit changes**.
+2. Keyin zipdagi barça fayllarni odatdagidek **Add file → Upload files** orqali yuklang.
+3. Vercel'da deploy "Ready" bölgaç, `/api/setup` sahifasini bir marta oçing.
+
+`.vercelignore` fayli eski `api/*.js` fayllarni baribir hisobga olmaydi, lekin papkani öçirib qöyiş eng işonçli yöl.
+
 ## Sizga kerak böladigan 3 ta narsa
 
 | Nima | Qayerdan | Narxi |
@@ -120,6 +130,14 @@ va `questions` içiga şu `key` bilan savollar röyxatini qöşing.
 - **Savollar banki:** har bir fan uçun ~30 tadan namunaviy savol (`data/questions.json`, Excel nusxasi: `savollar-banki.xlsx`).
 - Sayt fayllari: `public/index.html`, `public/style.css` (dizayn), `public/app.js` (sahifalar).
 
+## Uçta kabinet va saytda röyxatdan ötiş (6-bosqiç)
+
+- **Öqituvçilar** saytning yuqorisidagi «Röyxatdan ötiş» tugmasi orqali F.I.Ş, tuman, maktab, fan, login va parolni kiritadi. Keyin «Kiriş» orqali login-parol bilan kiradi. Telegram botda röyxatdan ötganlar ham botdagi «🌐 Saytga kiriş» tugmasi bilan kiradi, kabinetida esa login-parol qöyib olişi mumkin. Saytda röyxatdan ötgan öqituvçi kabinetidagi «Botni ulaş» tugmasi bilan Telegramni ulaydi, ikki xil hisob paydo bölmaydi.
+- **Metodist kabineti** (`/#/xodim`). Öqituvçi röyxatdan ötişi bilan faniga qarab eng kam öqituvçili metodistga avtomatik biriktiriladi. Metodist faqat özining öqituvçilarini köradi: natijalar, haftalik grafik, mavzular, savollar. U bot orqali metodik yordam xabarini yuboradi va savollarga javob beradi.
+- **Rahbariyat kabineti** (`/#/xodim`). Barça körsatkiçlar fanlar, metodistlar va tumanlar böyiça körinadi, Excel'ga yuklab olinadi. Bu kabinet faqat köriş uçun.
+- **Admin panel** (`/#/admin`, sizda): «Xodimlar» bölimida rahbariyat va metodistlarga login yaratasiz. Parolni tizim yaratadi va faqat bir marta körsatadi. Şu yerda yangi parol berasiz, xodimni töxtatasiz yoki öçirasiz. «Öqituvçilar» bölimida metodistni qöl bilan almaştirasiz va parolini unutgan öqituvçiga yangi parol berasiz.
+- Ruxsatlar serverda tekşiriladi: metodist boşqa metodistning öqituvçisini havola orqali ham oça olmaydi.
+
 ## Bosqiçma-bosqiç tayyorlov (5-bosqiç)
 
 - **Saytga kiriş Telegram orqali.** Parol ham, anketa ham yöq: öqituvçi botda «🌐 Saytga kiriş» tugmasini (yoki /kirish) bosadi. Natijalar hisobida saqlanadi va istalgan qurilmada körinadi.
@@ -174,16 +192,20 @@ Eslatma va hisobotlar har kuni ertalab soat 9:00 bilan 10:00 orasida (Toşkent v
 
 ```
 public/index.html     — sayt (fan tanlaş, test, AI izohi)
-api/subjects.js       — fanlar röyxati
-api/questions.js      — savollar (töğri javobsiz)
-api/check.js          — javobni tekşiriş + AI izohi
-api/ask.js            — AI yordamçi
-api/config.js         — saytga Telegram bot manzilini beradi
-api/telegram.js       — Telegram bot
-api/setup.js          — botni saytga ulaş
-api/admin.js          — boşqaruv sahifasi (parol bilan)
-api/task.js           — topşiriqni saytda bajariş
-api/cron.js           — har kungi eslatma va hisobot
+api/index.js          — yagona server funksiyasi: /api/... manzillarni lib/routes/ ga yuboradi
+lib/routes/subjects.js — fanlar röyxati
+lib/routes/questions.js — savollar (töğri javobsiz)
+lib/routes/check.js   — javobni tekşiriş + AI izohi
+lib/routes/ask.js     — AI yordamçi
+lib/routes/config.js  — saytga Telegram bot manzilini beradi
+lib/routes/telegram.js — Telegram bot
+lib/routes/setup.js   — botni saytga ulaş
+lib/routes/admin.js   — boşqaruv sahifasi (parol bilan)
+lib/routes/task.js    — topşiriqni saytda bajariş
+lib/routes/cron.js    — har kungi eslatma va hisobot
+lib/routes/staff.js   — rahbariyat va metodist kabinetlari
+lib/routes/me.js      — öqituvçi: röyxatdan ötiş, kiriş, natijalar
+public/staff.js       — xodimlar kabineti sahifalari
 lib/db.js, lib/tasks.js — maʼlumotlar bazasi va topşiriqlar
 public/admin.js       — boşqaruv va topşiriq sahifalari
 lib/ai.js             — AI bilan işlaş (Claude)

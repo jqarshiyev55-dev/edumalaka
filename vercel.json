@@ -1,7 +1,10 @@
 {
   "functions": {
-    "api/*.js": { "maxDuration": 60 }
+    "api/index.js": { "maxDuration": 60 }
   },
+  "rewrites": [
+    { "source": "/api/:route([a-z]+)", "destination": "/api/index?__r=:route" }
+  ],
   "crons": [
     { "path": "/api/cron", "schedule": "0 4 * * *" }
   ]

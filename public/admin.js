@@ -139,7 +139,7 @@ async function adminApi(action, body, extra = "") {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (res.status === 401) { sessionStorage.removeItem(ADMIN_KEY); adminLogin("Parol notöğri. Qayta kiriting."); throw new Error("401"); }
-  if ((action.endsWith("xlsx") || action === "template") && res.ok) return res.blob();
+  if ((action.endsWith("xlsx") || action.endsWith("template")) && res.ok) return res.blob();
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
   return data;
@@ -150,6 +150,7 @@ function pageAdmin(arg) {
   if (!sessionStorage.getItem(ADMIN_KEY)) return adminLogin();
   if (arg === "oqituvchilar") return adminTeachers();
   if (arg === "baza") return adminBank();
+  if (arg === "xodimlar") return adminStaff();
   if (arg === "savollar") return adminQA();
   if (arg && /^\d+$/.test(arg)) return adminStatus(Number(arg));
   return adminOverview();
@@ -174,6 +175,7 @@ function adminShell(inner, tab) {
       <div class="adm-tabs">
         <a href="#/admin" class="${tab === "tasks" ? "on" : ""}">Topşiriqlar</a>
         <a href="#/admin/oqituvchilar" class="${tab === "teachers" ? "on" : ""}">Öqituvçilar</a>
+        <a href="#/admin/xodimlar" class="${tab === "staff" ? "on" : ""}">Xodimlar</a>
         <a href="#/admin/savollar" class="${tab === "qa" ? "on" : ""}">Savol-javob</a>
         <a href="#/admin/baza" class="${tab === "bank" ? "on" : ""}">Test bazasi</a>
       </div>
@@ -297,19 +299,118 @@ async function adminDelete(id) {
 
 async function adminTeachers() {
   adminShell(`<p class="loading">Yuklanmoqda…</p>`, "teachers");
-  let d;
-  try { d = await adminApi("teachers"); } catch (e) { if (e.message !== "401") document.getElementById("adm").innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
+  let d, st;
+  try { [d, st] = await Promise.all([adminApi("teachers"), adminApi("staff")]); } catch (e) { if (e.message !== "401") document.getElementById("adm").innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
   const done = d.teachers.filter(t => t.step === "done");
+  const mets = st.staff.filter(x => x.role === "metodist" && x.active);
   const sName = (k) => (subjectByKey(k) || { name: k || "" }).name;
+  adm.tf = adm.tf || "";
+  const tx = adm.tf.toLowerCase();
+  const shown = done.filter(t => !tx || (t.full_name + " " + t.tuman + " " + t.maktab + " " + (t.login || "")).toLowerCase().includes(tx));
   document.getElementById("adm").innerHTML = `
-    <div class="page-title"><h1>Öqituvçilar</h1><p>Öqituvçi botga /start yozib, ism, tuman, maktab va fanini bir marta kiritadi. Şundan keyin u şu yerda çiqadi.</p></div>
+    <div class="page-title"><h1>Öqituvçilar</h1><p>Öqituvçilar saytda («Röyxatdan ötiş») yoki Telegram botda röyxatdan ötadi va faniga qarab metodistga avtomatik biriktiriladi. Metodistni şu yerda qöl bilan almaştirişingiz mumkin.</p></div>
+    <div id="pwbox"></div>
     <div class="adm-actions"><button class="btn btn-firuza" onclick="adminXlsx('teachers_xlsx','','oqituvchilar.xlsx')">Excel'ga yuklab oliş</button>
-      <span class="note">${done.length} ta röyxatdan ötgan${d.teachers.length > done.length ? `, ${d.teachers.length - done.length} ta röyxatdan ötiş jarayonida` : ""}</span></div>
+      <button class="btn btn-line" onclick="adminAssignAll(this)">Biriktirilmaganlarni taqsimlaş</button>
+      <span class="note">${done.length} ta röyxatdan ötgan, ${done.filter(t => !t.metodist_id).length} ta metodistsiz</span></div>
+    <div class="adm-filters"><input type="search" placeholder="Ism, tuman, maktab yoki login" value="${esc(adm.tf)}" onchange="adm.tf=this.value; adminTeachers()" aria-label="Qidiriş"></div>
     <div class="table-scroll"><table class="adm-table">
-      <thead><tr><th>№</th><th>F.I.Ş</th><th>Tuman</th><th>Maktab</th><th>Fan</th><th></th></tr></thead>
-      <tbody>${done.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.full_name)}${t.tg_username ? `<br><span class="note">@${esc(t.tg_username)}</span>` : ""}</td><td>${esc(t.tuman)}</td><td>${esc(t.maktab)}</td><td>${esc(sName(t.subject))}</td>
-        <td><button class="btn btn-danger btn-sm" onclick="adminDelTeacher(${t.id}, '${esc(t.full_name).replace(/'/g, "")}')">Öçiriş</button></td></tr>`).join("") || `<tr><td colspan="6" class="note">Hali hec kim röyxatdan ötmagan</td></tr>`}</tbody>
-    </table></div>`;
+      <thead><tr><th>№</th><th>F.I.Ş</th><th>Tuman, maktab</th><th>Fan</th><th>Kiriş</th><th>Metodist</th><th></th></tr></thead>
+      <tbody>${shown.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.full_name)}</td><td>${esc(t.tuman || "")}<br><span class="note">${esc(t.maktab || "")}</span></td><td>${esc(sName(t.subject))}</td>
+        <td><span class="note">${t.login ? "login: " + esc(t.login) : "login yöq"}${t.telegram ? `<br>Telegram${t.tg_username ? " @" + esc(t.tg_username) : ""}` : ""}</span></td>
+        <td><select onchange="adminSetMetodist(${t.id}, this.value)" aria-label="Metodist"><option value="">— biriktirilmagan —</option>${mets.filter(m => m.subjects.includes(t.subject) || m.id === t.metodist_id).map(m => `<option value="${m.id}" ${m.id === t.metodist_id ? "selected" : ""}>${esc(m.full_name)}</option>`).join("")}</select></td>
+        <td><div class="adm-actions" style="margin:0;flex-wrap:nowrap"><button class="btn btn-line btn-sm" onclick="adminTeacherReset(${t.id})">Yangi parol</button><button class="btn btn-danger btn-sm" onclick="adminDelTeacher(${t.id}, '${esc(t.full_name).replace(/'/g, "")}')">Öçiriş</button></div></td></tr>`).join("") || `<tr><td colspan="7" class="note">Hali hec kim röyxatdan ötmagan</td></tr>`}</tbody>
+    </table></div>
+    <details class="adm-new" style="margin-top:22px"><summary>Qöşimça: attestatsiyadan ötmagan öqituvçilar röyxatini yuklaş (ixtiyoriy)</summary>
+      <p class="note">Agar sizda röyxat bölsa (F.I.Ş, Tuman, Maktab, Fan, Telefon, Izoh), uni yuklang. Öqituvçi röyxatdan ötganda F.I.Ş böyiça moslanadi, kabinetlarda esa kim hali röyxatdan ötmagani körinadi.
+        <a href="#" onclick="event.preventDefault(); adminXlsx('roster_template','','royxat-shablon.xlsx')">Shablon</a></p>
+      <form onsubmit="event.preventDefault(); adminRoster(this)"><div class="field"><input name="file" type="file" accept=".xlsx" required></div><div id="rmsg"></div>
+        <div class="adm-actions"><button class="btn btn-firuza">Yuklaş</button><button type="button" class="btn btn-danger btn-sm" onclick="adminRosterClear()">Röyxatni tozalaş</button><a class="btn btn-line btn-sm" href="#/xodim/royxat">Röyxatdan ötmaganlar</a></div></form>
+    </details>`;
+}
+async function adminSetMetodist(teacher_id, metodist_id) {
+  try { await adminApi("set_metodist", { teacher_id, metodist_id: metodist_id || null }); } catch (e) { if (e.message !== "401") alert(e.message); }
+}
+async function adminAssignAll(btn) {
+  btn.disabled = true;
+  try { const r = await adminApi("assign_all", {}); alert(`${r.assigned} ta öqituvçi biriktirildi.${r.left ? ` ${r.left} tasining fani böyiça faol metodist yöq.` : ""}`); adminTeachers(); }
+  catch (e) { btn.disabled = false; if (e.message !== "401") alert(e.message); }
+}
+async function adminTeacherReset(id) {
+  if (!window.confirm("Öqituvçiga yangi parol berilsinmi? Eski parol işlamay qoladi.")) return;
+  try { const r = await adminApi("teacher_reset", { id }); showPassword(r.full_name, r.login, r.password); } catch (e) { if (e.message !== "401") alert(e.message); }
+}
+function showPassword(name, login, password) {
+  const box = document.getElementById("pwbox");
+  box.innerHTML = `<div class="pw-box"><b>${esc(name)}</b> uçun kiriş maʼlumotlari. Ularni hozir yozib oling yoki şaxsan yuboring: parol keyin körsatilmaydi.<br>
+    Login: <code>${esc(login)}</code> &nbsp; Parol: <code>${esc(password)}</code></div>`;
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+async function adminRoster(f) {
+  const msg = document.getElementById("rmsg"), file = f.file.files[0];
+  msg.innerHTML = `<p class="note">Yuklanmoqda…</p>`;
+  try {
+    const b64 = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = bad; r.readAsDataURL(file); });
+    const d = await adminApi("roster_upload", { file: b64 });
+    msg.innerHTML = `<p class="verdict ok">✅ Qöşildi: ${d.added}, röyxatdan ötganlar bilan moslandi: ${d.matched}.</p>${d.errorCount ? `<ul>${d.errors.map(e => `<li class="note">${esc(e)}</li>`).join("")}</ul>` : ""}`;
+  } catch (e) { if (e.message !== "401") msg.innerHTML = `<p class="error">${esc(e.message)}</p>`; }
+}
+async function adminRosterClear() {
+  if (!window.confirm("Yuklangan röyxat butunlay öçirilsinmi? Öqituvçilar hisoblari qoladi.")) return;
+  try { await adminApi("roster_clear", {}); alert("Röyxat tozalandi"); } catch (e) { if (e.message !== "401") alert(e.message); }
+}
+
+/* ---------------- Xodimlar: rahbariyat va metodistlar ---------------- */
+async function adminStaff() {
+  adminShell(`<p class="loading">Yuklanmoqda…</p>`, "staff");
+  let d;
+  try { d = await adminApi("staff"); } catch (e) { if (e.message !== "401") document.getElementById("adm").innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
+  const subj = d.subjects.filter(x => x.key !== "ped");
+  const sName = (k) => (subjectByKey(k) || { name: k }).name;
+  document.getElementById("adm").innerHTML = `
+    <div class="page-title"><h1>Xodimlar</h1><p>Rahbariyat va metodistlar uçun login yarating. Parolni tizim özi yaratadi, siz uni xodimga berasiz. Xodimlar <b>${location.host}/#/xodim</b> sahifasidan kiradi.</p></div>
+    <div id="pwbox"></div>
+    <details class="adm-new" ${d.staff.length ? "" : "open"}><summary>Yangi xodim qöşiş</summary>
+      <form onsubmit="event.preventDefault(); adminStaffCreate(this)">
+        <div class="adm-grid">
+          <div class="field"><label>F.I.Ş</label><input name="full_name" required maxlength="120"></div>
+          <div class="field"><label>Login (lotin harflari)</label><input name="login" required pattern="[A-Za-z0-9._-]{3,30}" autocapitalize="none" placeholder="metodist.fizika"></div>
+          <div class="field"><label>Vazifasi</label><select name="role" onchange="this.form.querySelector('.checks').hidden = this.value !== 'metodist'"><option value="metodist">Metodist</option><option value="rahbar">Rahbariyat (faqat köriş)</option></select></div>
+        </div>
+        <div class="field"><label>Metodist fanlari (öqituvçilar şu fanlar böyiça biriktiriladi)</label>
+          <div class="checks">${subj.map(x => `<label><input type="checkbox" name="subjects" value="${x.key}"> ${esc(x.name)}</label>`).join("")}</div></div>
+        <p id="smsg"></p><button class="btn btn-firuza">Qöşiş va parol oliş</button>
+      </form>
+    </details>
+    <div class="table-scroll" style="margin-top:18px"><table class="adm-table">
+      <thead><tr><th>F.I.Ş</th><th>Login</th><th>Vazifasi</th><th>Fanlar</th><th>Öqituvçilar</th><th>Oxirgi kiriş</th><th></th></tr></thead>
+      <tbody>${d.staff.map(x => `<tr ${x.active ? "" : 'style="opacity:.55"'}>
+        <td><b>${esc(x.full_name)}</b>${x.active ? "" : `<br><span class="note">töxtatilgan</span>`}</td><td>${esc(x.login)}</td><td>${esc(x.roleName)}</td>
+        <td>${x.role === "metodist" ? x.subjects.map(sName).map(esc).join(", ") : "—"}</td><td>${x.role === "metodist" ? x.teachers : "—"}</td>
+        <td><span class="note">${x.last_login ? fmtDate(new Date(x.last_login).getTime()) : "hali kirmagan"}</span></td>
+        <td><div class="adm-actions" style="margin:0;flex-wrap:nowrap">
+          <button class="btn btn-line btn-sm" onclick="adminStaffReset(${x.id})">Yangi parol</button>
+          <button class="btn btn-line btn-sm" onclick="adminStaffToggle(${x.id}, ${!x.active}, '${x.subjects.join(",")}')">${x.active ? "Töxtatiş" : "Faollaştiriş"}</button>
+          <button class="btn btn-danger btn-sm" onclick="adminStaffDelete(${x.id}, '${esc(x.full_name).replace(/'/g, "")}')">Öçiriş</button></div></td></tr>`).join("") || `<tr><td colspan="7" class="note">Hali xodim qöşilmagan</td></tr>`}</tbody>
+    </table></div>
+    <div class="adm-actions" style="margin-top:16px"><a class="btn btn-line" href="#/xodim">Kabinetlarni administrator sifatida köriş</a></div>`;
+}
+async function adminStaffCreate(f) {
+  const msg = document.getElementById("smsg");
+  const body = { full_name: f.full_name.value, login: f.login.value, role: f.role.value, subjects: [...f.querySelectorAll("input[name=subjects]:checked")].map(c => c.value) };
+  try { const r = await adminApi("staff_create", body); await adminStaff(); showPassword(r.staff.full_name, r.staff.login, r.password); }
+  catch (e) { if (e.message !== "401") { msg.className = "error"; msg.textContent = e.message; } }
+}
+async function adminStaffReset(id) {
+  if (!window.confirm("Yangi parol yaratilsinmi? Eski parol va barça oçiq kirişlar bekor böladi.")) return;
+  try { const r = await adminApi("staff_reset", { id }); await adminStaff(); showPassword(r.staff.full_name, r.staff.login, r.password); } catch (e) { if (e.message !== "401") alert(e.message); }
+}
+async function adminStaffToggle(id, active, subjects) {
+  try { await adminApi("staff_update", { id, active, subjects: subjects ? subjects.split(",") : [] }); adminStaff(); } catch (e) { if (e.message !== "401") alert(e.message); }
+}
+async function adminStaffDelete(id, name) {
+  if (!window.confirm(`${name} öçirilsinmi? Uning öqituvçilari boşqa metodistlarga taqsimlanadi.`)) return;
+  try { await adminApi("staff_delete", { id }); adminStaff(); } catch (e) { if (e.message !== "401") alert(e.message); }
 }
 
 async function adminDelTeacher(id, name) {
