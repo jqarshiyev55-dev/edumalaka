@@ -54,7 +54,7 @@ async function staffDoLogin(f) {
 function staffLogout() { logoutAll(); }
 function rememberMe(me) {
   stf.me = me;
-  if (localStorage.getItem(STAFF_KEY) && me) localStorage.setItem("edumalaka_staff_me", JSON.stringify({ full_name: me.full_name, roleName: me.roleName }));
+  if (localStorage.getItem(STAFF_KEY) && me) localStorage.setItem("edumalaka_staff_me", JSON.stringify({ full_name: me.full_name, roleName: me.roleName, role: me.role }));
   setMeButton();
 }
 

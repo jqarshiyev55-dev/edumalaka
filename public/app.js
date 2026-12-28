@@ -95,7 +95,7 @@ function router() {
   toggleMenu(false);
   const [route, arg] = location.hash.replace(/^#\/?/, "").split("/");
   document.body.classList.toggle("in-hall", route === "zal" && !!run && !!run.kind && !run.finished);
-  document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("active", a.dataset.route === (route === "mavzu" ? "mavzular" : route)));
+  markNav();
   window.scrollTo(0, 0);
   if (route === "testlar") return pageTests(arg);
   if (route === "attestatsiya") return pageExam("att", arg);
@@ -243,7 +243,8 @@ function pageHome() {
       <details><summary>AI izohiga töliq işonsa böladimi?</summary><p>AI izohlari tuşuniş uçun yordam beradi, lekin baʼzan xato qilişi mumkin. Muhim maʼlumotni darslik yoki rasmiy manbadan tekşiring.</p></details>
       <details><summary>Savollar kim tomonidan tuzilgan?</summary><p>Hozirgi savollar namunaviy. Tez orada fan ustozlari tayyorlagan savollar banki qöşiladi.</p></details>
     </div>
-  </section>`;
+  </section>
+  ${partnersRibbon()}`;
   setBotLinks();
   // Javoblar varaqasidagi soat: bir maromda sanaladi
   let t = 1 * 3600 + 29 * 60 + 45;
@@ -811,3 +812,14 @@ async function sendAsk(text) {
   setMeButton();
   router();
 })();
+
+
+/* Hamkor tashkilotlar tasmasi (röyxat public/partners.js faylida) */
+function partnersRibbon() {
+  const list = (typeof PARTNERS !== "undefined" ? PARTNERS : []).filter(p => p && p.name && /^https?:\/\//.test(p.url || ""));
+  if (!list.length) return "";
+  const item = p => `<a class="partner" href="${esc(p.url)}" target="_blank" rel="noopener">${p.logo ? `<img src="${esc(p.logo)}" alt="" loading="lazy">` : ""}<span><b>${esc(p.name)}</b>${p.desc ? `<small>${esc(p.desc)}</small>` : ""}</span></a>`;
+  const row = list.map(item).join("");
+  return `<section class="partners" aria-label="Hamkor tashkilotlar"><div class="wrap"><h2>Rasmiy hamkor portallar</h2></div>
+    <div class="ribbon"><div class="ribbon-track">${row}<span class="ribbon-copy" aria-hidden="true">${row}</span></div></div></section>`;
+}

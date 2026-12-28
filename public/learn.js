@@ -22,10 +22,10 @@ function whoSignedIn() {
   if (localStorage.getItem("edumalaka_staff")) {
     let me = {};
     try { me = JSON.parse(localStorage.getItem("edumalaka_staff_me") || "{}"); } catch {}
-    return { href: "#/xodim", name: me.full_name || "Xodimlar kabineti", role: me.roleName || "" };
+    return { href: "#/xodim", name: me.full_name || "Xodimlar kabineti", role: me.roleName || "", kind: me.role || (me.roleName === "Rahbariyat" ? "rahbar" : "metodist") };
   }
-  if (sessionStorage.getItem("edumalaka_admin")) return { href: "#/admin", name: "Admin panel", role: "" };
-  if (ME) return { href: "#/kabinet", name: ME.teacher.name, role: "" };
+  if (sessionStorage.getItem("edumalaka_admin")) return { href: "#/admin", name: "Admin panel", role: "", kind: "admin" };
+  if (ME) return { href: "#/kabinet", name: ME.teacher.name, role: "", kind: "teacher" };
   return null;
 }
 function shortName(n) { return String(n || "").split(" ").slice(0, 2).join(" "); }
@@ -39,8 +39,29 @@ function logoutAll() {
   setMeButton();
   location.hash = "#/";
 }
+// Yuqori menyu: xodimlar öz işiga kerakli bölimlarni köradi, öqituvçi va mehmon — imtihon bölimlarini
+const NAV_TEACHER = [["#/attestatsiya", "Attestatsiya"], ["#/sertifikat", "Milliy sertifikat"], ["#/mavzular", "Mavzular"], ["#/baza", "Test bazasi"], ["#/savol-javob", "Savol-javob"], ["#/natijalar", "Natijalarim"], ["#/ai", "AI yordamçi"]];
+const NAV_STAFF = {
+  metodist: [["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilarim"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/baza", "Test bazasi"], ["#/xodim/savollar", "Savollar"]],
+  rahbar: [["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilar"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/royxat", "Röyxatdan ötmaganlar"]],
+  admin: [["#/admin", "Admin panel"], ["#/xodim", "Umumiy holat"], ["#/xodim/oqituvchilar", "Öqituvçilar"], ["#/xodim/topshiriqlar", "Topşiriqlar"], ["#/xodim/baza", "Test bazasi"], ["#/xodim/savollar", "Savollar"]],
+};
+function setNav(kind) {
+  const box = document.getElementById("navLinks");
+  if (!box) return;
+  const items = NAV_STAFF[kind] || NAV_TEACHER;
+  box.innerHTML = items.map(([h, t]) => `<a href="${h}" data-route="${h.slice(2).split("/")[0]}">${t}</a>`).join("");
+  markNav();
+}
+function markNav() {
+  const h = location.hash || "#/";
+  const links = [...document.querySelectorAll("#navLinks a")];
+  const best = links.filter(a => h === a.getAttribute("href") || h.startsWith(a.getAttribute("href") + "/")).sort((a, b) => b.getAttribute("href").length - a.getAttribute("href").length)[0];
+  links.forEach(a => a.classList.toggle("active", a === best || (!best && a.dataset.route === (h.split("/")[1] === "mavzu" ? "mavzular" : h.split("/")[1]))));
+}
 function setMeButton() {
   const w = whoSignedIn();
+  setNav(w ? w.kind : null);
   const box = document.getElementById("auth");
   if (box) box.innerHTML = w
     ? `<a class="tg-btn" href="${w.href}" title="${esc(w.role)}">${esc(shortName(w.name))}</a><button class="login-link out-btn" onclick="logoutAll()">Çiqiş</button>`

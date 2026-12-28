@@ -532,3 +532,26 @@ a.subject { text-decoration: none; color: inherit; }
 .file-list { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
 .file-list a { font-weight: 600; }
 .vz-body { white-space: pre-wrap; }
+
+/* ---------- Hamkorlar tasmasi va markaz havolalari ---------- */
+.nav-links { display: contents; }
+.partners { padding: 34px 0 40px; background: var(--paper, #F5F8F7); border-top: 1px solid var(--line); overflow: hidden; }
+.partners h2 { font-size: 22px; margin-bottom: 16px; }
+.ribbon { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.ribbon-track { display: flex; width: max-content; gap: 14px; animation: ribbon 40s linear infinite; }
+.ribbon-copy { display: flex; gap: 14px; }
+.ribbon:hover .ribbon-track { animation-play-state: paused; }
+@keyframes ribbon { to { transform: translateX(-50%); } }
+.partner { display: flex; align-items: center; gap: 14px; padding: 10px 20px 10px 10px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--siyoh); text-decoration: none; white-space: nowrap; }
+.partner img { width: 72px; height: 56px; object-fit: contain; border-radius: 10px; background: #fff; flex: none; }
+.partner span { display: flex; flex-direction: column; gap: 2px; }
+.partner b { font-size: 16px; }
+.partner small { color: var(--muted, #5b6b75); font-size: 13px; }
+.partner:hover { border-color: var(--firuza); }
+@media (prefers-reduced-motion: reduce) { .ribbon-track { animation: none; flex-wrap: wrap; width: auto; } .ribbon-copy { display: none; } }
+footer .wrap { grid-template-columns: 1.3fr 1fr 1fr 1.2fr; }
+@media (max-width: 860px) { footer .wrap { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { footer .wrap { grid-template-columns: 1fr; } }
+footer .social { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+footer .social a { display: inline-block; margin: 0; padding: 6px 12px; border: 1px solid #3A4B58; border-radius: 999px; font-size: 14px; }
+footer .social a:hover { background: #22303C; text-decoration: none; }
