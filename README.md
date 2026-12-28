@@ -120,6 +120,14 @@ va `questions` içiga şu `key` bilan savollar röyxatini qöşing.
 - **Savollar banki:** har bir fan uçun ~30 tadan namunaviy savol (`data/questions.json`, Excel nusxasi: `savollar-banki.xlsx`).
 - Sayt fayllari: `public/index.html`, `public/style.css` (dizayn), `public/app.js` (sahifalar).
 
+## Uçta kabinet va saytda röyxatdan ötiş (6-bosqiç)
+
+- **Öqituvçilar** saytning yuqorisidagi «Röyxatdan ötiş» tugmasi orqali F.I.Ş, tuman, maktab, fan, login va parolni kiritadi. Keyin «Kiriş» orqali login-parol bilan kiradi. Telegram botda röyxatdan ötganlar ham botdagi «🌐 Saytga kiriş» tugmasi bilan kiradi, kabinetida esa login-parol qöyib olişi mumkin. Saytda röyxatdan ötgan öqituvçi kabinetidagi «Botni ulaş» tugmasi bilan Telegramni ulaydi, ikki xil hisob paydo bölmaydi.
+- **Metodist kabineti** (`/#/xodim`). Öqituvçi röyxatdan ötişi bilan faniga qarab eng kam öqituvçili metodistga avtomatik biriktiriladi. Metodist faqat özining öqituvçilarini köradi: natijalar, haftalik grafik, mavzular, savollar. U bot orqali metodik yordam xabarini yuboradi va savollarga javob beradi.
+- **Rahbariyat kabineti** (`/#/xodim`). Barça körsatkiçlar fanlar, metodistlar va tumanlar böyiça körinadi, Excel'ga yuklab olinadi. Bu kabinet faqat köriş uçun.
+- **Admin panel** (`/#/admin`, sizda): «Xodimlar» bölimida rahbariyat va metodistlarga login yaratasiz. Parolni tizim yaratadi va faqat bir marta körsatadi. Şu yerda yangi parol berasiz, xodimni töxtatasiz yoki öçirasiz. «Öqituvçilar» bölimida metodistni qöl bilan almaştirasiz va parolini unutgan öqituvçiga yangi parol berasiz.
+- Ruxsatlar serverda tekşiriladi: metodist boşqa metodistning öqituvçisini havola orqali ham oça olmaydi.
+
 ## Bosqiçma-bosqiç tayyorlov (5-bosqiç)
 
 - **Saytga kiriş Telegram orqali.** Parol ham, anketa ham yöq: öqituvçi botda «🌐 Saytga kiriş» tugmasini (yoki /kirish) bosadi. Natijalar hisobida saqlanadi va istalgan qurilmada körinadi.
@@ -184,6 +192,9 @@ api/setup.js          — botni saytga ulaş
 api/admin.js          — boşqaruv sahifasi (parol bilan)
 api/task.js           — topşiriqni saytda bajariş
 api/cron.js           — har kungi eslatma va hisobot
+api/staff.js          — rahbariyat va metodist kabinetlari
+api/me.js             — öqituvçi: röyxatdan ötiş, kiriş, natijalar
+public/staff.js       — xodimlar kabineti sahifalari
 lib/db.js, lib/tasks.js — maʼlumotlar bazasi va topşiriqlar
 public/admin.js       — boşqaruv va topşiriq sahifalari
 lib/ai.js             — AI bilan işlaş (Claude)
