@@ -55,7 +55,7 @@ function renderTaskHall() {
     <div class="wrap hall-main">
       <div class="hall-paper">
         <div class="qmeta"><span class="blk">${esc(d.subject ? d.subject.name : "")}</span><span>${task.index + 1} / ${d.questions.length}-savol</span></div>
-        <p class="q-text">${esc(q.q)}</p>
+        <p class="q-text">${esc(q.q)}</p>${qImg(q)}
         <div>${q.options.map((o, k) => `<button class="option ${task.answers[task.index] === o.i ? "picked" : ""}" onclick="task.answers[task.index]=${o.i}; renderTaskHall()"><span class="letter">${LETTERS[k]}</span><span>${esc(o.t)}</span></button>`).join("")}</div>
         <div class="nav-row">
           <button class="btn btn-line" onclick="task.index--; renderTaskHall()" ${task.index === 0 ? "disabled" : ""}>Oldingi</button>

@@ -287,7 +287,7 @@ function drawBankList() {
     <div class="bank-q">
       <div class="bank-q-head"><span class="note">№${x.idx + 1}${x.topic ? " · " + esc(x.topic) : ""}</span>
         <button class="btn btn-line btn-sm" onclick="bankForm(${x.idx})">Tahrirlaş</button></div>
-      <p><b>${esc(x.q)}</b></p>
+      <p><b>${esc(x.q)}</b></p>${x.image ? `<img class="q-img" src="${esc(x.image)}" alt="" loading="lazy">` : ""}
       <ol class="bank-opts">${x.options.map((o, i) => `<li class="${i === x.answer ? "right" : ""}">${L[i] || ""}) ${esc(o)}${i === x.answer ? " ✓" : ""}</li>`).join("")}</ol>
     </div>`).join("") + (items.length > 300 ? `<p class="note">Birinçi 300 tasi körsatildi. Qidiriş orqali toping.</p>` : "") || `<p class="note">Savol topilmadi</p>`;
 }
@@ -300,6 +300,8 @@ function bankForm(idx) {
       <h3>${idx === undefined ? "Yangi savol" : "№" + (idx + 1) + " savolni tahrirlaş"}</h3>
       <div class="field"><label>Mavzu</label><input name="topic" list="topiclist" value="${esc(x.topic || "")}" placeholder="Masalan: Kasrlar"><datalist id="topiclist">${topics.map(t => `<option value="${esc(t)}">`).join("")}</datalist></div>
       <div class="field"><label>Savol</label><textarea name="q" rows="3" required>${esc(x.q)}</textarea></div>
+      <div class="field"><label>Rasm (ixtiyoriy)</label><input type="file" name="img" accept="image/*" onchange="bankImage(this)">
+        <input type="hidden" name="image" value="${esc(x.image || "")}"><div id="qimg">${x.image ? `<img class="q-img" src="${esc(x.image)}" alt=""><button type="button" class="btn btn-line btn-sm" onclick="bankImageClear()">Rasmni olib taşlaş</button>` : ""}</div></div>
       ${[0, 1, 2, 3].map(i => `<div class="field opt-row"><label><input type="radio" name="answer" value="${i}" ${i === x.answer ? "checked" : ""}> ${L[i]} variant ${i === x.answer ? "" : ""}</label><input name="o${i}" value="${esc(x.options[i] || "")}" required></div>`).join("")}
       <p class="note">Töğri javob variantining yonidagi doiraçani belgilang.</p>
       <p id="qmsg" class="error"></p>
@@ -310,7 +312,7 @@ function bankForm(idx) {
 async function bankSave(f, idx) {
   const msg = document.getElementById("qmsg");
   msg.textContent = "";
-  const body = { subject: stf.bank.subject, idx, topic: f.topic.value, q: f.q.value, options: [f.o0.value, f.o1.value, f.o2.value, f.o3.value], answer: Number((f.querySelector("input[name=answer]:checked") || {}).value) };
+  const body = { subject: stf.bank.subject, idx, image: f.image.value, topic: f.topic.value, q: f.q.value, options: [f.o0.value, f.o1.value, f.o2.value, f.o3.value], answer: Number((f.querySelector("input[name=answer]:checked") || {}).value) };
   try {
     stf.bank = await staffApi("bank_save", body);
     drawStaffBank();
@@ -329,23 +331,26 @@ async function staffTasks() {
   document.getElementById("stf").innerHTML = `
     <div class="page-title"><h1>Topşiriqlar</h1>
       <p>${isM ? "Topşiriq faqat sizga biriktirilgan öqituvçilarga boradi. Bot ularga darhol xabar yuboradi, muddatdan bir kun oldin esa bajarmaganlarga eslatadi." : stf.me.role === "admin" ? "Barça topşiriqlar. Umumiy topşiriqni admin paneldan berasiz." : "Barça topşiriqlar, faqat köriş uçun."}</p></div>
-    ${isM ? `<form class="permit qedit" onsubmit="event.preventDefault(); staffTaskCreate(this)">
+    ${isM ? `<form class="permit qedit" onsubmit="event.preventDefault(); this.kind.value === 'task' ? staffVazifaCreate(this) : staffTaskCreate(this)">
       <h3>Yangi topşiriq</h3>
+      <div class="field"><label>Turi</label><select name="kind" onchange="taskKind(this)"><option value="test">Test (bankdagi savollardan)</option><option value="task">Vazifa: matn, Word, Excel, PDF yoki rasm bilan</option></select></div>
       <div class="field"><label>Nomi</label><input name="title" required placeholder="Masalan: Kasrlar böyiça nazorat"></div>
       <div class="form-grid">
         <div class="field"><label>Fan</label><select name="subject">${d.subjects.map(k => `<option value="${k}">${esc(subjName(k))}</option>`).join("")}</select></div>
-        <div class="field"><label>Savollar soni</label><input name="q_count" type="number" min="5" max="100" value="20"></div>
+        <div class="field only-test"><label>Savollar soni</label><input name="q_count" type="number" min="5" max="100" value="20"></div>
         <div class="field"><label>Muddat</label><input name="deadline" type="date" min="${d.today}" value="${week}" required></div>
-        <div class="field"><label>Ötiş foizi</label><input name="pass_pct" type="number" min="1" max="100" value="60"></div>
+        <div class="field only-test"><label>Ötiş foizi</label><input name="pass_pct" type="number" min="1" max="100" value="60"></div>
       </div>
+      <div class="field only-task" hidden><label>Vazifa matni</label><textarea name="body" rows="5" placeholder="Masalan: Ilova qilingan dars işlanmasini tahlil qiling va öz variantingizni yuboring."></textarea></div>
+      <div class="field only-task" hidden><label>Fayllar (Word, Excel, PDF, rasm, har biri 3 MB gaça, 5 tagaça)</label><input type="file" name="files" multiple accept="${FILE_ACCEPT}"></div>
       <p id="tmsg" class="error"></p>
       <button class="btn btn-firuza">Topşiriq beriş</button>
     </form>` : ""}
     <div class="table-scroll"><table class="adm-table">
-      <thead><tr><th>Topşiriq</th><th>Fan</th><th>Muddat</th><th>Ötdi</th><th>Ötmadi</th><th>Bajarmagan</th><th></th></tr></thead>
+      <thead><tr><th>Topşiriq</th><th>Fan</th><th>Muddat</th><th>Ötdi / baholandi</th><th>Ötmadi</th><th>Bajarmagan</th><th></th></tr></thead>
       <tbody>${d.assignments.map(a => `<tr class="clickable" onclick="location.hash='#/xodim/topshiriq/${a.id}'">
-        <td><b>${esc(a.title)}</b></td><td>${esc(a.subjectName)}</td><td>${esc(fmtDay(a.deadline))}</td>
-        <td>${a.summary.passed}</td><td>${a.summary.failed}</td><td>${a.summary.none + a.summary.started} / ${a.summary.total}</td><td>›</td></tr>`).join("") || `<tr><td colspan="7" class="note">Hali topşiriq yöq</td></tr>`}</tbody>
+        <td><b>${esc(a.title)}</b><br><span class="note">${a.kind === "task" ? "Vazifa" : "Test"}</span></td><td>${esc(a.subjectName)}</td><td>${esc(fmtDay(a.deadline))}</td>
+        ${a.kind === "task" ? `<td>${a.summary.checked}</td><td>${a.summary.submitted} tekşiriş kerak</td><td>${a.summary.none} / ${a.summary.total}</td>` : `<td>${a.summary.passed}</td><td>${a.summary.failed}</td><td>${a.summary.none + a.summary.started} / ${a.summary.total}</td>`}<td>›</td></tr>`).join("") || `<tr><td colspan="7" class="note">Hali topşiriq yöq</td></tr>`}</tbody>
     </table></div>`;
 }
 function fmtDay(s) { const [y, m, d] = String(s).slice(0, 10).split("-"); return `${d}.${m}.${y}`; }
@@ -363,6 +368,7 @@ async function staffTask(id) {
   let d;
   try { await ensureMe(); d = await staffApi("task", null, "&id=" + id); } catch (e) { staffShell("", "tasks"); return errBox(e); }
   staffShell("", "tasks");
+  if (d.assignment.kind === "task") return drawStaffVazifa(d);
   const a = d.assignment, s = d.summary;
   document.getElementById("stf").innerHTML = `
     <p><a href="#/xodim/topshiriqlar">‹ Topşiriqlar</a></p>
@@ -395,4 +401,83 @@ async function staffTaskXlsx(id) {
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `topshiriq-${id}.xlsx`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   } catch (e) { if (e.message !== "401") document.getElementById("rmsg").textContent = e.message; }
+}
+
+function staffHeaders() {
+  const tok = localStorage.getItem(STAFF_KEY);
+  return tok ? { "x-staff": tok } : { "x-admin-password": sessionStorage.getItem("edumalaka_admin") || "" };
+}
+async function bankImage(inp) {
+  const box = document.getElementById("qimg"), f = inp.form;
+  if (!inp.files[0]) return;
+  box.innerHTML = `<p class="note">Rasm yuklanmoqda…</p>`;
+  try {
+    const d = await uploadFile(inp.files[0], staffHeaders());
+    f.image.value = d.url;
+    box.innerHTML = `<img class="q-img" src="${esc(d.url)}" alt=""><button type="button" class="btn btn-line btn-sm" onclick="bankImageClear()">Rasmni olib taşlaş</button>`;
+  } catch (e) { box.innerHTML = `<p class="error">${esc(e.message)}</p>`; }
+}
+function bankImageClear() { const f = document.querySelector("form.qedit"); f.image.value = ""; f.img.value = ""; document.getElementById("qimg").innerHTML = ""; }
+
+/* ---------- Vazifa (matn va fayl bilan) ---------- */
+function taskKind(sel) {
+  const f = sel.form, isTask = sel.value === "task";
+  f.querySelectorAll(".only-test").forEach(e => e.hidden = isTask);
+  f.querySelectorAll(".only-task").forEach(e => e.hidden = !isTask);
+}
+async function staffVazifaCreate(f) {
+  const msg = document.getElementById("tmsg"), btn = f.querySelector("button.btn-firuza");
+  msg.textContent = ""; btn.disabled = true;
+  try {
+    const ids = [];
+    for (const file of [...f.files.files].slice(0, 5)) { msg.textContent = `«${file.name}» yuklanmoqda…`; ids.push((await uploadFile(file, staffHeaders())).id); }
+    msg.textContent = "Yuborilmoqda…";
+    const r = await staffApi("task_create", { kind: "task", title: f.title.value, subject: f.subject.value, deadline: f.deadline.value, body: f.body.value, files: ids });
+    location.hash = "#/xodim/topshiriq/" + r.assignment.id;
+  } catch (e) { if (e.message !== "401") msg.textContent = e.message; btn.disabled = false; }
+}
+const VZS = { none: ["Topşirmagan", ""], submitted: ["Tekşiriş kerak", "st-started"], returned: ["Qaytarilgan", "st-failed"], checked: ["Baholangan", "st-passed"] };
+function drawStaffVazifa(d) {
+  const a = d.assignment, s = d.summary;
+  document.getElementById("stf").innerHTML = `
+    <p><a href="#/xodim/topshiriqlar">‹ Topşiriqlar</a></p>
+    <div class="page-title"><h1>${esc(a.title)}</h1><p>Vazifa, ${esc(subjName(a.subject))}, muddat ${esc(fmtDay(a.deadline))}</p></div>
+    ${a.body || a.files.length ? `<div class="paper">${a.body ? `<p class="vz-body">${esc(a.body)}</p>` : ""}${fileLinks(a.files)}</div>` : ""}
+    <div class="adm-stats">
+      <div class="p"><b>${s.checked}</b><span>baholangan</span></div><div><b>${s.submitted}</b><span>tekşiriş kerak</span></div>
+      <div><b>${s.returned}</b><span>qaytarilgan</span></div><div><b>${s.none}</b><span>topşirmagan</span></div>
+    </div>
+    <div class="start-row">
+      ${stf.me.role === "rahbar" ? "" : `<button class="btn btn-firuza" onclick="staffTaskRemind(${a.id}, this)">Topşirmaganlarga eslatma yuboriş</button>`}
+      <span id="rmsg" class="note"></span>
+    </div>
+    <div id="subview"></div>
+    <div class="table-scroll"><table class="adm-table">
+      <thead><tr><th>F.I.Ş</th><th>Tuman</th><th>Maktab</th><th>Holat</th><th>Baho</th><th></th></tr></thead>
+      <tbody>${d.rows.map(r => `<tr ${r.submission_id ? `class="clickable" onclick="staffSubmission(${a.id}, ${r.submission_id})"` : ""}><td>${esc(r.full_name)}</td><td>${esc(r.tuman || "")}</td><td>${esc(r.maktab || "")}</td>
+        <td><span class="st ${VZS[r.state][1]}">${VZS[r.state][0]}</span></td><td>${r.grade ?? ""}</td><td>${r.submission_id ? "Oçiş ›" : ""}</td></tr>`).join("") || `<tr><td colspan="6" class="note">Bu vazifa uçun öqituvçi yöq</td></tr>`}</tbody>
+    </table></div>`;
+}
+async function staffSubmission(aid, sid) {
+  const box = document.getElementById("subview");
+  box.innerHTML = loadingHTML;
+  let s;
+  try { s = await staffApi("submission", null, `&id=${aid}&sid=${sid}`); } catch (e) { box.innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
+  box.innerHTML = `<div class="permit qedit">
+    <h3>${esc(s.full_name)}</h3><p class="note">${esc(s.tuman || "")}, ${esc(s.maktab || "")}. Yuborilgan: ${fmtDate(new Date(s.submitted_at).getTime())}</p>
+    ${s.text ? `<p class="vz-body">${esc(s.text)}</p>` : ""}${fileLinks(s.files)}
+    ${stf.me.role === "rahbar" ? "" : `<form onsubmit="event.preventDefault(); staffGrade(this, ${aid}, ${sid})">
+      <div class="form-grid"><div class="field"><label>Baho (0–100, ixtiyoriy)</label><input name="grade" type="number" min="0" max="100" value="${s.grade ?? ""}"></div></div>
+      <div class="field"><label>Izoh</label><textarea name="feedback" rows="3">${esc(s.feedback || "")}</textarea></div>
+      <p id="gmsg" class="error"></p>
+      <div class="start-row"><button class="btn btn-firuza" name="ok">Baholaş</button><button type="button" class="btn btn-line" onclick="staffGrade(this.form, ${aid}, ${sid}, 'returned')">Qayta işlaşga qaytariş</button></div>
+    </form>`}
+  </div>`;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function staffGrade(f, aid, sid, status) {
+  try {
+    await staffApi("grade", { id: aid, submission_id: sid, grade: f.grade.value, feedback: f.feedback.value, status: status || "checked" });
+    staffTask(aid);
+  } catch (e) { if (e.message !== "401") document.getElementById("gmsg").textContent = e.message; }
 }

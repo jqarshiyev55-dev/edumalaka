@@ -299,7 +299,7 @@ async function pageTopicStudy(subj, idx) {
     <div class="page-title"><h1>${esc(st.t.name)}</h1><p>Mavzu darslari keyinroq qöşiladi. Hozirça mavzu savollarini töğri javoblari bilan öqing va tuşunmaganingizga AI izohini oçing.</p></div>
     ${st.fails >= 2 ? `<div class="weekly"><div><b>Mavzuni qayta öqing</b><p>Bu mavzu ketma-ket ${st.fails} marta ötilmadi. Har bir savolni izohi bilan körib çiqing. Tuşunmagan joyingizni metodistdan söğang.</p></div><a class="btn btn-line" href="#/savol-javob" onclick="prefillAsk('${subj}', ${idx})">Metodistga savol</a></div>` : ""}
     <div class="review">${data.questions.map((x, k) => `<div class="review-item">
-      <p class="q-text">${k + 1}. ${esc(x.q)}</p>
+      <p class="q-text">${k + 1}. ${esc(x.q)}</p>${qImg(x)}
       <ul class="opts-study">${x.options.map((o, j) => `<li class="${j === x.answer ? "right" : ""}">${LETTERS[j]}) ${esc(o)}${j === x.answer ? " ✔" : ""}</li>`).join("")}</ul>
       <div id="st-${k}"><button class="btn btn-line" onclick="studyExplain('${subj}', ${x.id}, ${x.answer}, ${k})">AI izohi</button></div>
     </div>`).join("")}</div>
@@ -458,6 +458,7 @@ function pageCabinet() {
   app.innerHTML = `<div class="page"><div class="wrap">
     <div class="page-title"><h1>${esc(t.name)}</h1><p>${esc(t.tuman)}, ${esc(t.maktab)}${s ? ", " + esc(s.name) : ""}</p></div>
     ${weeklyCard()}
+    <div id="vazifalar"></div>
     <div class="stat-row">
       <div><b>${all.length}</b>işlangan test</div>
       <div><b>${p ? `${p.done} / ${p.total}` : "-"}</b>mavzu ötilgan${s ? ` (${esc(s.name)})` : ""}</div>
@@ -477,4 +478,100 @@ function pageCabinet() {
     </div>
     <div class="start-row"><button class="btn btn-line" onclick="logoutAll()">Çiqiş</button></div>
   </div></div>`;
+  loadVazifalar();
+}
+
+
+/* ---------- Fayl yuklaş (rasmlar telefonda kiçraytiriladi) ---------- */
+const FILE_MAX = 3 * 1024 * 1024;
+function readAsDataURL(blob) { return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); }); }
+async function shrinkImage(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 400 * 1024) return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
+    return blob ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
+  } catch { return file; } finally { URL.revokeObjectURL(url); }
+}
+// headers: {"x-login": ...} yoki {"x-staff": ...}
+async function uploadFile(file, headers) {
+  const f = await shrinkImage(file);
+  if (f.size > FILE_MAX) throw new Error(`«${file.name}» 3 MB dan katta. Kiçikroq fayl tanlang.`);
+  const data = await readAsDataURL(f);
+  const res = await fetch("/api/files", { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify({ name: f.name, data }) });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error || "Fayl yuklanmadi");
+  return d;
+}
+function fileSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+function fileLinks(files) {
+  return (files || []).length ? `<ul class="file-list">${files.map(f => `<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${/^image\//.test(f.mime) ? "🖼" : "📄"} ${esc(f.name)}</a> <span class="note">${fileSize(f.size)}</span></li>`).join("")}</ul>` : "";
+}
+const FILE_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.webp,.gif";
+
+/* ---------- Öqituvçi: vazifalar ---------- */
+const VZ_STATE = { none: ["Topşirilmagan", ""], submitted: ["Tekşirilmoqda", "st-started"], returned: ["Qayta işlaş kerak", "st-failed"], checked: ["Baholandi", "st-passed"] };
+async function loadVazifalar() {
+  const box = document.getElementById("vazifalar");
+  if (!box || !ME) return;
+  try {
+    const d = await meGet("vazifalar");
+    if (!d.items.length) return;
+    box.innerHTML = `<p class="label">Metodist vazifalari</p><div class="table-scroll"><table class="adm-table"><tbody>${d.items.map(v => `<tr class="clickable" onclick="location.hash='#/vazifa/${v.id}'">
+      <td><b>${esc(v.title)}</b><br><span class="note">${esc(v.subjectName)}, muddat ${esc(fmtDayStr(v.deadline))}</span></td>
+      <td><span class="st ${VZ_STATE[v.state][1]}">${VZ_STATE[v.state][0]}</span>${v.grade !== null && v.state === "checked" ? ` <b>${v.grade}</b>` : ""}</td><td>›</td></tr>`).join("")}</tbody></table></div>`;
+  } catch {}
+}
+function fmtDayStr(s) { const [y, m, d] = String(s).slice(0, 10).split("-"); return `${d}.${m}.${y}`; }
+async function meGet(action, extra = "") {
+  const res = await fetch("/api/me?action=" + action + extra, { headers: { "x-login": ME.token } });
+  const d = await res.json();
+  if (!res.ok) throw new Error(d.error || "HTTP " + res.status);
+  return d;
+}
+async function pageVazifa(id) {
+  if (!ME) return pageSignin();
+  app.innerHTML = '<div class="page"><div class="wrap" style="max-width:820px"><p class="loading">Yuklanmoqda…</p></div></div>';
+  let d;
+  try { d = await meGet("vazifa", "&id=" + Number(id)); } catch (e) { app.innerHTML = `<div class="page"><div class="wrap"><p class="error">${esc(e.message)}</p></div></div>`; return; }
+  drawVazifa(d);
+}
+function drawVazifa(d) {
+  const t = d.task, s = d.submission;
+  const canSend = !s || s.status !== "checked";
+  app.innerHTML = `<div class="page"><div class="wrap" style="max-width:820px">
+    <p><a href="#/kabinet">‹ Kabinet</a></p>
+    <div class="page-title"><h1>${esc(t.title)}</h1><p>${esc(t.subjectName)}${t.metodist ? `, metodist: ${esc(t.metodist)}` : ""}, muddat ${esc(fmtDayStr(t.deadline))}${t.late ? " (muddat ötgan)" : ""}</p></div>
+    <div class="paper">
+      ${t.body ? `<p class="vz-body">${esc(t.body)}</p>` : ""}
+      ${fileLinks(t.files)}
+    </div>
+    ${s ? `<div class="weekly"><div><b>Sizning javobingiz: ${VZ_STATE[s.status][0]}</b>
+      ${s.grade !== null && s.status === "checked" ? `<p>Baho: <b>${s.grade}</b> / 100</p>` : ""}
+      ${s.feedback ? `<p>Metodist izohi: ${esc(s.feedback)}</p>` : ""}
+      ${s.text ? `<p class="vz-body">${esc(s.text)}</p>` : ""}${fileLinks(s.files)}</div></div>` : ""}
+    ${canSend ? `<form class="ask" onsubmit="event.preventDefault(); sendVazifa(this, ${t.id})">
+      <b>${s ? "Javobni yangilaş" : "Javob yuboriş"}</b>
+      <div class="field"><label>Javob matni</label><textarea name="text" rows="6">${s && s.status !== "checked" ? esc(s.text || "") : ""}</textarea></div>
+      <div class="field"><label>Fayl biriktiriş (Word, Excel, PDF yoki rasm, 3 MB gaça, 5 tagaça)</label><input type="file" name="files" multiple accept="${FILE_ACCEPT}"></div>
+      <p class="form-msg"></p>
+      <button class="btn btn-firuza">Yuboriş</button></form>` : ""}
+  </div></div>`;
+}
+async function sendVazifa(f, id) {
+  const msg = f.querySelector(".form-msg"), btn = f.querySelector("button");
+  msg.textContent = ""; btn.disabled = true;
+  try {
+    const ids = [];
+    for (const file of [...f.files.files].slice(0, 5)) { msg.textContent = `«${file.name}» yuklanmoqda…`; ids.push((await uploadFile(file, { "x-login": ME.token })).id); }
+    msg.textContent = "Yuborilmoqda…";
+    const res = await fetch("/api/me?action=vazifa_submit", { method: "POST", headers: { "Content-Type": "application/json", "x-login": ME.token }, body: JSON.stringify({ id, text: f.text.value, files: ids }) });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || "Xatolik");
+    drawVazifa(d);
+  } catch (e) { msg.textContent = e.message; btn.disabled = false; }
 }

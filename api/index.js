@@ -6,6 +6,7 @@ const routes = {
   bank: require("../lib/routes/bank"),
   check: require("../lib/routes/check"),
   config: require("../lib/routes/config"),
+  files: require("../lib/routes/files"),
   cron: require("../lib/routes/cron"),
   me: require("../lib/routes/me"),
   qa: require("../lib/routes/qa"),

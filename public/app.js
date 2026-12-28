@@ -38,6 +38,7 @@ let simPick = { subject: null };
 document.getElementById("year").textContent = new Date().getFullYear();
 
 /* ---------------- Yordamçi funksiyalar ---------------- */
+function qImg(q) { return q && q.image && /^\/api\/files\?/.test(q.image) ? `<img class="q-img" src="${esc(q.image)}" alt="Savol rasmi" loading="lazy">` : ""; }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -104,6 +105,7 @@ function router() {
   if (route === "topshiriq") return pageTask(arg);
   if (route === "kirish") return pageLogin(arg);
   if (route === "kabinet") return pageCabinet();
+  if (route === "vazifa") return pageVazifa(arg);
   if (route === "royxat") return pageRegister();
   if (route === "xodim") return pageStaff(arg, location.hash.split("/")[3]);
   if (route === "mavzular") return pageTopics(arg);
@@ -128,7 +130,7 @@ function pageHome() {
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="kicker"><b>Imtihon zali</b> ${SUBJECTS.length} blok, ${total} ta savol</span>
+        <div class="hero-badge"><span class="coin" role="img" aria-label="Surxondaryo viloyati Pedagogik mahorat markazi" style="width:96px;height:96px"><img class="coin-f" src="markaz-logo.webp" width="96" height="96" alt=""><img class="coin-b" src="markaz-logo.webp" width="96" height="96" alt=""></span></div>
         <h1>Attestatsiya va milliy sertifikat imtihoniga haqiqiy şaroitda tayyorlaning</h1>
         <p class="lead">Taymer, savollar paneli va natija varaqasi bilan töliq simulyatsiya. Har bir xatoingizni sunʼiy intellekt özbek tilida tuşuntirib beradi.</p>
         <div class="actions">
@@ -396,7 +398,7 @@ function renderHall() {
           <span class="blk">${esc(run.blocks[bi].title)}</span>
           <span>${run.index + 1} / ${run.questions.length}-savol</span>
         </div>
-        <p class="q-text">${esc(q.q)}</p>
+        <p class="q-text">${esc(q.q)}</p>${qImg(q)}
         <div id="opts">
           ${q.options.map((o, i) => `<button class="option ${run.answers[run.index] === i ? "picked" : ""}" onclick="hallChoose(${i})"><span class="letter">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join("")}
         </div>
@@ -498,7 +500,7 @@ function renderRun() {
     <div class="progress"><div style="width:${Math.round(((isExam ? answered : index) / questions.length) * 100)}%"></div></div>
     <div class="paper">
       <p class="note" style="margin:0 0 6px">${index + 1}-savol${q.topic ? ", " + esc(q.topic) : ""}</p>
-      <p class="q-text">${esc(q.q)}</p>
+      <p class="q-text">${esc(q.q)}</p>${qImg(q)}
       <div id="opts">
         ${q.options.map((o, i) => `<button class="option ${isExam && run.answers[index] === i ? "picked" : ""}" onclick="choose(${i})" ${checked ? "disabled" : ""}><span class="letter">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join("")}
       </div>
@@ -687,7 +689,7 @@ function reviewHTML() {
       const head = run.kind && run.blocks.some(b => b.from === i) ? `<h3 style="margin:26px 0 4px">${esc(run.blocks[blockOf(i)].title)}</h3>` : "";
       return `${head}<div class="review-item">
         ${q.topic ? `<p class="note" style="margin:0 0 4px">${esc(q.topic)}</p>` : ""}
-        <p class="q-text">${i + 1}. ${esc(q.q)}</p>
+        <p class="q-text">${i + 1}. ${esc(q.q)}</p>${qImg(q)}
         <p class="mine">${mine === undefined ? '<span class="verdict bad">Javob berilmagan</span>' : r ? (r.correct ? `<span class="verdict ok">Töğri: ${LETTERS[mine]}) ${esc(q.options[mine])}</span>` : `<span class="verdict bad">Sizning javobingiz: ${LETTERS[mine]}) ${esc(q.options[mine])}</span><br>Töğri javob: <b>${LETTERS[r.answer]}) ${esc(q.options[r.answer])}</b>`) : "Tekşirib bölmadi"}</p>
         <div id="exp-${i}">${r && r.explanation ? `<div class="ai"><span class="who">AI izohi</span>${esc(r.explanation)}</div>` : `<button class="btn btn-line" onclick="explainOne(${i})">AI izohini köriş</button>`}</div>
       </div>`;

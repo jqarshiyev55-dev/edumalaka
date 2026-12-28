@@ -15,6 +15,19 @@ Fanlar: Informatika, Matematika, Fizika, Kimyo, Biologiya, Geografiya (har birid
 
 ---
 
+## Metodist kabineti: test bazasi va topşiriqlar (8-bosqiç)
+
+- Kirgan foydalanuvçi (öqituvçi, metodist, rahbariyat yoki administrator) sarlavhada öz ismini va «Çiqiş» tugmasini köradi.
+- Metodist «Test bazasi» bölimida öz fanlari savollarini tahrirlaydi va yangi savol qöşadi. Administrator barça fanlarni tahrirlay oladi. Oldin saqlangan natijalar özgarmaydi.
+- Metodist «Topşiriqlar» bölimida faqat özining öqituvçilariga topşiriq beradi, holatini köradi, eslatma yuboradi va Excelʼga yuklab oladi. Rahbariyat topşiriqlarni faqat köradi.
+
+## Vazifalar va rasmli savollar (10-bosqiç)
+
+- Metodist «Topşiriqlar» bölimida «Vazifa» turini tanlab, matn va Word, Excel, PDF yoki rasm fayllarini biriktiradi (har biri 3 MB gaça, 5 tagaça).
+- Öqituvçi vazifani kabinetida köradi, matn yoki fayl bilan javob yuboradi. Metodist baholaydi (0–100) yoki qayta işlaşga qaytaradi. Bot ikkala tomonga xabar beradi.
+- Test bazasida savolga rasm qöşiş mumkin. Rasm saytdagi testlarda körinadi, botda esa «rasm saytda» deb yoziladi.
+- Fayllar maʼlumotlar bazasida saqlanadi (Neon bepul tarifida 0,5 GB joy bor).
+
 ## Yangilaş tartibi (7-bosqiçdan boşlab)
 
 Vercel bepul tarifida 12 tadan ortiq server funksiyasi bölsa, sayt joylanmaydi. Endi barça server kodi bitta `api/index.js` faylida işlaydi, qolganlari `lib/routes/` papkasida.
